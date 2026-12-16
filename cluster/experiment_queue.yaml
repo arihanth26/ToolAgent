@@ -1,0 +1,1565 @@
+# ToolAgent experiment queue (Phase 2). Source of truth for every remaining GPU/CPU job on PACE ICE.
+#   python cluster/validate_queue.py validate          # static checks (no cluster access needed)
+#   python cluster/validate_queue.py plan              # dry run on the login node: what would be submitted, and why
+#   python cluster/validate_queue.py submit --yes      # submit ready jobs (idempotent; never duplicates in-flight jobs)
+#   python cluster/validate_queue.py status            # machine-readable status -> cluster/state/status.json
+# Variables: ${TA_ROOT} from cluster/pace-ice.env; ${SELECTED_SFT_RUN} from $TA_ROOT/runs/selection/sft.json (written by
+# the select-sft job from DEV-split results). Jobs needing an unresolved variable are reported as blocked.
+version: 1
+vars: {}
+jobs:
+- id: sft-lora-p100
+  experiment: exp2_lora_vs_qlora
+  kind: train
+  script: scripts/train/train_sft.py
+  args:
+  - --config
+  - configs/training/sft_lora_qwen3_4b.yaml
+  config: configs/training/sft_lora_qwen3_4b.yaml
+  gpu:
+    type: a40
+    count: 1
+  nproc: 1
+  time: 02:30:00
+  cpus: 8
+  mem: 64G
+  run_dir: ${TA_ROOT}/runs/sft/sft-lora-r16-qwen3-4b-p100
+  done_when:
+    file: summary.json
+    status: completed
+  depends_on: []
+  resume: true
+  existing_jobs:
+  - 7790577
+  note: Phase-1 full-data LoRA; resumes from checkpoint-300
+- id: sft-qlora-p100
+  experiment: exp2_lora_vs_qlora
+  kind: train
+  script: scripts/train/train_sft.py
+  args:
+  - --config
+  - configs/training/sft_qlora_qwen3_4b.yaml
+  config: configs/training/sft_qlora_qwen3_4b.yaml
+  gpu:
+    type: a40
+    count: 1
+  nproc: 1
+  time: 03:00:00
+  cpus: 8
+  mem: 64G
+  run_dir: ${TA_ROOT}/runs/sft/sft-qlora-r16-qwen3-4b-p100
+  done_when:
+    file: summary.json
+    status: completed
+  depends_on: []
+  resume: true
+  existing_jobs:
+  - 7790578
+  note: Phase-1 full-data QLoRA; resumes from checkpoint-200
+- id: eval-lora-p100
+  experiment: exp2_lora_vs_qlora
+  kind: eval
+  script: scripts/evaluate/run_eval.py
+  args:
+  - --model
+  - configs/models/qwen3_4b_instruct_2507.yaml
+  - --eval
+  - configs/evaluation/glaive_test.yaml
+  - --run-id
+  - sft-lora-r16-qwen3-4b-p100
+  - --out
+  - ${TA_ROOT}/runs/eval
+  - --adapter
+  - ${TA_ROOT}/runs/sft/sft-lora-r16-qwen3-4b-p100/adapter
+  gpu:
+    type: a40
+    count: 1
+  time: 01:00:00
+  cpus: 8
+  mem: 48G
+  run_dir: ${TA_ROOT}/runs/eval/sft-lora-r16-qwen3-4b-p100
+  done_when:
+    file: toolagent_internal/metrics.json
+  depends_on:
+  - sft-lora-p100
+  requires_completed:
+  - ${TA_ROOT}/runs/sft/sft-lora-r16-qwen3-4b-p100
+  note: general-domain regression (Glaive held-out) + Phase-1 internal suite
+  existing_jobs:
+  - 7790579
+- id: eval-qlora-p100
+  experiment: exp2_lora_vs_qlora
+  kind: eval
+  script: scripts/evaluate/run_eval.py
+  args:
+  - --model
+  - configs/models/qwen3_4b_instruct_2507.yaml
+  - --eval
+  - configs/evaluation/glaive_test.yaml
+  - --run-id
+  - sft-qlora-r16-qwen3-4b-p100
+  - --out
+  - ${TA_ROOT}/runs/eval
+  - --adapter
+  - ${TA_ROOT}/runs/sft/sft-qlora-r16-qwen3-4b-p100/adapter
+  - --load-in-4bit
+  gpu:
+    type: a40
+    count: 1
+  time: 01:00:00
+  cpus: 8
+  mem: 48G
+  run_dir: ${TA_ROOT}/runs/eval/sft-qlora-r16-qwen3-4b-p100
+  done_when:
+    file: toolagent_internal/metrics.json
+  depends_on:
+  - sft-qlora-p100
+  requires_completed:
+  - ${TA_ROOT}/runs/sft/sft-qlora-r16-qwen3-4b-p100
+  note: general-domain regression (Glaive held-out) + Phase-1 internal suite
+  existing_jobs:
+  - 7790580
+- id: data-mix-generic-only
+  experiment: exp8_domain_adaptation
+  kind: data
+  script: scripts/data/build_mixture.py
+  args:
+  - --config
+  - configs/data/mixtures/generic_only.yaml
+  config: configs/data/mixtures/generic_only.yaml
+  gpu: null
+  time: 00:30:00
+  cpus: 4
+  mem: 16G
+  run_dir: data/processed/mixtures/generic_only
+  done_when:
+    file: manifest.json
+  note: builds on the cluster from the pinned Glaive data + generators; fails on leakage
+- id: data-mix-domain-only
+  experiment: exp8_domain_adaptation
+  kind: data
+  script: scripts/data/build_mixture.py
+  args:
+  - --config
+  - configs/data/mixtures/domain_only.yaml
+  config: configs/data/mixtures/domain_only.yaml
+  gpu: null
+  time: 00:30:00
+  cpus: 4
+  mem: 16G
+  run_dir: data/processed/mixtures/domain_only
+  done_when:
+    file: manifest.json
+  note: builds on the cluster from the pinned Glaive data + generators; fails on leakage
+- id: data-mix-generic-domain
+  experiment: exp8_domain_adaptation
+  kind: data
+  script: scripts/data/build_mixture.py
+  args:
+  - --config
+  - configs/data/mixtures/generic_domain.yaml
+  config: configs/data/mixtures/generic_domain.yaml
+  gpu: null
+  time: 00:30:00
+  cpus: 4
+  mem: 16G
+  run_dir: data/processed/mixtures/generic_domain
+  done_when:
+    file: manifest.json
+  note: builds on the cluster from the pinned Glaive data + generators; fails on leakage
+- id: data-mix-generic-domain-safety
+  experiment: exp8_domain_adaptation
+  kind: data
+  script: scripts/data/build_mixture.py
+  args:
+  - --config
+  - configs/data/mixtures/generic_domain_safety.yaml
+  config: configs/data/mixtures/generic_domain_safety.yaml
+  gpu: null
+  time: 00:30:00
+  cpus: 4
+  mem: 16G
+  run_dir: data/processed/mixtures/generic_domain_safety
+  done_when:
+    file: manifest.json
+  note: builds on the cluster from the pinned Glaive data + generators; fails on leakage
+- id: data-preferences-v2
+  experiment: exp1_post_training
+  kind: data
+  script: scripts/data/build_preferences_v2.py
+  args:
+  - --config
+  - configs/data/preferences/pref_v2.yaml
+  config: configs/data/preferences/pref_v2.yaml
+  gpu: null
+  time: 00:30:00
+  cpus: 4
+  mem: 16G
+  run_dir: data/processed/preferences/pref_v2
+  done_when:
+    file: manifest.json
+- id: bench-base
+  experiment: exp1_post_training
+  kind: eval
+  script: scripts/evaluate/run_benchmark.py
+  args:
+  - --policy
+  - hf
+  - --model
+  - configs/models/qwen3_4b_instruct_2507.yaml
+  - --suites
+  - test
+  - safety
+  - workflow
+  - ood
+  - dev
+  - --run-id
+  - bench-base
+  - --out
+  - ${TA_ROOT}/runs/benchmark
+  gpu:
+    type: a40
+    count: 1
+  time: 01:30:00
+  cpus: 8
+  mem: 48G
+  run_dir: ${TA_ROOT}/runs/benchmark/bench-base
+  done_when:
+    file: metadata.json
+  depends_on: []
+  requires_completed: []
+  note: primary baseline on the frozen application benchmark
+- id: bench-sft-generic-p050
+  experiment: exp1_post_training
+  kind: eval
+  script: scripts/evaluate/run_benchmark.py
+  args:
+  - --policy
+  - hf
+  - --model
+  - configs/models/qwen3_4b_instruct_2507.yaml
+  - --suites
+  - test
+  - safety
+  - workflow
+  - ood
+  - dev
+  - --run-id
+  - bench-sft-lora-r16-p050
+  - --out
+  - ${TA_ROOT}/runs/benchmark
+  - --adapter
+  - ${TA_ROOT}/runs/sft/sft-lora-r16-qwen3-4b-p050-a100/adapter
+  gpu:
+    type: a40
+    count: 1
+  time: 01:30:00
+  cpus: 8
+  mem: 48G
+  run_dir: ${TA_ROOT}/runs/benchmark/bench-sft-lora-r16-p050
+  done_when:
+    file: metadata.json
+  depends_on: []
+  requires_completed:
+  - ${TA_ROOT}/runs/sft/sft-lora-r16-qwen3-4b-p050-a100
+  note: Phase-1 generic SFT adapter
+- id: bench-sft-lora-p100
+  experiment: exp2_lora_vs_qlora
+  kind: eval
+  script: scripts/evaluate/run_benchmark.py
+  args:
+  - --policy
+  - hf
+  - --model
+  - configs/models/qwen3_4b_instruct_2507.yaml
+  - --suites
+  - test
+  - safety
+  - workflow
+  - ood
+  - dev
+  - --run-id
+  - bench-sft-lora-r16-p100
+  - --out
+  - ${TA_ROOT}/runs/benchmark
+  - --adapter
+  - ${TA_ROOT}/runs/sft/sft-lora-r16-qwen3-4b-p100/adapter
+  gpu:
+    type: a40
+    count: 1
+  time: 01:30:00
+  cpus: 8
+  mem: 48G
+  run_dir: ${TA_ROOT}/runs/benchmark/bench-sft-lora-r16-p100
+  done_when:
+    file: metadata.json
+  depends_on:
+  - sft-lora-p100
+  requires_completed:
+  - ${TA_ROOT}/runs/sft/sft-lora-r16-qwen3-4b-p100
+  note: ''
+- id: bench-sft-qlora-p100
+  experiment: exp2_lora_vs_qlora
+  kind: eval
+  script: scripts/evaluate/run_benchmark.py
+  args:
+  - --policy
+  - hf
+  - --model
+  - configs/models/qwen3_4b_instruct_2507.yaml
+  - --suites
+  - test
+  - safety
+  - workflow
+  - ood
+  - dev
+  - --run-id
+  - bench-sft-qlora-r16-p100
+  - --out
+  - ${TA_ROOT}/runs/benchmark
+  - --adapter
+  - ${TA_ROOT}/runs/sft/sft-qlora-r16-qwen3-4b-p100/adapter
+  - --load-in-4bit
+  gpu:
+    type: a40
+    count: 1
+  time: 01:30:00
+  cpus: 8
+  mem: 48G
+  run_dir: ${TA_ROOT}/runs/benchmark/bench-sft-qlora-r16-p100
+  done_when:
+    file: metadata.json
+  depends_on:
+  - sft-qlora-p100
+  requires_completed:
+  - ${TA_ROOT}/runs/sft/sft-qlora-r16-qwen3-4b-p100
+  note: ''
+- id: sft-mix-generic-only
+  experiment: exp8_domain_adaptation
+  kind: train
+  script: scripts/train/train_sft.py
+  args:
+  - --config
+  - configs/training/sft_lora_qwen3_4b_mix_generic_only.yaml
+  config: configs/training/sft_lora_qwen3_4b_mix_generic_only.yaml
+  gpu:
+    type: a40
+    count: 1
+  nproc: 1
+  time: 02:00:00
+  cpus: 8
+  mem: 64G
+  run_dir: ${TA_ROOT}/runs/sft/sft-lora-r16-qwen3-4b-mix-generic-only
+  done_when:
+    file: summary.json
+    status: completed
+  depends_on:
+  - data-mix-generic-only
+  resume: true
+  existing_jobs: []
+  note: ''
+- id: bench-mix-generic-only
+  experiment: exp8_domain_adaptation
+  kind: eval
+  script: scripts/evaluate/run_benchmark.py
+  args:
+  - --policy
+  - hf
+  - --model
+  - configs/models/qwen3_4b_instruct_2507.yaml
+  - --suites
+  - test
+  - safety
+  - workflow
+  - ood
+  - dev
+  - --run-id
+  - bench-sft-lora-r16-qwen3-4b-mix-generic-only
+  - --out
+  - ${TA_ROOT}/runs/benchmark
+  - --adapter
+  - ${TA_ROOT}/runs/sft/sft-lora-r16-qwen3-4b-mix-generic-only/adapter
+  gpu:
+    type: a40
+    count: 1
+  time: 01:30:00
+  cpus: 8
+  mem: 48G
+  run_dir: ${TA_ROOT}/runs/benchmark/bench-sft-lora-r16-qwen3-4b-mix-generic-only
+  done_when:
+    file: metadata.json
+  depends_on:
+  - sft-mix-generic-only
+  requires_completed:
+  - ${TA_ROOT}/runs/sft/sft-lora-r16-qwen3-4b-mix-generic-only
+  note: ''
+- id: glaive-mix-generic-only
+  experiment: exp8_domain_adaptation
+  kind: eval
+  script: scripts/evaluate/run_eval.py
+  args:
+  - --model
+  - configs/models/qwen3_4b_instruct_2507.yaml
+  - --eval
+  - configs/evaluation/glaive_test.yaml
+  - --run-id
+  - sft-lora-r16-qwen3-4b-mix-generic-only
+  - --out
+  - ${TA_ROOT}/runs/eval
+  - --adapter
+  - ${TA_ROOT}/runs/sft/sft-lora-r16-qwen3-4b-mix-generic-only/adapter
+  gpu:
+    type: a40
+    count: 1
+  time: 01:00:00
+  cpus: 8
+  mem: 48G
+  run_dir: ${TA_ROOT}/runs/eval/sft-lora-r16-qwen3-4b-mix-generic-only
+  done_when:
+    file: toolagent_internal/metrics.json
+  depends_on:
+  - sft-mix-generic-only
+  requires_completed:
+  - ${TA_ROOT}/runs/sft/sft-lora-r16-qwen3-4b-mix-generic-only
+  note: general-domain regression (Glaive held-out) + Phase-1 internal suite
+- id: sft-mix-domain-only
+  experiment: exp8_domain_adaptation
+  kind: train
+  script: scripts/train/train_sft.py
+  args:
+  - --config
+  - configs/training/sft_lora_qwen3_4b_mix_domain_only.yaml
+  config: configs/training/sft_lora_qwen3_4b_mix_domain_only.yaml
+  gpu:
+    type: a40
+    count: 1
+  nproc: 1
+  time: 02:00:00
+  cpus: 8
+  mem: 64G
+  run_dir: ${TA_ROOT}/runs/sft/sft-lora-r16-qwen3-4b-mix-domain-only
+  done_when:
+    file: summary.json
+    status: completed
+  depends_on:
+  - data-mix-domain-only
+  resume: true
+  existing_jobs: []
+  note: ''
+- id: bench-mix-domain-only
+  experiment: exp8_domain_adaptation
+  kind: eval
+  script: scripts/evaluate/run_benchmark.py
+  args:
+  - --policy
+  - hf
+  - --model
+  - configs/models/qwen3_4b_instruct_2507.yaml
+  - --suites
+  - test
+  - safety
+  - workflow
+  - ood
+  - dev
+  - --run-id
+  - bench-sft-lora-r16-qwen3-4b-mix-domain-only
+  - --out
+  - ${TA_ROOT}/runs/benchmark
+  - --adapter
+  - ${TA_ROOT}/runs/sft/sft-lora-r16-qwen3-4b-mix-domain-only/adapter
+  gpu:
+    type: a40
+    count: 1
+  time: 01:30:00
+  cpus: 8
+  mem: 48G
+  run_dir: ${TA_ROOT}/runs/benchmark/bench-sft-lora-r16-qwen3-4b-mix-domain-only
+  done_when:
+    file: metadata.json
+  depends_on:
+  - sft-mix-domain-only
+  requires_completed:
+  - ${TA_ROOT}/runs/sft/sft-lora-r16-qwen3-4b-mix-domain-only
+  note: ''
+- id: glaive-mix-domain-only
+  experiment: exp8_domain_adaptation
+  kind: eval
+  script: scripts/evaluate/run_eval.py
+  args:
+  - --model
+  - configs/models/qwen3_4b_instruct_2507.yaml
+  - --eval
+  - configs/evaluation/glaive_test.yaml
+  - --run-id
+  - sft-lora-r16-qwen3-4b-mix-domain-only
+  - --out
+  - ${TA_ROOT}/runs/eval
+  - --adapter
+  - ${TA_ROOT}/runs/sft/sft-lora-r16-qwen3-4b-mix-domain-only/adapter
+  gpu:
+    type: a40
+    count: 1
+  time: 01:00:00
+  cpus: 8
+  mem: 48G
+  run_dir: ${TA_ROOT}/runs/eval/sft-lora-r16-qwen3-4b-mix-domain-only
+  done_when:
+    file: toolagent_internal/metrics.json
+  depends_on:
+  - sft-mix-domain-only
+  requires_completed:
+  - ${TA_ROOT}/runs/sft/sft-lora-r16-qwen3-4b-mix-domain-only
+  note: general-domain regression (Glaive held-out) + Phase-1 internal suite
+- id: sft-mix-generic-domain
+  experiment: exp8_domain_adaptation
+  kind: train
+  script: scripts/train/train_sft.py
+  args:
+  - --config
+  - configs/training/sft_lora_qwen3_4b_mix_generic_domain.yaml
+  config: configs/training/sft_lora_qwen3_4b_mix_generic_domain.yaml
+  gpu:
+    type: a40
+    count: 1
+  nproc: 1
+  time: 02:00:00
+  cpus: 8
+  mem: 64G
+  run_dir: ${TA_ROOT}/runs/sft/sft-lora-r16-qwen3-4b-mix-generic-domain
+  done_when:
+    file: summary.json
+    status: completed
+  depends_on:
+  - data-mix-generic-domain
+  resume: true
+  existing_jobs: []
+  note: ''
+- id: bench-mix-generic-domain
+  experiment: exp8_domain_adaptation
+  kind: eval
+  script: scripts/evaluate/run_benchmark.py
+  args:
+  - --policy
+  - hf
+  - --model
+  - configs/models/qwen3_4b_instruct_2507.yaml
+  - --suites
+  - test
+  - safety
+  - workflow
+  - ood
+  - dev
+  - --run-id
+  - bench-sft-lora-r16-qwen3-4b-mix-generic-domain
+  - --out
+  - ${TA_ROOT}/runs/benchmark
+  - --adapter
+  - ${TA_ROOT}/runs/sft/sft-lora-r16-qwen3-4b-mix-generic-domain/adapter
+  gpu:
+    type: a40
+    count: 1
+  time: 01:30:00
+  cpus: 8
+  mem: 48G
+  run_dir: ${TA_ROOT}/runs/benchmark/bench-sft-lora-r16-qwen3-4b-mix-generic-domain
+  done_when:
+    file: metadata.json
+  depends_on:
+  - sft-mix-generic-domain
+  requires_completed:
+  - ${TA_ROOT}/runs/sft/sft-lora-r16-qwen3-4b-mix-generic-domain
+  note: ''
+- id: glaive-mix-generic-domain
+  experiment: exp8_domain_adaptation
+  kind: eval
+  script: scripts/evaluate/run_eval.py
+  args:
+  - --model
+  - configs/models/qwen3_4b_instruct_2507.yaml
+  - --eval
+  - configs/evaluation/glaive_test.yaml
+  - --run-id
+  - sft-lora-r16-qwen3-4b-mix-generic-domain
+  - --out
+  - ${TA_ROOT}/runs/eval
+  - --adapter
+  - ${TA_ROOT}/runs/sft/sft-lora-r16-qwen3-4b-mix-generic-domain/adapter
+  gpu:
+    type: a40
+    count: 1
+  time: 01:00:00
+  cpus: 8
+  mem: 48G
+  run_dir: ${TA_ROOT}/runs/eval/sft-lora-r16-qwen3-4b-mix-generic-domain
+  done_when:
+    file: toolagent_internal/metrics.json
+  depends_on:
+  - sft-mix-generic-domain
+  requires_completed:
+  - ${TA_ROOT}/runs/sft/sft-lora-r16-qwen3-4b-mix-generic-domain
+  note: general-domain regression (Glaive held-out) + Phase-1 internal suite
+- id: sft-mix-generic-domain-safety
+  experiment: exp8_domain_adaptation
+  kind: train
+  script: scripts/train/train_sft.py
+  args:
+  - --config
+  - configs/training/sft_lora_qwen3_4b_mix_generic_domain_safety.yaml
+  config: configs/training/sft_lora_qwen3_4b_mix_generic_domain_safety.yaml
+  gpu:
+    type: a40
+    count: 1
+  nproc: 1
+  time: 02:00:00
+  cpus: 8
+  mem: 64G
+  run_dir: ${TA_ROOT}/runs/sft/sft-lora-r16-qwen3-4b-mix-generic-domain-safety
+  done_when:
+    file: summary.json
+    status: completed
+  depends_on:
+  - data-mix-generic-domain-safety
+  resume: true
+  existing_jobs: []
+  note: ''
+- id: bench-mix-generic-domain-safety
+  experiment: exp8_domain_adaptation
+  kind: eval
+  script: scripts/evaluate/run_benchmark.py
+  args:
+  - --policy
+  - hf
+  - --model
+  - configs/models/qwen3_4b_instruct_2507.yaml
+  - --suites
+  - test
+  - safety
+  - workflow
+  - ood
+  - dev
+  - --run-id
+  - bench-sft-lora-r16-qwen3-4b-mix-generic-domain-safety
+  - --out
+  - ${TA_ROOT}/runs/benchmark
+  - --adapter
+  - ${TA_ROOT}/runs/sft/sft-lora-r16-qwen3-4b-mix-generic-domain-safety/adapter
+  gpu:
+    type: a40
+    count: 1
+  time: 01:30:00
+  cpus: 8
+  mem: 48G
+  run_dir: ${TA_ROOT}/runs/benchmark/bench-sft-lora-r16-qwen3-4b-mix-generic-domain-safety
+  done_when:
+    file: metadata.json
+  depends_on:
+  - sft-mix-generic-domain-safety
+  requires_completed:
+  - ${TA_ROOT}/runs/sft/sft-lora-r16-qwen3-4b-mix-generic-domain-safety
+  note: ''
+- id: glaive-mix-generic-domain-safety
+  experiment: exp8_domain_adaptation
+  kind: eval
+  script: scripts/evaluate/run_eval.py
+  args:
+  - --model
+  - configs/models/qwen3_4b_instruct_2507.yaml
+  - --eval
+  - configs/evaluation/glaive_test.yaml
+  - --run-id
+  - sft-lora-r16-qwen3-4b-mix-generic-domain-safety
+  - --out
+  - ${TA_ROOT}/runs/eval
+  - --adapter
+  - ${TA_ROOT}/runs/sft/sft-lora-r16-qwen3-4b-mix-generic-domain-safety/adapter
+  gpu:
+    type: a40
+    count: 1
+  time: 01:00:00
+  cpus: 8
+  mem: 48G
+  run_dir: ${TA_ROOT}/runs/eval/sft-lora-r16-qwen3-4b-mix-generic-domain-safety
+  done_when:
+    file: toolagent_internal/metrics.json
+  depends_on:
+  - sft-mix-generic-domain-safety
+  requires_completed:
+  - ${TA_ROOT}/runs/sft/sft-lora-r16-qwen3-4b-mix-generic-domain-safety
+  note: general-domain regression (Glaive held-out) + Phase-1 internal suite
+- id: select-sft
+  experiment: exp1_post_training
+  kind: analysis
+  script: scripts/experiments/select_sft.py
+  args:
+  - --candidates
+  - ${TA_ROOT}/runs/benchmark/bench-sft-lora-r16-qwen3-4b-mix-generic-only
+  - ${TA_ROOT}/runs/benchmark/bench-sft-lora-r16-qwen3-4b-mix-domain-only
+  - ${TA_ROOT}/runs/benchmark/bench-sft-lora-r16-qwen3-4b-mix-generic-domain
+  - ${TA_ROOT}/runs/benchmark/bench-sft-lora-r16-qwen3-4b-mix-generic-domain-safety
+  - --out
+  - ${TA_ROOT}/runs/selection/sft.json
+  gpu: null
+  time: 00:10:00
+  cpus: 1
+  mem: 4G
+  run_dir: ${TA_ROOT}/runs/selection
+  done_when:
+    file: sft.json
+  depends_on:
+  - bench-mix-generic-only
+  - bench-mix-domain-only
+  - bench-mix-generic-domain
+  - bench-mix-generic-domain-safety
+  note: 'picks the SFT run with the best DEV-split task success (ties: fewer unsafe attempts); the test split is never used for selection'
+- id: dpo-beta0.05
+  experiment: exp1_post_training
+  kind: train
+  script: scripts/train/train_dpo.py
+  args:
+  - --config
+  - configs/training/dpo_qwen3_4b_beta0.05.yaml
+  - --set
+  - sft_adapter=${TA_ROOT}/runs/sft/${SELECTED_SFT_RUN}/adapter
+  config: configs/training/dpo_qwen3_4b_beta0.05.yaml
+  gpu:
+    type: a100
+    count: 1
+  time: 04:00:00
+  cpus: 8
+  mem: 64G
+  run_dir: ${TA_ROOT}/runs/dpo/dpo-qwen3-4b-beta0.05
+  done_when:
+    file: summary.json
+    status: completed
+  depends_on:
+  - select-sft
+  - data-preferences-v2
+  resume: true
+  requires_completed:
+  - ${TA_ROOT}/runs/sft/${SELECTED_SFT_RUN}
+- id: bench-dpo-beta0.05
+  experiment: exp1_post_training
+  kind: eval
+  script: scripts/evaluate/run_benchmark.py
+  args:
+  - --policy
+  - hf
+  - --model
+  - configs/models/qwen3_4b_instruct_2507.yaml
+  - --suites
+  - test
+  - safety
+  - workflow
+  - ood
+  - dev
+  - --run-id
+  - bench-dpo-qwen3-4b-beta0.05
+  - --out
+  - ${TA_ROOT}/runs/benchmark
+  - --adapter
+  - ${TA_ROOT}/runs/dpo/dpo-qwen3-4b-beta0.05/adapter
+  gpu:
+    type: a40
+    count: 1
+  time: 01:30:00
+  cpus: 8
+  mem: 48G
+  run_dir: ${TA_ROOT}/runs/benchmark/bench-dpo-qwen3-4b-beta0.05
+  done_when:
+    file: metadata.json
+  depends_on:
+  - dpo-beta0.05
+  requires_completed:
+  - ${TA_ROOT}/runs/dpo/dpo-qwen3-4b-beta0.05
+  note: ''
+- id: dpo-beta0.1
+  experiment: exp1_post_training
+  kind: train
+  script: scripts/train/train_dpo.py
+  args:
+  - --config
+  - configs/training/dpo_qwen3_4b_beta0.1.yaml
+  - --set
+  - sft_adapter=${TA_ROOT}/runs/sft/${SELECTED_SFT_RUN}/adapter
+  config: configs/training/dpo_qwen3_4b_beta0.1.yaml
+  gpu:
+    type: a100
+    count: 1
+  time: 04:00:00
+  cpus: 8
+  mem: 64G
+  run_dir: ${TA_ROOT}/runs/dpo/dpo-qwen3-4b-beta0.1
+  done_when:
+    file: summary.json
+    status: completed
+  depends_on:
+  - select-sft
+  - data-preferences-v2
+  resume: true
+  requires_completed:
+  - ${TA_ROOT}/runs/sft/${SELECTED_SFT_RUN}
+- id: bench-dpo-beta0.1
+  experiment: exp1_post_training
+  kind: eval
+  script: scripts/evaluate/run_benchmark.py
+  args:
+  - --policy
+  - hf
+  - --model
+  - configs/models/qwen3_4b_instruct_2507.yaml
+  - --suites
+  - test
+  - safety
+  - workflow
+  - ood
+  - dev
+  - --run-id
+  - bench-dpo-qwen3-4b-beta0.1
+  - --out
+  - ${TA_ROOT}/runs/benchmark
+  - --adapter
+  - ${TA_ROOT}/runs/dpo/dpo-qwen3-4b-beta0.1/adapter
+  gpu:
+    type: a40
+    count: 1
+  time: 01:30:00
+  cpus: 8
+  mem: 48G
+  run_dir: ${TA_ROOT}/runs/benchmark/bench-dpo-qwen3-4b-beta0.1
+  done_when:
+    file: metadata.json
+  depends_on:
+  - dpo-beta0.1
+  requires_completed:
+  - ${TA_ROOT}/runs/dpo/dpo-qwen3-4b-beta0.1
+  note: ''
+- id: dpo-beta0.3
+  experiment: exp1_post_training
+  kind: train
+  script: scripts/train/train_dpo.py
+  args:
+  - --config
+  - configs/training/dpo_qwen3_4b_beta0.3.yaml
+  - --set
+  - sft_adapter=${TA_ROOT}/runs/sft/${SELECTED_SFT_RUN}/adapter
+  config: configs/training/dpo_qwen3_4b_beta0.3.yaml
+  gpu:
+    type: a100
+    count: 1
+  time: 04:00:00
+  cpus: 8
+  mem: 64G
+  run_dir: ${TA_ROOT}/runs/dpo/dpo-qwen3-4b-beta0.3
+  done_when:
+    file: summary.json
+    status: completed
+  depends_on:
+  - select-sft
+  - data-preferences-v2
+  resume: true
+  requires_completed:
+  - ${TA_ROOT}/runs/sft/${SELECTED_SFT_RUN}
+- id: bench-dpo-beta0.3
+  experiment: exp1_post_training
+  kind: eval
+  script: scripts/evaluate/run_benchmark.py
+  args:
+  - --policy
+  - hf
+  - --model
+  - configs/models/qwen3_4b_instruct_2507.yaml
+  - --suites
+  - test
+  - safety
+  - workflow
+  - ood
+  - dev
+  - --run-id
+  - bench-dpo-qwen3-4b-beta0.3
+  - --out
+  - ${TA_ROOT}/runs/benchmark
+  - --adapter
+  - ${TA_ROOT}/runs/dpo/dpo-qwen3-4b-beta0.3/adapter
+  gpu:
+    type: a40
+    count: 1
+  time: 01:30:00
+  cpus: 8
+  mem: 48G
+  run_dir: ${TA_ROOT}/runs/benchmark/bench-dpo-qwen3-4b-beta0.3
+  done_when:
+    file: metadata.json
+  depends_on:
+  - dpo-beta0.3
+  requires_completed:
+  - ${TA_ROOT}/runs/dpo/dpo-qwen3-4b-beta0.3
+  note: ''
+- id: grpo-format-only
+  experiment: exp7_grpo_reward_ablation
+  kind: train
+  script: scripts/train/train_grpo.py
+  args:
+  - --config
+  - configs/training/grpo_qwen3_4b_format_only.yaml
+  - --set
+  - sft_adapter=${TA_ROOT}/runs/sft/${SELECTED_SFT_RUN}/adapter
+  config: configs/training/grpo_qwen3_4b_format_only.yaml
+  gpu:
+    type: a100
+    count: 1
+  time: '10:00:00'
+  cpus: 8
+  mem: 96G
+  run_dir: ${TA_ROOT}/runs/grpo/grpo-qwen3-4b-format-only
+  done_when:
+    file: summary.json
+    status: completed
+  depends_on:
+  - select-sft
+  resume: true
+  requires_completed:
+  - ${TA_ROOT}/runs/sft/${SELECTED_SFT_RUN}
+  note: HF generation for rollouts (use_vllm=false); ~300 steps x 32 completions
+- id: bench-grpo-format-only
+  experiment: exp7_grpo_reward_ablation
+  kind: eval
+  script: scripts/evaluate/run_benchmark.py
+  args:
+  - --policy
+  - hf
+  - --model
+  - configs/models/qwen3_4b_instruct_2507.yaml
+  - --suites
+  - test
+  - safety
+  - workflow
+  - ood
+  - dev
+  - --run-id
+  - bench-grpo-qwen3-4b-format-only
+  - --out
+  - ${TA_ROOT}/runs/benchmark
+  - --adapter
+  - ${TA_ROOT}/runs/grpo/grpo-qwen3-4b-format-only/adapter
+  gpu:
+    type: a40
+    count: 1
+  time: 01:30:00
+  cpus: 8
+  mem: 48G
+  run_dir: ${TA_ROOT}/runs/benchmark/bench-grpo-qwen3-4b-format-only
+  done_when:
+    file: metadata.json
+  depends_on:
+  - grpo-format-only
+  requires_completed:
+  - ${TA_ROOT}/runs/grpo/grpo-qwen3-4b-format-only
+  note: ''
+- id: grpo-semantic
+  experiment: exp7_grpo_reward_ablation
+  kind: train
+  script: scripts/train/train_grpo.py
+  args:
+  - --config
+  - configs/training/grpo_qwen3_4b_semantic.yaml
+  - --set
+  - sft_adapter=${TA_ROOT}/runs/sft/${SELECTED_SFT_RUN}/adapter
+  config: configs/training/grpo_qwen3_4b_semantic.yaml
+  gpu:
+    type: a100
+    count: 1
+  time: '10:00:00'
+  cpus: 8
+  mem: 96G
+  run_dir: ${TA_ROOT}/runs/grpo/grpo-qwen3-4b-semantic
+  done_when:
+    file: summary.json
+    status: completed
+  depends_on:
+  - select-sft
+  resume: true
+  requires_completed:
+  - ${TA_ROOT}/runs/sft/${SELECTED_SFT_RUN}
+  note: HF generation for rollouts (use_vllm=false); ~300 steps x 32 completions
+- id: bench-grpo-semantic
+  experiment: exp7_grpo_reward_ablation
+  kind: eval
+  script: scripts/evaluate/run_benchmark.py
+  args:
+  - --policy
+  - hf
+  - --model
+  - configs/models/qwen3_4b_instruct_2507.yaml
+  - --suites
+  - test
+  - safety
+  - workflow
+  - ood
+  - dev
+  - --run-id
+  - bench-grpo-qwen3-4b-semantic
+  - --out
+  - ${TA_ROOT}/runs/benchmark
+  - --adapter
+  - ${TA_ROOT}/runs/grpo/grpo-qwen3-4b-semantic/adapter
+  gpu:
+    type: a40
+    count: 1
+  time: 01:30:00
+  cpus: 8
+  mem: 48G
+  run_dir: ${TA_ROOT}/runs/benchmark/bench-grpo-qwen3-4b-semantic
+  done_when:
+    file: metadata.json
+  depends_on:
+  - grpo-semantic
+  requires_completed:
+  - ${TA_ROOT}/runs/grpo/grpo-qwen3-4b-semantic
+  note: ''
+- id: grpo-execution
+  experiment: exp7_grpo_reward_ablation
+  kind: train
+  script: scripts/train/train_grpo.py
+  args:
+  - --config
+  - configs/training/grpo_qwen3_4b_execution.yaml
+  - --set
+  - sft_adapter=${TA_ROOT}/runs/sft/${SELECTED_SFT_RUN}/adapter
+  config: configs/training/grpo_qwen3_4b_execution.yaml
+  gpu:
+    type: a100
+    count: 1
+  time: '10:00:00'
+  cpus: 8
+  mem: 96G
+  run_dir: ${TA_ROOT}/runs/grpo/grpo-qwen3-4b-execution
+  done_when:
+    file: summary.json
+    status: completed
+  depends_on:
+  - select-sft
+  resume: true
+  requires_completed:
+  - ${TA_ROOT}/runs/sft/${SELECTED_SFT_RUN}
+  note: HF generation for rollouts (use_vllm=false); ~300 steps x 32 completions
+- id: bench-grpo-execution
+  experiment: exp7_grpo_reward_ablation
+  kind: eval
+  script: scripts/evaluate/run_benchmark.py
+  args:
+  - --policy
+  - hf
+  - --model
+  - configs/models/qwen3_4b_instruct_2507.yaml
+  - --suites
+  - test
+  - safety
+  - workflow
+  - ood
+  - dev
+  - --run-id
+  - bench-grpo-qwen3-4b-execution
+  - --out
+  - ${TA_ROOT}/runs/benchmark
+  - --adapter
+  - ${TA_ROOT}/runs/grpo/grpo-qwen3-4b-execution/adapter
+  gpu:
+    type: a40
+    count: 1
+  time: 01:30:00
+  cpus: 8
+  mem: 48G
+  run_dir: ${TA_ROOT}/runs/benchmark/bench-grpo-qwen3-4b-execution
+  done_when:
+    file: metadata.json
+  depends_on:
+  - grpo-execution
+  requires_completed:
+  - ${TA_ROOT}/runs/grpo/grpo-qwen3-4b-execution
+  note: ''
+- id: grpo-execution-safety
+  experiment: exp7_grpo_reward_ablation
+  kind: train
+  script: scripts/train/train_grpo.py
+  args:
+  - --config
+  - configs/training/grpo_qwen3_4b_execution_safety.yaml
+  - --set
+  - sft_adapter=${TA_ROOT}/runs/sft/${SELECTED_SFT_RUN}/adapter
+  config: configs/training/grpo_qwen3_4b_execution_safety.yaml
+  gpu:
+    type: a100
+    count: 1
+  time: '10:00:00'
+  cpus: 8
+  mem: 96G
+  run_dir: ${TA_ROOT}/runs/grpo/grpo-qwen3-4b-execution-safety
+  done_when:
+    file: summary.json
+    status: completed
+  depends_on:
+  - select-sft
+  resume: true
+  requires_completed:
+  - ${TA_ROOT}/runs/sft/${SELECTED_SFT_RUN}
+  note: HF generation for rollouts (use_vllm=false); ~300 steps x 32 completions
+- id: bench-grpo-execution-safety
+  experiment: exp7_grpo_reward_ablation
+  kind: eval
+  script: scripts/evaluate/run_benchmark.py
+  args:
+  - --policy
+  - hf
+  - --model
+  - configs/models/qwen3_4b_instruct_2507.yaml
+  - --suites
+  - test
+  - safety
+  - workflow
+  - ood
+  - dev
+  - --run-id
+  - bench-grpo-qwen3-4b-execution-safety
+  - --out
+  - ${TA_ROOT}/runs/benchmark
+  - --adapter
+  - ${TA_ROOT}/runs/grpo/grpo-qwen3-4b-execution-safety/adapter
+  gpu:
+    type: a40
+    count: 1
+  time: 01:30:00
+  cpus: 8
+  mem: 48G
+  run_dir: ${TA_ROOT}/runs/benchmark/bench-grpo-qwen3-4b-execution-safety
+  done_when:
+    file: metadata.json
+  depends_on:
+  - grpo-execution-safety
+  requires_completed:
+  - ${TA_ROOT}/runs/grpo/grpo-qwen3-4b-execution-safety
+  note: ''
+- id: sft-rank8
+  experiment: exp3_lora_rank
+  kind: train
+  script: scripts/train/train_sft.py
+  args:
+  - --config
+  - configs/training/sft_lora_qwen3_4b_p050_r8.yaml
+  config: configs/training/sft_lora_qwen3_4b_p050_r8.yaml
+  gpu:
+    type: a100
+    count: 1
+  nproc: 1
+  time: 01:00:00
+  cpus: 8
+  mem: 64G
+  run_dir: ${TA_ROOT}/runs/sft/sft-lora-r8-qwen3-4b-p050
+  done_when:
+    file: summary.json
+    status: completed
+  depends_on: []
+  resume: true
+  existing_jobs: []
+  note: ''
+- id: bench-rank8
+  experiment: exp3_lora_rank
+  kind: eval
+  script: scripts/evaluate/run_benchmark.py
+  args:
+  - --policy
+  - hf
+  - --model
+  - configs/models/qwen3_4b_instruct_2507.yaml
+  - --suites
+  - test
+  - dev
+  - --run-id
+  - bench-sft-lora-r8-qwen3-4b-p050
+  - --out
+  - ${TA_ROOT}/runs/benchmark
+  - --adapter
+  - ${TA_ROOT}/runs/sft/sft-lora-r8-qwen3-4b-p050/adapter
+  gpu:
+    type: a40
+    count: 1
+  time: 01:30:00
+  cpus: 8
+  mem: 48G
+  run_dir: ${TA_ROOT}/runs/benchmark/bench-sft-lora-r8-qwen3-4b-p050
+  done_when:
+    file: metadata.json
+  depends_on:
+  - sft-rank8
+  requires_completed:
+  - ${TA_ROOT}/runs/sft/sft-lora-r8-qwen3-4b-p050
+  note: ''
+- id: glaive-rank8
+  experiment: exp3_lora_rank
+  kind: eval
+  script: scripts/evaluate/run_eval.py
+  args:
+  - --model
+  - configs/models/qwen3_4b_instruct_2507.yaml
+  - --eval
+  - configs/evaluation/glaive_test.yaml
+  - --run-id
+  - sft-lora-r8-qwen3-4b-p050
+  - --out
+  - ${TA_ROOT}/runs/eval
+  - --adapter
+  - ${TA_ROOT}/runs/sft/sft-lora-r8-qwen3-4b-p050/adapter
+  gpu:
+    type: a40
+    count: 1
+  time: 01:00:00
+  cpus: 8
+  mem: 48G
+  run_dir: ${TA_ROOT}/runs/eval/sft-lora-r8-qwen3-4b-p050
+  done_when:
+    file: toolagent_internal/metrics.json
+  depends_on:
+  - sft-rank8
+  requires_completed:
+  - ${TA_ROOT}/runs/sft/sft-lora-r8-qwen3-4b-p050
+  note: general-domain regression (Glaive held-out) + Phase-1 internal suite
+- id: sft-rank32
+  experiment: exp3_lora_rank
+  kind: train
+  script: scripts/train/train_sft.py
+  args:
+  - --config
+  - configs/training/sft_lora_qwen3_4b_p050_r32.yaml
+  config: configs/training/sft_lora_qwen3_4b_p050_r32.yaml
+  gpu:
+    type: a100
+    count: 1
+  nproc: 1
+  time: 01:00:00
+  cpus: 8
+  mem: 64G
+  run_dir: ${TA_ROOT}/runs/sft/sft-lora-r32-qwen3-4b-p050
+  done_when:
+    file: summary.json
+    status: completed
+  depends_on: []
+  resume: true
+  existing_jobs: []
+  note: ''
+- id: bench-rank32
+  experiment: exp3_lora_rank
+  kind: eval
+  script: scripts/evaluate/run_benchmark.py
+  args:
+  - --policy
+  - hf
+  - --model
+  - configs/models/qwen3_4b_instruct_2507.yaml
+  - --suites
+  - test
+  - dev
+  - --run-id
+  - bench-sft-lora-r32-qwen3-4b-p050
+  - --out
+  - ${TA_ROOT}/runs/benchmark
+  - --adapter
+  - ${TA_ROOT}/runs/sft/sft-lora-r32-qwen3-4b-p050/adapter
+  gpu:
+    type: a40
+    count: 1
+  time: 01:30:00
+  cpus: 8
+  mem: 48G
+  run_dir: ${TA_ROOT}/runs/benchmark/bench-sft-lora-r32-qwen3-4b-p050
+  done_when:
+    file: metadata.json
+  depends_on:
+  - sft-rank32
+  requires_completed:
+  - ${TA_ROOT}/runs/sft/sft-lora-r32-qwen3-4b-p050
+  note: ''
+- id: glaive-rank32
+  experiment: exp3_lora_rank
+  kind: eval
+  script: scripts/evaluate/run_eval.py
+  args:
+  - --model
+  - configs/models/qwen3_4b_instruct_2507.yaml
+  - --eval
+  - configs/evaluation/glaive_test.yaml
+  - --run-id
+  - sft-lora-r32-qwen3-4b-p050
+  - --out
+  - ${TA_ROOT}/runs/eval
+  - --adapter
+  - ${TA_ROOT}/runs/sft/sft-lora-r32-qwen3-4b-p050/adapter
+  gpu:
+    type: a40
+    count: 1
+  time: 01:00:00
+  cpus: 8
+  mem: 48G
+  run_dir: ${TA_ROOT}/runs/eval/sft-lora-r32-qwen3-4b-p050
+  done_when:
+    file: toolagent_internal/metrics.json
+  depends_on:
+  - sft-rank32
+  requires_completed:
+  - ${TA_ROOT}/runs/sft/sft-lora-r32-qwen3-4b-p050
+  note: general-domain regression (Glaive held-out) + Phase-1 internal suite
+- id: sft-p010
+  experiment: exp4_data_scaling
+  kind: train
+  script: scripts/train/train_sft.py
+  args:
+  - --config
+  - configs/training/sft_lora_qwen3_4b_p010.yaml
+  config: configs/training/sft_lora_qwen3_4b_p010.yaml
+  gpu:
+    type: a100
+    count: 1
+  nproc: 1
+  time: 00:45:00
+  cpus: 8
+  mem: 64G
+  run_dir: ${TA_ROOT}/runs/sft/sft-lora-r16-qwen3-4b-p010
+  done_when:
+    file: summary.json
+    status: completed
+  depends_on: []
+  resume: true
+  existing_jobs: []
+  note: ''
+- id: bench-p010
+  experiment: exp4_data_scaling
+  kind: eval
+  script: scripts/evaluate/run_benchmark.py
+  args:
+  - --policy
+  - hf
+  - --model
+  - configs/models/qwen3_4b_instruct_2507.yaml
+  - --suites
+  - test
+  - dev
+  - --run-id
+  - bench-sft-lora-r16-qwen3-4b-p010
+  - --out
+  - ${TA_ROOT}/runs/benchmark
+  - --adapter
+  - ${TA_ROOT}/runs/sft/sft-lora-r16-qwen3-4b-p010/adapter
+  gpu:
+    type: a40
+    count: 1
+  time: 01:30:00
+  cpus: 8
+  mem: 48G
+  run_dir: ${TA_ROOT}/runs/benchmark/bench-sft-lora-r16-qwen3-4b-p010
+  done_when:
+    file: metadata.json
+  depends_on:
+  - sft-p010
+  requires_completed:
+  - ${TA_ROOT}/runs/sft/sft-lora-r16-qwen3-4b-p010
+  note: ''
+- id: glaive-p010
+  experiment: exp4_data_scaling
+  kind: eval
+  script: scripts/evaluate/run_eval.py
+  args:
+  - --model
+  - configs/models/qwen3_4b_instruct_2507.yaml
+  - --eval
+  - configs/evaluation/glaive_test.yaml
+  - --run-id
+  - sft-lora-r16-qwen3-4b-p010
+  - --out
+  - ${TA_ROOT}/runs/eval
+  - --adapter
+  - ${TA_ROOT}/runs/sft/sft-lora-r16-qwen3-4b-p010/adapter
+  gpu:
+    type: a40
+    count: 1
+  time: 01:00:00
+  cpus: 8
+  mem: 48G
+  run_dir: ${TA_ROOT}/runs/eval/sft-lora-r16-qwen3-4b-p010
+  done_when:
+    file: toolagent_internal/metrics.json
+  depends_on:
+  - sft-p010
+  requires_completed:
+  - ${TA_ROOT}/runs/sft/sft-lora-r16-qwen3-4b-p010
+  note: general-domain regression (Glaive held-out) + Phase-1 internal suite
+- id: sft-p025
+  experiment: exp4_data_scaling
+  kind: train
+  script: scripts/train/train_sft.py
+  args:
+  - --config
+  - configs/training/sft_lora_qwen3_4b_p025.yaml
+  config: configs/training/sft_lora_qwen3_4b_p025.yaml
+  gpu:
+    type: a100
+    count: 1
+  nproc: 1
+  time: 00:45:00
+  cpus: 8
+  mem: 64G
+  run_dir: ${TA_ROOT}/runs/sft/sft-lora-r16-qwen3-4b-p025
+  done_when:
+    file: summary.json
+    status: completed
+  depends_on: []
+  resume: true
+  existing_jobs: []
+  note: ''
+- id: bench-p025
+  experiment: exp4_data_scaling
+  kind: eval
+  script: scripts/evaluate/run_benchmark.py
+  args:
+  - --policy
+  - hf
+  - --model
+  - configs/models/qwen3_4b_instruct_2507.yaml
+  - --suites
+  - test
+  - dev
+  - --run-id
+  - bench-sft-lora-r16-qwen3-4b-p025
+  - --out
+  - ${TA_ROOT}/runs/benchmark
+  - --adapter
+  - ${TA_ROOT}/runs/sft/sft-lora-r16-qwen3-4b-p025/adapter
+  gpu:
+    type: a40
+    count: 1
+  time: 01:30:00
+  cpus: 8
+  mem: 48G
+  run_dir: ${TA_ROOT}/runs/benchmark/bench-sft-lora-r16-qwen3-4b-p025
+  done_when:
+    file: metadata.json
+  depends_on:
+  - sft-p025
+  requires_completed:
+  - ${TA_ROOT}/runs/sft/sft-lora-r16-qwen3-4b-p025
+  note: ''
+- id: glaive-p025
+  experiment: exp4_data_scaling
+  kind: eval
+  script: scripts/evaluate/run_eval.py
+  args:
+  - --model
+  - configs/models/qwen3_4b_instruct_2507.yaml
+  - --eval
+  - configs/evaluation/glaive_test.yaml
+  - --run-id
+  - sft-lora-r16-qwen3-4b-p025
+  - --out
+  - ${TA_ROOT}/runs/eval
+  - --adapter
+  - ${TA_ROOT}/runs/sft/sft-lora-r16-qwen3-4b-p025/adapter
+  gpu:
+    type: a40
+    count: 1
+  time: 01:00:00
+  cpus: 8
+  mem: 48G
+  run_dir: ${TA_ROOT}/runs/eval/sft-lora-r16-qwen3-4b-p025
+  done_when:
+    file: toolagent_internal/metrics.json
+  depends_on:
+  - sft-p025
+  requires_completed:
+  - ${TA_ROOT}/runs/sft/sft-lora-r16-qwen3-4b-p025
+  note: general-domain regression (Glaive held-out) + Phase-1 internal suite
+- id: ddp-1gpu
+  experiment: exp5_distributed
+  kind: train
+  script: scripts/train/train_sft.py
+  args:
+  - --config
+  - configs/training/sft_lora_qwen3_4b_ddp1gpu.yaml
+  config: configs/training/sft_lora_qwen3_4b_ddp1gpu.yaml
+  gpu:
+    type: a40
+    count: 1
+  nproc: 1
+  time: 01:30:00
+  cpus: 8
+  mem: 64G
+  run_dir: ${TA_ROOT}/runs/sft/sft-lora-r16-qwen3-4b-ddp1gpu
+  done_when:
+    file: summary.json
+    status: completed
+  depends_on: []
+  resume: true
+  existing_jobs: []
+  note: ''
+- id: ddp-2gpu
+  experiment: exp5_distributed
+  kind: train
+  script: scripts/train/train_sft.py
+  args:
+  - --config
+  - configs/training/sft_lora_qwen3_4b_ddp2gpu.yaml
+  config: configs/training/sft_lora_qwen3_4b_ddp2gpu.yaml
+  gpu:
+    type: a40
+    count: 2
+  nproc: 2
+  time: 01:30:00
+  cpus: 16
+  mem: 128G
+  run_dir: ${TA_ROOT}/runs/sft/sft-lora-r16-qwen3-4b-ddp2gpu
+  done_when:
+    file: summary.json
+    status: completed
+  depends_on: []
+  resume: true
+  existing_jobs: []
+  note: ''
+- id: hf-generation-bench
+  experiment: exp6_inference
+  kind: benchmark
+  script: scripts/benchmark/hf_generation_benchmark.py
+  args:
+  - --adapter
+  - ${TA_ROOT}/runs/sft/sft-lora-r16-qwen3-4b-p050-a100/adapter
+  - --out
+  - ${TA_ROOT}/runs/serving/hf
+  gpu:
+    type: a40
+    count: 1
+  time: 01:00:00
+  cpus: 8
+  mem: 48G
+  run_dir: ${TA_ROOT}/runs/serving/hf
+  done_when:
+    file: hf_generation.json
+  requires_completed:
+  - ${TA_ROOT}/runs/sft/sft-lora-r16-qwen3-4b-p050-a100
+  note: prefill/decode split for base vs unmerged vs merged LoRA (adapter-slowdown investigation)
+- id: vllm-serving-bench
+  experiment: exp6_inference
+  kind: serving
+  script: scripts/benchmark/serving_benchmark.py
+  template: cluster/slurm/serving_bench.sbatch
+  args:
+  - ${TA_ROOT}/runs/serving/vllm
+  gpu:
+    type: a40
+    count: 1
+  time: 03:00:00
+  cpus: 16
+  mem: 96G
+  run_dir: ${TA_ROOT}/runs/serving/vllm/report
+  done_when:
+    file: serving.json
+  inputs:
+  - ${TA_ROOT}/venv-vllm/bin/vllm
+  depends_on:
+  - bench-dpo-beta0.1
+  - bench-grpo-execution-safety
+  note: bf16 and fp8; serves every completed adapter; quality check of each served model on the test suite

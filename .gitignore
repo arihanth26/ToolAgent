@@ -24,3 +24,6 @@ frontend/dist/
 .claude/settings.local.json
 .DS_Store
 frontend/*.tsbuildinfo
+
+# per-environment queue state (submissions/status written on the cluster)
+cluster/state/
