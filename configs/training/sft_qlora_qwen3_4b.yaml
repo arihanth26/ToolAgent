@@ -1,0 +1,33 @@
+# Main QLORA SFT of Qwen3-4B-Instruct-2507 (r=16, all linear layers), 1 epoch over the full deduplicated Glaive v2 train split
+run_name: sft-qlora-r16-qwen3-4b-p100
+description: Main QLORA SFT of Qwen3-4B-Instruct-2507 (r=16, all linear layers), 1
+  epoch over the full deduplicated Glaive v2 train split
+experiment: exp2_lora_vs_qlora
+model: configs/models/qwen3_4b_instruct_2507.yaml
+method: qlora
+data:
+  train_subset: p100
+  max_eval_examples: 400
+  max_seq_len: 2048
+lora:
+  r: 16
+  alpha: 32
+  dropout: 0.05
+train:
+  seed: 42
+  num_train_epochs: 1
+  per_device_train_batch_size: 8
+  per_device_eval_batch_size: 8
+  gradient_accumulation_steps: 4
+  learning_rate: 0.0002
+  lr_scheduler_type: cosine
+  warmup_ratio: 0.03
+  optim: paged_adamw_8bit
+  bf16: true
+  gradient_checkpointing: true
+  group_by_length: true
+  logging_steps: 10
+  eval_steps: 100
+  save_steps: 100
+  save_total_limit: 2
+output_root: runs/sft

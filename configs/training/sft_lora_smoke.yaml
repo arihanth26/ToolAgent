@@ -1,0 +1,32 @@
+# LORA SFT pipeline smoke test on the 0.5B smoke checkpoint (40 steps, checkpoint at 20, profiler on)
+run_name: smoke-lora-qwen2.5-0.5b
+description: LORA SFT pipeline smoke test on the 0.5B smoke checkpoint (40 steps,
+  checkpoint at 20, profiler on)
+experiment: exp2_lora_vs_qlora_smoke
+model: configs/models/qwen2_5_0_5b_instruct.yaml
+method: lora
+data:
+  train_subset: p010
+  max_train_examples: 640
+  max_eval_examples: 64
+  max_seq_len: 2048
+lora:
+  r: 16
+  alpha: 32
+  dropout: 0.05
+train:
+  max_steps: 40
+  per_device_train_batch_size: 4
+  per_device_eval_batch_size: 8
+  gradient_accumulation_steps: 2
+  learning_rate: 0.0002
+  optim: adamw_torch_fused
+  logging_steps: 5
+  eval_steps: 20
+  save_steps: 20
+profile:
+  enabled: true
+  wait: 2
+  warmup: 2
+  active: 4
+output_root: runs/sft

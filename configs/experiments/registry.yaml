@@ -1,0 +1,52 @@
+# Machine-readable experiment registry. Status values: planned | in_progress | completed | blocked.
+# A run may only be marked `completed` if `results` points at measured artifacts in reports/.
+schema_version: 1
+base_model: configs/models/qwen3_4b_instruct_2507.yaml
+eval_config: configs/evaluation/glaive_test.yaml
+result_schema:
+  quality: [decision_accuracy, tool_selection_accuracy, exact_match, lenient_match, json_valid_rate,
+            schema_valid_rate, arg_key_recall, arg_value_accuracy, required_arg_recall,
+            incorrect_tool_call_rate, abstention_accuracy, execution_correct_rate, task_success_rate]
+  efficiency: [train_s, tokens_per_s, peak_allocated_gib, peak_reserved_gib, adapter_size_mb,
+               trainable_params, inference_tokens_per_s, latency_p50, latency_p95, latency_p99]
+experiments:
+  - id: exp1_post_training
+    title: Base vs SFT vs SFT+DPO vs SFT+GRPO
+    question: How much does each post-training stage improve tool-calling correctness and task success?
+    controls: same base checkpoint/revision, same held-out eval cases, greedy decoding; DPO and GRPO both start from the same SFT adapter
+    status: in_progress
+    runs:
+      - {id: base, config: null, status: planned}
+      - {id: sft-lora-r16-p100, config: configs/training/sft_lora_qwen3_4b.yaml, status: planned}
+      - {id: sft-dpo, config: null, status: planned}
+      - {id: sft-grpo, config: null, status: planned}
+  - id: exp2_lora_vs_qlora
+    title: LoRA vs QLoRA
+    question: Quality, peak memory, throughput and wall-clock trade-off of 4-bit NF4 base weights
+    controls: identical data, LoRA rank/alpha, effective batch, LR schedule, GPU type (A40)
+    status: in_progress
+    runs:
+      - {id: smoke-lora-0.5b, config: configs/training/sft_lora_smoke.yaml, status: planned}
+      - {id: smoke-qlora-0.5b, config: configs/training/sft_qlora_smoke.yaml, status: planned}
+      - {id: sft-lora-r16-p100, config: configs/training/sft_lora_qwen3_4b.yaml, status: planned}
+      - {id: sft-qlora-r16-p100, config: configs/training/sft_qlora_qwen3_4b.yaml, status: planned}
+  - id: exp3_lora_rank
+    title: LoRA rank ablation (r = 8, 16, 32)
+    controls: alpha = 2r, identical data subset and optimizer settings
+    status: planned
+  - id: exp4_data_scaling
+    title: Dataset scaling (10%, 25%, 50%, 100% nested subsets)
+    controls: nested subsets from data/manifests/glaive_v2/ids_train_p*.json; fixed number of epochs
+    status: planned
+  - id: exp5_distributed
+    title: Single-GPU vs multi-GPU (DDP / FSDP)
+    controls: fixed global batch and token budget; measure scaling efficiency and communication overhead
+    status: planned
+  - id: exp6_inference
+    title: Inference optimization (HF vs vLLM, quantized, multi-LoRA serving)
+    controls: same prompts, max_new_tokens, greedy decoding; concurrency sweep
+    status: planned
+  - id: exp7_grpo_reward_ablation
+    title: GRPO reward ablation (format-only vs argument-correctness vs execution-based)
+    question: Does structured-output validity translate into real task success, or invite reward hacking?
+    status: planned
