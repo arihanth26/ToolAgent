@@ -1,0 +1,32 @@
+# CPU DDP smoke test (2 process); random tiny model, never reported
+data:
+  max_eval_examples: 8
+  max_seq_len: 2048
+  max_train_examples: 24
+  mixture: generic_domain_safety
+description: CPU/gloo DDP smoke test with 2 process(es); global batch 4 = 2 x 1 accum
+  x 2
+lora:
+  alpha: 8
+  dropout: 0.0
+  r: 4
+method: lora
+model: configs/models/tiny_qwen2_test.yaml
+output_root: runs/smoke
+run_name: tiny-ddp2-cpu
+train:
+  bf16: false
+  dataloader_pin_memory: false
+  eval_steps: 100
+  gradient_accumulation_steps: 1
+  gradient_checkpointing: false
+  group_by_length: false
+  learning_rate: 0.001
+  logging_steps: 1
+  max_steps: 3
+  optim: adamw_torch
+  per_device_eval_batch_size: 2
+  per_device_train_batch_size: 2
+  save_steps: 100
+  save_total_limit: 2
+  seed: 0

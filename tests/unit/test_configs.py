@@ -75,14 +75,27 @@ def test_experiment_controls_are_matched():
     assert len(ranks) == 3 and all(
         strip(r, "lora", "experiment") == strip(ranks[0], "lora", "experiment") for r in ranks
     )
-    ddp = [load_sft_config(p) for p in TRAINING if "_ddp" in p]
-    gb = {
-        c.run_name: c.train.per_device_train_batch_size
-        * c.train.gradient_accumulation_steps
-        * (2 if "2gpu" in c.run_name else 1)
-        for c in ddp
-    }
-    assert len(set(gb.values())) == 1, gb
+    for prefix, procs in (
+        ("sft_lora_qwen3_4b_ddp", {"1gpu": 1, "2gpu": 2}),
+        ("sft_tiny_ddp", {"1_cpu": 1, "2_cpu": 2}),
+    ):
+        ddp = {p: load_sft_config(p) for p in TRAINING if prefix in p}
+        assert len(ddp) == 2
+        gb = {
+            p: c.train.per_device_train_batch_size
+            * c.train.gradient_accumulation_steps
+            * next(n for k, n in procs.items() if k in p)
+            for p, c in ddp.items()
+        }
+        assert len(set(gb.values())) == 1, gb
+        a, b = (c.model_dump() for c in ddp.values())
+        for d in (a, b):
+            for k in ("run_name", "description"):
+                d.pop(k)
+            d["train"].pop("gradient_accumulation_steps")
+        assert a == b, (
+            "DDP configs may differ only in gradient accumulation (and the launcher's process count)"
+        )
 
 
 @pytest.mark.parametrize("path", sorted(glob.glob(str(REPO_ROOT / "configs/models/*.yaml"))))

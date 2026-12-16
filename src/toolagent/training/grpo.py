@@ -44,6 +44,7 @@ from toolagent.profiling.timers import ResourceSampler, gpu_memory_stats
 from toolagent.training.common import (
     STOP,
     atomic_save_adapter,
+    cpu_kwargs,
     device_map,
     dir_size_mb,
     install_sigterm_handler,
@@ -235,6 +236,7 @@ def run_grpo(cfg: GRPORunConfig, run_dir: Path | None = None) -> dict[str, Any]:
         save_steps=a.save_steps,
         save_total_limit=a.save_total_limit,
         report_to="none",
+        **cpu_kwargs(),
         log_completions=False,
         use_vllm=a.use_vllm,
         **(
@@ -271,7 +273,7 @@ def run_grpo(cfg: GRPORunConfig, run_dir: Path | None = None) -> dict[str, Any]:
         return {"status": "worker_done"}
     adapter_dir, save_s = atomic_save_adapter(trainer.model, run_dir)
     hist = trainer.state.log_history
-    reward_keys = [k for k in (hist[-1] if hist else {}) if "reward" in k]
+    reward_keys = sorted({k for h in hist for k in h if "reward" in k})
     summary = {
         "run_name": cfg.run_name,
         "status": "stopped_early" if STOP["requested"] else "completed",

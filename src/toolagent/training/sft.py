@@ -25,7 +25,15 @@ from toolagent.common.logging import get_logger
 from toolagent.common.repro import run_metadata, seed_everything
 from toolagent.models.config import load_model_config
 from toolagent.profiling.timers import ResourceSampler, gpu_memory_stats
-from toolagent.training.common import device_map, is_main_process, precision, reset_peak, sync, world_size
+from toolagent.training.common import (
+    cpu_kwargs,
+    device_map,
+    is_main_process,
+    precision,
+    reset_peak,
+    sync,
+    world_size,
+)
 from toolagent.training.config import SFTRunConfig
 from toolagent.training.data import load_split, tokenize_examples
 
@@ -150,6 +158,7 @@ def run_sft(cfg: SFTRunConfig, run_dir: Path | None = None) -> dict[str, Any]:
         assistant_only_loss=False,  # labels are already masked
         completion_only_loss=False,
         report_to="none",
+        **cpu_kwargs(),
         remove_unused_columns=False,
     )
 

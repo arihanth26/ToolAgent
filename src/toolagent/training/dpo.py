@@ -2,10 +2,12 @@
 
 Reference policy (the crux of DPO correctness):
 
-* ``reference: sft_adapter`` (default, works for LoRA *and* QLoRA): the SFT adapter is loaded twice on
-  the same base - once trainable (``train``) and once frozen (``reference``) - and TRL is told which is
-  which (``model_adapter_name`` / ``ref_adapter_name``). The policy starts exactly at the SFT model and
-  the reference *is* the SFT model, as DPO requires; no merge into 4-bit weights is needed.
+* ``reference: sft_adapter`` (default, works for LoRA *and* QLoRA): the SFT adapter is loaded as the
+  trainable ``default`` adapter; TRL (>= 1.x, verified on 1.20) then adds a frozen ``ref`` adapter that is
+  an exact copy of it and computes reference log-probs with ``ref`` active. The policy starts exactly at
+  the SFT model and the reference *is* the SFT model, as DPO requires; no merge into 4-bit weights.
+  ``tests/integration/test_training_cpu.py`` checks that the saved adapter differs from the SFT adapter
+  and that the frozen copy did not change.
 * ``reference: base`` (only for ablations or smoke tests without an SFT adapter): a fresh LoRA on the
   base model; TRL's implicit reference is the base model with the adapter disabled.
 
@@ -35,6 +37,7 @@ from toolagent.profiling.timers import ResourceSampler, gpu_memory_stats
 from toolagent.training.common import (
     STOP,
     atomic_save_adapter,
+    cpu_kwargs,
     device_map,
     dir_size_mb,
     install_sigterm_handler,
@@ -188,12 +191,10 @@ def run_dpo(cfg: DPORunConfig, run_dir: Path | None = None) -> dict[str, Any]:
     )
     if cfg.method == "qlora":
         base = prepare_model_for_kbit_training(base, use_gradient_checkpointing=a.gradient_checkpointing)
-    extra: dict[str, Any] = {}
     if cfg.reference == "sft_adapter":
-        model = PeftModel.from_pretrained(base, sft_adapter, adapter_name="train", is_trainable=True)
-        model.load_adapter(sft_adapter, adapter_name="reference", is_trainable=False)
-        model.set_adapter("train")
-        extra = {"model_adapter_name": "train", "ref_adapter_name": "reference"}
+        model = PeftModel.from_pretrained(
+            base, sft_adapter, is_trainable=True
+        )  # TRL adds the frozen "ref" copy
     else:
         model = get_peft_model(
             base,
@@ -237,7 +238,7 @@ def run_dpo(cfg: DPORunConfig, run_dir: Path | None = None) -> dict[str, Any]:
         save_total_limit=a.save_total_limit,
         optim=a.optim,
         report_to="none",
-        **extra,
+        **cpu_kwargs(),
     )
     cb = metrics_callback(run_dir / "metrics.jsonl")
     trainer = DPOTrainer(
@@ -267,8 +268,6 @@ def run_dpo(cfg: DPORunConfig, run_dir: Path | None = None) -> dict[str, Any]:
     eval_metrics = trainer.evaluate()
     if not is_main_process():
         return {"status": "worker_done"}
-    if cfg.reference == "sft_adapter":
-        model.set_adapter("train")
     adapter_dir, save_s = atomic_save_adapter(_only_train_adapter(trainer.model, cfg), run_dir)
     hist = trainer.state.log_history
     summary = {
@@ -311,18 +310,10 @@ def run_dpo(cfg: DPORunConfig, run_dir: Path | None = None) -> dict[str, Any]:
 
 
 def _only_train_adapter(model: Any, cfg: DPORunConfig) -> Any:
-    """Save only the trained adapter (not the frozen reference copy)."""
-    if cfg.reference != "sft_adapter":
-        return model
+    """Save only the trained ``default`` adapter, never TRL's frozen ``ref`` copy."""
 
     class _Saver:
         def save_pretrained(self, path: str) -> None:
-            model.save_pretrained(path, selected_adapters=["train"])
-            # PEFT writes non-default adapters into a subfolder; flatten so the dir loads directly
-            sub = Path(path) / "train"
-            if sub.exists():
-                for f in sub.iterdir():
-                    f.rename(Path(path) / f.name)
-                sub.rmdir()
+            model.save_pretrained(path, selected_adapters=["default"])
 
     return _Saver()

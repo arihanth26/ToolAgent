@@ -119,3 +119,39 @@ def test_real_qwen_template_masking():
     assert '<tool_call>\n{"name": "w", "arguments": {"city": "Paris"}}\n</tool_call><|im_end|>' in trained
     assert "It is 20C.<|im_end|>" in trained
     assert "weather in Paris" not in trained and '{"t": 20}' not in trained and "SYS" not in trained
+
+
+@pytest.mark.tokenizer
+def test_no_loss_turns_are_masked_with_real_template():
+    """The failing call before an error-recovery turn is context: its tokens get -100; the recovery stays trainable."""
+    transformers = pytest.importorskip("transformers")
+    from toolagent.common.schema import Message, ToolCall
+    from toolagent.data.formatting import (
+        DEFAULT_SYSTEM_PROMPT,
+        IGNORE_INDEX,
+        no_loss_turns,
+        tokenize_with_assistant_mask,
+        with_system,
+    )
+    from toolagent.models.config import load_model_config
+
+    m = load_model_config("configs/models/qwen3_4b_instruct_2507.yaml")
+    tok = transformers.AutoTokenizer.from_pretrained(m.hf_id, revision=m.revision)
+    bad = ToolCall(name="get_logs", arguments={"repo": "BADREPO"})
+    good = ToolCall(name="get_logs", arguments={"repo": "org/GOODREPO"})
+    msgs = [
+        Message(role="user", content="logs?"),
+        Message(role="assistant", content="", tool_calls=[bad]),
+        Message(role="tool", name="get_logs", content='{"ok": false}'),
+        Message(role="assistant", content="", tool_calls=[good]),
+        Message(role="tool", name="get_logs", content='{"ok": true}'),
+        Message(role="assistant", content="Done."),
+    ]
+    chat = with_system(msgs, DEFAULT_SYSTEM_PROMPT)
+    skip = no_loss_turns({"no_loss_turns": [1]}, len(msgs), len(chat))
+    t = tokenize_with_assistant_mask(tok, chat, None, m.chat_template_kwargs, skip)
+    trained = tok.decode([i for i, lab in zip(t.input_ids, t.labels, strict=True) if lab != IGNORE_INDEX])
+    assert "GOODREPO" in trained and "Done." in trained
+    assert "BADREPO" not in trained
+    full = tokenize_with_assistant_mask(tok, chat, None, m.chat_template_kwargs)
+    assert t.n_trainable < full.n_trainable

@@ -60,5 +60,6 @@ testpaths = ["tests"]
 markers = [
   "gpu: requires a CUDA GPU and the [train] extra",
   "tokenizer: requires the [tokenize] extra and network/cached tokenizer files",
+  "train: runs real SFT/DPO/GRPO/DDP code paths on CPU with a tiny model (needs the [train] extra; minutes)",
 ]
 addopts = "-q -m 'not gpu'"

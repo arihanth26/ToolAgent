@@ -58,6 +58,15 @@ def precision(bf16_requested: bool) -> tuple[Any, bool, bool]:
     return torch.float16, False, True
 
 
+def cpu_kwargs() -> dict[str, Any]:
+    """Device/DDP trainer kwargs: force CPU on machines without CUDA (avoids slow/partial MPS paths) and, under
+    DDP, skip the unused-parameter graph traversal (every LoRA parameter receives a gradient)."""
+    kw: dict[str, Any] = {} if cuda_available() else {"use_cpu": True}
+    if world_size() > 1:
+        kw["ddp_find_unused_parameters"] = False
+    return kw
+
+
 def sync() -> None:
     if cuda_available():
         import torch
