@@ -91,8 +91,10 @@ def run_sft(cfg: SFTRunConfig, run_dir: Path | None = None) -> dict[str, Any]:
         )
     torch.cuda.reset_peak_memory_stats()
     t_load = time.perf_counter()
+    local_rank = int(os.environ.get("LOCAL_RANK", 0))  # torchrun sets this for DDP (Experiment 5)
+    is_main = int(os.environ.get("RANK", 0)) == 0
     model = AutoModelForCausalLM.from_pretrained(
-        mcfg.hf_id, revision=mcfg.revision, device_map={"": 0}, **model_kwargs
+        mcfg.hf_id, revision=mcfg.revision, device_map={"": local_rank}, **model_kwargs
     )
     if cfg.method == "qlora":
         model = prepare_model_for_kbit_training(
@@ -152,7 +154,7 @@ def run_sft(cfg: SFTRunConfig, run_dir: Path | None = None) -> dict[str, Any]:
         remove_unused_columns=False,
     )
 
-    sampler = ResourceSampler(interval_s=2.0)
+    sampler = ResourceSampler(interval_s=2.0, device_index=int(os.environ.get("LOCAL_RANK", 0)))
     metrics_path = run_dir / "metrics.jsonl"
 
     class Instrumented(SFTTrainer):
@@ -266,6 +268,8 @@ def run_sft(cfg: SFTRunConfig, run_dir: Path | None = None) -> dict[str, Any]:
 
     eval_metrics = trainer.evaluate()
     stopped_early = _STOP_REQUESTED
+    if not is_main:  # only rank 0 writes artifacts
+        return {"status": "worker_done", "rank": os.environ.get("RANK")}
 
     # Atomic adapter export.
     adapter_dir = run_dir / "adapter"

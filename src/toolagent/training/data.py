@@ -3,6 +3,9 @@
 from __future__ import annotations
 
 import json
+import multiprocessing as mp
+import os
+import sys
 from pathlib import Path
 from typing import Any
 
@@ -47,34 +50,60 @@ def tokenize_examples(
         }
     )[:16]
     cache = cache_dir / f"tok-{key}.jsonl" if cache_dir else None
-    if cache and cache.exists():
-        rows = [json.loads(l) for l in cache.open()]
-        log.info("loaded %d tokenized rows from cache %s", len(rows), cache)
-        return rows, {"cached": 1, "kept": len(rows)}
+    meta_path = cache.with_suffix(".stats.json") if cache else None
+    if cache and meta_path and cache.exists() and meta_path.exists():
+        stats = json.loads(meta_path.read_text())
+        try:
+            rows = [json.loads(l) for l in cache.open()]
+        except json.JSONDecodeError:
+            rows = []
+        if len(rows) == stats.get("kept"):
+            log.info("loaded %d tokenized rows from cache %s", len(rows), cache)
+            return rows, {**stats, "cached": True}
+        log.warning("discarding inconsistent tokenization cache %s", cache)
+
+    global _TOK, _KW
+    _TOK, _KW = tokenizer, template_kwargs
+    n_proc = min(int(os.environ.get("SLURM_CPUS_PER_TASK", os.cpu_count() or 1)), 16)
+    if n_proc > 1 and len(examples) >= 500 and sys.platform.startswith("linux"):
+        with mp.get_context("fork").Pool(n_proc) as pool:
+            results = pool.map(_tokenize_one, examples, chunksize=64)
+    else:
+        results = [_tokenize_one(ex) for ex in examples]
+
     rows, stats = [], {"too_long": 0, "no_trainable": 0, "kept": 0, "trainable_tokens": 0, "total_tokens": 0}
-    for ex in examples:
-        t = tokenize_with_assistant_mask(
-            tokenizer,
-            with_system(ex.messages, DEFAULT_SYSTEM_PROMPT),
-            ex.openai_tools() or None,
-            template_kwargs,
-        )
-        if t.n_tokens > max_seq_len:
+    for input_ids, labels, n_train in results:
+        if len(input_ids) > max_seq_len:
             stats["too_long"] += 1
             continue
-        if t.n_trainable == 0:
+        if n_train == 0:
             stats["no_trainable"] += 1
             continue
-        rows.append({"input_ids": t.input_ids, "labels": t.labels})
+        rows.append({"input_ids": input_ids, "labels": labels})
         stats["kept"] += 1
-        stats["trainable_tokens"] += t.n_trainable
-        stats["total_tokens"] += t.n_tokens
-    if cache:
+        stats["trainable_tokens"] += n_train
+        stats["total_tokens"] += len(input_ids)
+    if cache and meta_path:
         cache.parent.mkdir(parents=True, exist_ok=True)
-        tmp = cache.with_suffix(".tmp")
+        # unique temp names: concurrent jobs may build the same cache entry
+        tmp = cache.with_name(f".{cache.name}.{os.getpid()}.tmp")
         with tmp.open("w") as f:
             for r in rows:
                 f.write(json.dumps(r) + "\n")
         tmp.replace(cache)
-    log.info("tokenized: %s", stats)
+        tmp_meta = meta_path.with_name(f".{meta_path.name}.{os.getpid()}.tmp")
+        tmp_meta.write_text(json.dumps(stats))
+        tmp_meta.replace(meta_path)
+    log.info("tokenized with %d procs: %s", n_proc, stats)
     return rows, stats
+
+
+_TOK: Any = None
+_KW: dict[str, Any] = {}
+
+
+def _tokenize_one(ex: Example) -> tuple[list[int], list[int], int]:
+    t = tokenize_with_assistant_mask(
+        _TOK, with_system(ex.messages, DEFAULT_SYSTEM_PROMPT), ex.openai_tools() or None, _KW
+    )
+    return t.input_ids, t.labels, t.n_trainable
