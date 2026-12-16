@@ -6,6 +6,5 @@ source "$(dirname "$0")/pace-ice.env"
 python3 -m venv "$TA_ROOT/venv-vllm"
 source "$TA_ROOT/venv-vllm/bin/activate"
 pip install --upgrade pip
-pip install "vllm==${VLLM_VERSION:?set VLLM_VERSION to a pinned release}"
-pip install -e "$(dirname "$0")/..[serve]"
+pip install -e "$(dirname "$0")/..[serve]"      # vllm pinned in pyproject.toml ([serve] extra)
 pip freeze > "$TA_ROOT/venv-vllm/freeze.txt"

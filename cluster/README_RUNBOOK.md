@@ -29,7 +29,7 @@ Do not cancel or resubmit them by hand:
 | Step | Command | Notes |
 |---|---|---|
 | Training venv | already at `$TA_ROOT/venv` (Phase 1) | `pip install -e .[train]` after pulling, for the new modules |
-| vLLM venv (Exp. 6 only) | `VLLM_VERSION=<pinned> bash cluster/setup_vllm_env.sh` | Kept separate so vLLM's torch pin can't disturb training. CPU-only install on the login node. |
+| vLLM venv (Exp. 6 only) | `bash cluster/setup_vllm_env.sh` (installs the `[serve]` extra, `vllm==0.35.0`) | Kept separate so vLLM's torch pin can't disturb training. CPU-only install on the login node. |
 | Allocation | `cluster/pace-ice.env` | Discovered values. Re-check with `sacctmgr show assoc user=$USER` and `sinfo -p coc-gpu -o "%G %D"` if submissions are rejected. |
 
 ## 2. Submission waves
