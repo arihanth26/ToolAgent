@@ -1,0 +1,12 @@
+# DPO preference data v2 (Phase 2). Application hard negatives from training worlds + a capped share of
+# the Phase-1 Glaive pairs (to retain general function-calling behaviour). No benchmark case is used.
+name: pref_v2
+seed: 0
+train_worlds: [0, 64]
+validation_worlds: [64, 68]
+max_pairs_per_case: 2
+max_fraction_per_type: 0.15      # no perturbation type may exceed 15% (Phase 1: hallucinated_tool = 64%)
+total_train: 8000
+glaive_v1_fraction: 0.25         # share of rebalanced Phase-1 Glaive pairs in the training set
+glaive_v1_pairs: data/processed/glaive_v2/preferences_train.jsonl
+validation_pairs: 400

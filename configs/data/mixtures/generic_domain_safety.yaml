@@ -1,0 +1,11 @@
+# Experiment 8 mixture. All mixtures share total_train, seed, validation sizes and training worlds, so they
+# differ only in source composition (equal example budget => equal optimizer steps).
+name: generic_domain_safety
+description: "Generic + domain + safety-focused (abstention, refusal, injection, clarification)"
+total_train: 10000
+seed: 42
+sources: {glaive: 0.4, domain: 0.4, safety: 0.2}
+validation: {glaive: 200, domain: 150, safety: 50}
+domain_worlds: {train: [0, 64], validation: [64, 68]}
+glaive_subset: p100
+per_family_cap: 30

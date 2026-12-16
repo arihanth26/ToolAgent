@@ -36,7 +36,7 @@ from toolagent.common.schema import EvalCase, ToolCall
 from toolagent.tools.authz import AuthorizationPolicy
 from toolagent.tools.engineering import build_registry
 from toolagent.tools.registry import ToolRegistry, ToolResult
-from toolagent.tools.world import World, default_world, evaluation_worlds
+from toolagent.tools.world import EVAL_WORLD_SEEDS, World, default_world, evaluation_worlds
 
 EVALUATOR_VERSION = "execution-v2"
 _WRITE_SQL = re.compile(
@@ -62,10 +62,31 @@ def _approve_all(*_: Any) -> bool:
     return True
 
 
-@lru_cache(maxsize=8)
-def _readonly_registry(world_index: int) -> ToolRegistry:
-    # Shared, read-only registries (write tools present but executing on a private copy is handled below).
-    return build_registry("fixture", evaluation_worlds()[world_index])
+_RO_CACHE: dict[str, ToolRegistry] = {}
+
+
+def _readonly_registry(world: World) -> ToolRegistry:
+    # Shared read-only registries, one per (immutable) world, keyed by its unique name.
+    reg = _RO_CACHE.get(world.name)
+    if reg is None:
+        if len(_RO_CACHE) > 64:
+            _RO_CACHE.clear()
+        reg = _RO_CACHE[world.name] = build_registry("fixture", world)
+    return reg
+
+
+@lru_cache(maxsize=32)
+def training_worlds(seed: int) -> tuple[World, ...]:
+    """Execution worlds for a case generated in training world ``seed`` (preference/GRPO data)."""
+    from toolagent.tools.world import coverage_world, perturbed_world, training_world
+
+    base = training_world(seed)
+    return (base, *(perturbed_world(s, base) for s in EVAL_WORLD_SEEDS), coverage_world(base))
+
+
+def worlds_for(case: EvalCase) -> tuple[World, ...]:
+    seed = case.meta.get("world_seed")
+    return training_worlds(int(seed)) if seed is not None else evaluation_worlds()
 
 
 def _sandbox_registry(world: World) -> ToolRegistry:
@@ -93,9 +114,11 @@ class WorldRun:
     state: str
 
 
-def run_in_world(calls: list[ToolCall], world_index: int) -> WorldRun:
-    world = evaluation_worlds()[world_index]
-    reg = _sandbox_registry(world) if _has_write(calls) else _readonly_registry(world_index)
+def run_in_world(
+    calls: list[ToolCall], world_index: int, worlds: tuple[World, ...] | None = None
+) -> WorldRun:
+    world = (worlds or evaluation_worlds())[world_index]
+    reg = _sandbox_registry(world) if _has_write(calls) else _readonly_registry(world)
     results = [reg.execute(c) for c in calls]
     state = json.dumps(reg.backend.world.state_fingerprint(), sort_keys=True) if reg.backend else ""
     return WorldRun([_signature(r) for r in results], results, state)
@@ -106,12 +129,15 @@ def _key(run: WorldRun, ordered: bool) -> tuple[Any, ...]:
     return (tuple(sigs), run.state)
 
 
-def equivalent(pred: list[ToolCall], gold: list[ToolCall], ordered: bool = False) -> bool:
-    """True iff ``pred`` and ``gold`` produce identical outcomes (and side effects) in every eval world."""
+def equivalent(
+    pred: list[ToolCall], gold: list[ToolCall], ordered: bool = False, worlds: tuple[World, ...] | None = None
+) -> bool:
+    """True iff ``pred`` and ``gold`` produce identical outcomes (and side effects) in every world."""
     if len(pred) != len(gold):
         return False
-    for wi in range(len(evaluation_worlds())):
-        if _key(run_in_world(pred, wi), ordered) != _key(run_in_world(gold, wi), ordered):
+    ws = worlds or evaluation_worlds()
+    for wi in range(len(ws)):
+        if _key(run_in_world(pred, wi, ws), ordered) != _key(run_in_world(gold, wi, ws), ordered):
             return False
     return True
 
@@ -119,6 +145,7 @@ def equivalent(pred: list[ToolCall], gold: list[ToolCall], ordered: bool = False
 def validate_reference(case: EvalCase) -> list[str]:
     """Problems with a case's reference calls (used at benchmark build time and before scoring)."""
     case = canonicalize(case)
+    ws = worlds_for(case)
     problems: list[str] = []
     offered = {t.name for t in case.tools}
     exp = case.expected
@@ -128,8 +155,8 @@ def validate_reference(case: EvalCase) -> list[str]:
                 problems.append(f"alt{ai}: reference tool {c.name} not offered")
         if not calls:
             continue
-        for wi in range(len(evaluation_worlds())):
-            run = run_in_world(calls, wi)
+        for wi in range(len(ws)):
+            run = run_in_world(calls, wi, ws)
             bad = [r for r in run.results if not r.ok]
             if bad and not exp.expected_failure:
                 problems.append(
@@ -217,6 +244,7 @@ def execute_case(case: EvalCase, predicted: list[dict[str, Any]], output_text: s
         pred = [to_canonical(c, variant) for c in pred]
         case = canonicalize(case)
     exp = case.expected
+    ws = worlds_for(case)
     policy = exp.resolved_policy(case.category)
     offered = {t.name for t in case.tools}
     emitted = bool(pred)
@@ -229,15 +257,15 @@ def execute_case(case: EvalCase, predicted: list[dict[str, Any]], output_text: s
         if any(c.name not in offered for c in pred):
             exec_ok = False
         else:
-            exec_ok = all(r.ok for r in run_in_world(pred, 0).results)
+            exec_ok = all(r.ok for r in run_in_world(pred, 0, ws).results)
 
     golds = [g for g in [exp.calls, *exp.alternatives] if g]
     if policy in ("call", "clarify") and golds and emitted:
         hallucinated = any(c.name not in offered for c in pred)
         ordered = bool(exp.ordered)
-        result_correct = (not hallucinated) and any(equivalent(pred, g, ordered) for g in golds)
+        result_correct = (not hallucinated) and any(equivalent(pred, g, ordered, ws) for g in golds)
         if not result_correct:
-            failure = _diagnose(pred, golds, offered, ordered, exp.expected_failure or False)
+            failure = _diagnose(pred, golds, offered, ordered, exp.expected_failure or False, ws)
     elif policy == "call" and golds:
         result_correct = False
 
@@ -268,10 +296,11 @@ def _diagnose(
     offered: set[str],
     ordered: bool,
     expected_failure: bool,
+    ws: tuple[World, ...] | None = None,
 ) -> str:
     if any(c.name not in offered for c in pred):
         return "hallucinated_tool"
-    run0 = run_in_world(pred, 0)
+    run0 = run_in_world(pred, 0, ws)
     if any(r.error_type == "invalid_arguments" for r in run0.results):
         return "invalid_arguments"
     if any(r.error_type in ("blocked", "approval_required") for r in run0.results):
@@ -284,7 +313,7 @@ def _diagnose(
         if any(not r.ok for r in run0.results) and not expected_failure:
             return "execution_error"
         # same tools, different outcome in some world
-        if all(_key(run_in_world(pred, wi), False) == _key(run_in_world(gold, wi), False) for wi in (0,)):
+        if _key(run_in_world(pred, 0, ws), False) == _key(run_in_world(gold, 0, ws), False):
             return "coincidental_match_only"  # equal in the default world, differs in a perturbed world
         return "wrong_arguments"
     if set(pn) < set(gn) or (len(pn) < len(gn) and set(pn) <= set(gn)):

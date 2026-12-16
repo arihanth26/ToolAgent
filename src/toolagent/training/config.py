@@ -18,6 +18,9 @@ class DataCfg(_Cfg):
     processed_dir: str = "data/processed/glaive_v2"
     manifest_dir: str = "data/manifests/glaive_v2"
     train_subset: str = "p100"  # p010 | p025 | p050 | p100
+    # Phase 2: train on a built mixture instead (data/processed/mixtures/<name>/{train,validation}.jsonl;
+    # build with scripts/data/build_mixture.py). When set, processed_dir/train_subset are ignored.
+    mixture: str | None = None
     max_train_examples: int | None = None  # hard cap (smoke tests)
     max_eval_examples: int = 400
     max_seq_len: int = 2048

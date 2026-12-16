@@ -32,6 +32,13 @@ class TemplateMismatchError(ValueError):
     """Raised when a chat template does not preserve conversation prefixes (masking would be unsafe)."""
 
 
+def no_loss_turns(example_meta: dict[str, Any], n_messages: int, n_chat: int) -> set[int]:
+    """Map ``Example.meta['no_loss_turns']`` (indices into the example's messages) to chat indices
+    (a system prompt may have been prepended)."""
+    off = n_chat - n_messages
+    return {i + off for i in example_meta.get("no_loss_turns", [])}
+
+
 def with_system(
     messages: list[Message] | list[dict[str, Any]], system_prompt: str | None
 ) -> list[dict[str, Any]]:
@@ -71,12 +78,16 @@ def assistant_char_spans(
     chat: list[dict[str, Any]],
     tools: list[dict[str, Any]] | None,
     template_kwargs: dict[str, Any] | None = None,
+    skip_turns: set[int] | frozenset[int] = frozenset(),
 ) -> tuple[str, list[tuple[int, int]]]:
+    """Character spans of trainable assistant turns. ``skip_turns`` (indices into ``chat``) excludes
+    assistant turns that are context, not targets - e.g. the deliberately wrong call that precedes an
+    error-recovery turn must not be learned."""
     full = render(tokenizer, chat, tools, add_generation_prompt=False, template_kwargs=template_kwargs)
     spans: list[tuple[int, int]] = []
     eot = _end_of_turn_token(tokenizer)
     for i, msg in enumerate(chat):
-        if msg["role"] != "assistant":
+        if msg["role"] != "assistant" or i in skip_turns:
             continue
         prefix = render(
             tokenizer, chat[:i], tools, add_generation_prompt=True, template_kwargs=template_kwargs
@@ -106,8 +117,9 @@ def tokenize_with_assistant_mask(
     chat: list[dict[str, Any]],
     tools: list[dict[str, Any]] | None,
     template_kwargs: dict[str, Any] | None = None,
+    skip_turns: set[int] | frozenset[int] = frozenset(),
 ) -> TokenizedExample:
-    text, spans = assistant_char_spans(tokenizer, chat, tools, template_kwargs)
+    text, spans = assistant_char_spans(tokenizer, chat, tools, template_kwargs, skip_turns)
     enc = tokenizer(text, add_special_tokens=False, return_offsets_mapping=True)
     input_ids: list[int] = enc["input_ids"]
     labels = [IGNORE_INDEX] * len(input_ids)
