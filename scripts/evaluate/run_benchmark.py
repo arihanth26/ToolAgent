@@ -160,13 +160,7 @@ def build_backend(args: argparse.Namespace) -> tuple[Any, dict[str, Any]]:
             for c in cases:
                 t0 = time.perf_counter()
                 o = pol.decide(c.messages, c.tools)
-                text = (
-                    o.raw_text
-                    if o.raw_text.startswith("<tool_call>") or not o.calls
-                    else "\n".join(
-                        "<tool_call>\n" + json.dumps(x.model_dump()) + "\n</tool_call>" for x in o.calls
-                    )
-                )
+                text = o.raw_text
                 out.append({"text": text, "latency_s": round(time.perf_counter() - t0, 4)})
             return out
 

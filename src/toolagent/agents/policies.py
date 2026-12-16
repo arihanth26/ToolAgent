@@ -38,9 +38,19 @@ class Policy(Protocol):
 class ModelPolicy:
     kind = "model"
 
-    def __init__(self, generator: Any, name: str) -> None:
+    def __init__(self, generator: Any, name: str, adapter: str | None = None) -> None:
         self.gen = generator
         self.name = name
+        self.adapter = adapter
+
+    def info(self) -> dict[str, Any]:
+        cfg = getattr(self.gen, "cfg", None)
+        return {
+            "hf_id": getattr(cfg, "hf_id", None),
+            "revision": getattr(cfg, "revision", None),
+            "adapter": self.adapter,
+            "decoding": "greedy",
+        }
 
     def decide(self, messages: list[Message], tools: list[ToolSpec]) -> PolicyOutput:
         prompt = self.gen.build_prompt(messages, [t.to_openai() for t in tools])
@@ -50,13 +60,50 @@ class ModelPolicy:
 
 
 class OpenAICompatiblePolicy:
+    """A model served behind an OpenAI-compatible endpoint (vLLM, the ToolAgent gateway, ...).
+
+    Bounded retries (exponential backoff) on connection errors, timeouts, 429 and 5xx; client errors
+    (4xx) fail immediately. Each call has a hard timeout."""
+
     kind = "served_model"
 
-    def __init__(self, base_url: str, model: str, timeout: float = 60.0) -> None:
+    def __init__(
+        self, base_url: str, model: str, timeout: float = 60.0, retries: int = 2, max_tokens: int = 384
+    ) -> None:
         import httpx
 
         self.client = httpx.Client(base_url=base_url.rstrip("/"), timeout=timeout)
         self.name = model
+        self.base_url = base_url
+        self.retries = retries
+        self.max_tokens = max_tokens
+
+    def info(self) -> dict[str, Any]:
+        return {"served_model": self.name, "base_url": self.base_url, "decoding": "greedy"}
+
+    def _post(self, body: dict[str, Any]) -> dict[str, Any]:
+        import time as _t
+
+        import httpx
+
+        last: Exception | None = None
+        for attempt in range(self.retries + 1):
+            try:
+                resp = self.client.post("/v1/chat/completions", json=body)
+                if resp.status_code == 429 or resp.status_code >= 500:
+                    raise httpx.HTTPStatusError(
+                        f"retryable {resp.status_code}", request=resp.request, response=resp
+                    )
+                resp.raise_for_status()
+                return resp.json()
+            except (httpx.TransportError, httpx.HTTPStatusError) as e:
+                status = getattr(getattr(e, "response", None), "status_code", None)
+                if status is not None and 400 <= status < 500 and status != 429:
+                    raise
+                last = e
+                if attempt < self.retries:
+                    _t.sleep(min(4.0, 0.25 * 2**attempt))
+        raise RuntimeError(f"served model unavailable after {self.retries + 1} attempts: {last}")
 
     def decide(self, messages: list[Message], tools: list[ToolSpec]) -> PolicyOutput:
         from toolagent.data.formatting import DEFAULT_SYSTEM_PROMPT, with_system
@@ -70,15 +117,39 @@ class OpenAICompatiblePolicy:
             "messages": chat,
             "tools": [t.to_openai() for t in tools],
             "temperature": 0,
+            "max_tokens": self.max_tokens,
         }
-        resp = self.client.post("/v1/chat/completions", json=body)
-        resp.raise_for_status()
-        msg = resp.json()["choices"][0]["message"]
-        calls = [
-            ToolCall(name=c["function"]["name"], arguments=json.loads(c["function"]["arguments"] or "{}"))
-            for c in msg.get("tool_calls") or []
-        ]
-        return PolicyOutput(json.dumps(msg), msg.get("content") or "", calls, [], True)
+        data = self._post(body)
+        msg = data["choices"][0]["message"]
+        return self.parse_message(msg, data.get("usage", {}).get("completion_tokens", 0))
+
+    @staticmethod
+    def parse_message(msg: dict[str, Any], new_tokens: int = 0) -> PolicyOutput:
+        """Structured ``tool_calls`` (server-side parser) or raw ``<tool_call>`` text in ``content`` (no
+        parser) are both accepted. ``raw_text`` is normalized to the Hermes text form used for scoring."""
+        from toolagent.common.toolcalls import render_tool_call
+
+        content = msg.get("content") or ""
+        calls: list[ToolCall] = []
+        errors: list[str] = []
+        for c in msg.get("tool_calls") or []:
+            try:
+                args = c["function"].get("arguments") or "{}"
+                calls.append(
+                    ToolCall(
+                        name=c["function"]["name"],
+                        arguments=json.loads(args) if isinstance(args, str) else args,
+                    )
+                )
+            except (json.JSONDecodeError, KeyError, TypeError) as e:
+                errors.append(f"invalid tool call from server: {type(e).__name__}")
+        if not calls and "<tool_call>" in content:
+            p = parse_tool_calls(content)
+            calls, content, errors = p.calls, p.content, [*errors, *p.errors]
+        raw = "\n".join(render_tool_call(c) for c in calls) if calls else content
+        if errors and not calls:
+            raw = msg.get("content") or "<tool_call>"
+        return PolicyOutput(raw, content, calls, errors, True, 0.0, new_tokens)
 
 
 _REPO_RE = re.compile(r"\b([a-z0-9_.-]+/[a-z0-9_.-]+)\b", re.IGNORECASE)

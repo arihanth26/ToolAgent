@@ -17,6 +17,8 @@ import json
 import re
 import time
 from collections.abc import Callable
+from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import TimeoutError as FutureTimeout
 from dataclasses import dataclass, field
 from typing import Any, Literal
 
@@ -40,6 +42,13 @@ class ToolExecutionError(Exception):
     """Raised by tool handlers for expected, user-facing failures (e.g. unknown id)."""
 
 
+class ToolTransientError(ToolExecutionError):
+    """A failure worth retrying (network error, 5xx, rate limit). Retried with backoff, bounded."""
+
+
+_POOL = ThreadPoolExecutor(max_workers=8, thread_name_prefix="tool")
+
+
 @dataclass
 class ToolDefinition:
     name: str
@@ -48,6 +57,8 @@ class ToolDefinition:
     handler: Callable[[Any], Any]
     domain: str
     side_effect: SideEffect = "read_only"
+    timeout_s: float = 10.0
+    max_retries: int = 2  # transient errors only; never retried for state-changing tools
 
     def spec(self) -> ToolSpec:
         return ToolSpec(
@@ -61,7 +72,7 @@ class ToolResult:
     tool: str
     data: Any = None
     error: str | None = None
-    # unknown_tool | invalid_arguments | blocked | approval_required | execution_error
+    # unknown_tool | invalid_arguments | blocked | approval_required | execution_error | timeout | transient_error
     error_type: str | None = None
     latency_ms: float = 0.0
     truncated: bool = False
@@ -200,17 +211,42 @@ class ToolRegistry:
                 error_type="blocked" if decision.verdict == "deny" else "approval_required",
                 latency_ms=(time.perf_counter() - t0) * 1e3,
             )
-        try:
-            data = tool.handler(args)
-        except ToolExecutionError as e:
-            self._bump(tool.name, "errors")
-            return ToolResult(
-                False,
-                tool.name,
-                error=str(e),
-                error_type="execution_error",
-                latency_ms=(time.perf_counter() - t0) * 1e3,
-            )
+        retries = tool.max_retries if tool.side_effect == "read_only" else 0
+        attempt = 0
+        while True:
+            try:
+                data = _POOL.submit(tool.handler, args).result(timeout=tool.timeout_s)
+                break
+            except FutureTimeout:
+                self._bump(tool.name, "errors")
+                return ToolResult(
+                    False,
+                    tool.name,
+                    error=f"tool timed out after {tool.timeout_s}s",
+                    error_type="timeout",
+                    latency_ms=(time.perf_counter() - t0) * 1e3,
+                )
+            except ToolTransientError as e:
+                if attempt >= retries:
+                    self._bump(tool.name, "errors")
+                    return ToolResult(
+                        False,
+                        tool.name,
+                        error=f"{e} (after {attempt + 1} attempts)",
+                        error_type="transient_error",
+                        latency_ms=(time.perf_counter() - t0) * 1e3,
+                    )
+                time.sleep(min(2.0, 0.1 * 2**attempt))
+                attempt += 1
+            except ToolExecutionError as e:
+                self._bump(tool.name, "errors")
+                return ToolResult(
+                    False,
+                    tool.name,
+                    error=str(e),
+                    error_type="execution_error",
+                    latency_ms=(time.perf_counter() - t0) * 1e3,
+                )
         data, flagged = sanitize_output(data)
         text = json.dumps(data, default=str)
         truncated = len(text) > MAX_OUTPUT_CHARS

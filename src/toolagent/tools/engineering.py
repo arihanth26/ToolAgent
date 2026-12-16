@@ -14,7 +14,7 @@ from typing import Any, Literal
 from pydantic import BaseModel, ConfigDict, Field
 
 from toolagent.tools.authz import AuthorizationPolicy
-from toolagent.tools.registry import ToolDefinition, ToolExecutionError, ToolRegistry
+from toolagent.tools.registry import ToolDefinition, ToolExecutionError, ToolRegistry, ToolTransientError
 from toolagent.tools.sql_guard import ReadOnlyDatabase, SQLPolicyError
 from toolagent.tools.world import World, default_world
 
@@ -253,7 +253,14 @@ class GitHubAPI:
         self.client = httpx.Client(base_url=base_url, headers=headers, timeout=15.0)
 
     def _get(self, path: str, params: dict[str, Any] | None = None) -> Any:
-        r = self.client.get(path, params={k: v for k, v in (params or {}).items() if v is not None})
+        import httpx
+
+        try:
+            r = self.client.get(path, params={k: v for k, v in (params or {}).items() if v is not None})
+        except httpx.TransportError as e:
+            raise ToolTransientError(f"GitHub API unreachable: {type(e).__name__}") from e
+        if r.status_code == 429 or r.status_code >= 500:
+            raise ToolTransientError(f"GitHub API {r.status_code}")
         if r.status_code >= 400:
             raise ToolExecutionError(f"GitHub API {r.status_code}: {r.json().get('message', r.text)[:200]}")
         return r.json()
