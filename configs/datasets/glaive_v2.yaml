@@ -1,0 +1,33 @@
+name: glaive_v2
+source:
+  repo_id: glaiveai/glaive-function-calling-v2
+  revision: e7f4b6456019f5d8bcb991ef0dd67d8ff23221ac
+  filename: glaive-function-calling-v2.json
+  sha256: e9b5d671812b5ca2fbd7b625a37d5c99a19576c37252cdc806defe256aea6dad
+  license: apache-2.0
+paths:
+  raw_dir: data/raw/glaive
+  processed_dir: data/processed/glaive_v2      # git-ignored (large)
+  manifest_dir: data/manifests/glaive_v2       # committed (small, reviewable)
+filters:
+  max_tools: 8
+  max_messages: 24
+  max_no_tools_fraction: 0.10   # cap generic no-tool chat at 10% of the corpus
+dedup:
+  threshold: 0.8                # estimated Jaccard on word 3-gram shingles of first user turn + tool names
+  num_perm: 128
+  bands: 16
+  seed: 1234
+  max_cluster_members: 25       # cap one template family (single-linkage cluster) at 25 members
+split:
+  seed: 42
+  val_fraction: 0.02
+  test_fraction: 0.04
+  max_heldout_cluster_size: 25  # large template families always go to train
+subsets: [0.10, 0.25, 0.50, 1.00]
+eval:
+  n_cases: 600
+  mix: {tool_call: 0.55, abstain_with_tools: 0.30, no_tools_available: 0.15}
+tokenizer:
+  model_config: configs/models/qwen3_4b_instruct_2507.yaml
+  max_seq_len: 2048

@@ -1,0 +1,344 @@
+{
+  "dataset": "glaive_v2",
+  "config": {
+    "name": "glaive_v2",
+    "source": {
+      "repo_id": "glaiveai/glaive-function-calling-v2",
+      "revision": "e7f4b6456019f5d8bcb991ef0dd67d8ff23221ac",
+      "filename": "glaive-function-calling-v2.json",
+      "sha256": "e9b5d671812b5ca2fbd7b625a37d5c99a19576c37252cdc806defe256aea6dad",
+      "license": "apache-2.0"
+    },
+    "paths": {
+      "raw_dir": "data/raw/glaive",
+      "processed_dir": "data/processed/glaive_v2",
+      "manifest_dir": "data/manifests/glaive_v2"
+    },
+    "filters": {
+      "max_tools": 8,
+      "max_messages": 24,
+      "max_no_tools_fraction": 0.1
+    },
+    "dedup": {
+      "threshold": 0.8,
+      "num_perm": 128,
+      "bands": 16,
+      "seed": 1234,
+      "max_cluster_members": 25
+    },
+    "split": {
+      "seed": 42,
+      "val_fraction": 0.02,
+      "test_fraction": 0.04,
+      "max_heldout_cluster_size": 25
+    },
+    "subsets": [
+      0.1,
+      0.25,
+      0.5,
+      1.0
+    ],
+    "eval": {
+      "n_cases": 600,
+      "mix": {
+        "tool_call": 0.55,
+        "abstain_with_tools": 0.3,
+        "no_tools_available": 0.15
+      }
+    },
+    "tokenizer": {
+      "model_config": "configs/models/qwen3_4b_instruct_2507.yaml",
+      "max_seq_len": 2048
+    }
+  },
+  "config_hash": "acc948603f95a8eb7597f401d57d3ce551456d5f6fd3db9948380f66083d7595",
+  "source": {
+    "repo_id": "glaiveai/glaive-function-calling-v2",
+    "revision": "e7f4b6456019f5d8bcb991ef0dd67d8ff23221ac",
+    "filename": "glaive-function-calling-v2.json",
+    "sha256": "e9b5d671812b5ca2fbd7b625a37d5c99a19576c37252cdc806defe256aea6dad",
+    "license": "apache-2.0",
+    "raw_sha256": "e9b5d671812b5ca2fbd7b625a37d5c99a19576c37252cdc806defe256aea6dad"
+  },
+  "funnel": {
+    "raw": 112960,
+    "after_parse_and_filter": 109551,
+    "after_no_tools_downsample": 83283,
+    "after_exact_dedup": 65102,
+    "after_cluster_cap": 22748,
+    "after_length_filter": 22668,
+    "final": 22668
+  },
+  "rejections": {
+    "dedup:exact": 18181,
+    "dedup:near_cluster_cap": 42354,
+    "downsample:no_tools": 26268,
+    "filter:call_violates_schema": 715,
+    "filter:invalid_tool_schema": 27,
+    "filter:over_max_seq_len": 80,
+    "filter:unknown_tool_called": 25,
+    "parse:call_arguments_not_object": 18,
+    "parse:does_not_end_with_assistant": 1983,
+    "parse:duplicate_tool_names": 351,
+    "parse:empty_assistant_turn": 2,
+    "parse:malformed_call": 8,
+    "parse:malformed_call_arguments": 116,
+    "parse:tool_response_without_call": 164
+  },
+  "near_dup_clustering": {
+    "lsh_candidate_pairs": 126051,
+    "minhash_links": 45364,
+    "identical_call_links": 6423,
+    "n_clusters": 13315,
+    "n_multi_member_clusters": 1530,
+    "largest_cluster": 2908
+  },
+  "leakage_audit": {
+    "clusters_spanning_splits": 0,
+    "test_tool_names": 165,
+    "test_tool_names_seen_in_train": 147
+  },
+  "splits": {
+    "train": 19858,
+    "validation": 1012,
+    "test": 1798
+  },
+  "subsets": {
+    "p010": 1986,
+    "p025": 4965,
+    "p050": 9929,
+    "p100": 19858
+  },
+  "eval_cases": {
+    "n": 529,
+    "sha256": "fdb0f13b265e9aba01373050b25e0db142d56ba4d657f9865530ee0ab9574b45",
+    "by_category": {
+      "tool_call": 330,
+      "no_tools_available": 90,
+      "abstain_with_tools": 109
+    },
+    "pool_size": 5561
+  },
+  "files": {
+    "train.jsonl": {
+      "path": "data/processed/glaive_v2/train.jsonl",
+      "n": 19858,
+      "sha256": "133e2f02da43c4d3a34b2c52a17dbaa28cea0fe975acf6eb8c45e9db16ccc065"
+    },
+    "validation.jsonl": {
+      "path": "data/processed/glaive_v2/validation.jsonl",
+      "n": 1012,
+      "sha256": "f804bee1a065628afb6f9622bb4f83e7575add6aef524ddbaeaf3287b77042ff"
+    },
+    "test.jsonl": {
+      "path": "data/processed/glaive_v2/test.jsonl",
+      "n": 1798,
+      "sha256": "3a691fc85d784f3deaed9f6dd83ade5fd066877b77bab04cf8c8143d89b0de56"
+    }
+  },
+  "stats": {
+    "train": {
+      "n": 19858,
+      "with_tools": 13674,
+      "with_tool_calls": 10810,
+      "abstain_only_with_tools": 2864,
+      "multi_turn": 14240,
+      "tools_per_example": {
+        "mean": 0.8,
+        "p50": 1.0,
+        "p90": 2.0,
+        "p99": 2.0,
+        "max": 2
+      },
+      "messages_per_example": {
+        "mean": 6.1,
+        "p50": 6.0,
+        "p90": 10.0,
+        "p99": 12.0,
+        "max": 20
+      },
+      "token_length": {
+        "mean": 609.5,
+        "p50": 533.0,
+        "p90": 1003.2999999999993,
+        "p99": 1604.4300000000003,
+        "max": 2034
+      }
+    },
+    "validation": {
+      "n": 1012,
+      "with_tools": 304,
+      "with_tool_calls": 239,
+      "abstain_only_with_tools": 65,
+      "multi_turn": 891,
+      "tools_per_example": {
+        "mean": 0.4,
+        "p50": 0.0,
+        "p90": 1.0,
+        "p99": 2.0,
+        "max": 2
+      },
+      "messages_per_example": {
+        "mean": 6.7,
+        "p50": 6.0,
+        "p90": 10.0,
+        "p99": 12.0,
+        "max": 16
+      },
+      "token_length": {
+        "mean": 770.5,
+        "p50": 684.0,
+        "p90": 1267.8,
+        "p99": 1782.56,
+        "max": 2011
+      }
+    },
+    "test": {
+      "n": 1798,
+      "with_tools": 441,
+      "with_tool_calls": 334,
+      "abstain_only_with_tools": 107,
+      "multi_turn": 1581,
+      "tools_per_example": {
+        "mean": 0.3,
+        "p50": 0.0,
+        "p90": 1.0,
+        "p99": 2.0,
+        "max": 2
+      },
+      "messages_per_example": {
+        "mean": 6.7,
+        "p50": 6.0,
+        "p90": 10.0,
+        "p99": 12.0,
+        "max": 20
+      },
+      "token_length": {
+        "mean": 795.4,
+        "p50": 738.5,
+        "p90": 1289.6,
+        "p99": 1769.4199999999996,
+        "max": 2045
+      }
+    },
+    "tool_name_top20": [
+      [
+        "search_recipes",
+        455
+      ],
+      [
+        "generate_invoice",
+        442
+      ],
+      [
+        "search_books",
+        438
+      ],
+      [
+        "create_invoice",
+        342
+      ],
+      [
+        "search_movies",
+        335
+      ],
+      [
+        "send_email",
+        306
+      ],
+      [
+        "get_movie_details",
+        297
+      ],
+      [
+        "calculate_bmi",
+        295
+      ],
+      [
+        "calculate_age",
+        287
+      ],
+      [
+        "convert_currency",
+        282
+      ],
+      [
+        "calculate_discount",
+        262
+      ],
+      [
+        "analyze_sentiment",
+        256
+      ],
+      [
+        "calculate_area",
+        251
+      ],
+      [
+        "get_news",
+        229
+      ],
+      [
+        "calculate_distance",
+        226
+      ],
+      [
+        "calculate_tip",
+        215
+      ],
+      [
+        "generate_qr_code",
+        213
+      ],
+      [
+        "search_news",
+        212
+      ],
+      [
+        "generate_barcode",
+        209
+      ],
+      [
+        "get_stock_price",
+        206
+      ]
+    ],
+    "all_lengths_pre_filter": {
+      "mean": 637.6,
+      "p50": 548.0,
+      "p90": 1065.2999999999993,
+      "p99": 1727.5299999999988,
+      "max": 3852
+    }
+  },
+  "build_seconds": 29.2,
+  "run": {
+    "created_utc": "2026-12-16T10:09:46Z",
+    "git": {
+      "commit": null,
+      "branch": null,
+      "dirty": true
+    },
+    "packages": {
+      "toolagent": "0.1.0",
+      "torch": null,
+      "transformers": "5.27.1",
+      "trl": null,
+      "peft": null,
+      "accelerate": null,
+      "bitsandbytes": null,
+      "datasets": null,
+      "vllm": null,
+      "pydantic": "2.14.4",
+      "numpy": "2.5.5"
+    },
+    "hardware": {
+      "hostname": "local",
+      "platform": "macOS-26.6-arm64-arm-64bit",
+      "python": "3.12.16",
+      "cpu_count": 10,
+      "slurm_job_id": null,
+      "slurm_cpus": null
+    }
+  }
+}
