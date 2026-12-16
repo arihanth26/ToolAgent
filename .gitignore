@@ -23,3 +23,4 @@ frontend/dist/
 *.pem
 .claude/settings.local.json
 .DS_Store
+frontend/*.tsbuildinfo
