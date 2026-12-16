@@ -1,0 +1,14 @@
+metric,base,sft-lora-p050
+exact_match,0.8576,0.9364
+lenient_match,0.8606,0.9455
+tool_selection_accuracy,0.9939,0.9939
+decision_accuracy,0.9981,0.9981
+abstention_accuracy,1.0,1.0
+arg_key_precision,0.9927,0.9924
+arg_key_recall,0.996,0.996
+arg_value_accuracy,0.9409,0.9735
+required_arg_recall,0.997,0.997
+json_valid_rate,1.0,1.0
+schema_valid_rate,1.0,0.997
+incorrect_tool_call_rate,0.0019,0.0019
+hallucinated_tool_rate,0.0,0.0

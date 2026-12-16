@@ -1,0 +1,55 @@
+{
+  "n_cases": 529,
+  "n_expected_tool": 330,
+  "n_expected_no_tool": 199,
+  "decision_accuracy": 0.9981,
+  "tool_selection_accuracy": 0.9939,
+  "exact_match": 0.9364,
+  "lenient_match": 0.9455,
+  "json_valid_rate": 1.0,
+  "schema_valid_rate": 0.997,
+  "arg_key_precision": 0.9924,
+  "arg_key_recall": 0.996,
+  "arg_value_accuracy": 0.9735,
+  "required_arg_recall": 0.997,
+  "incorrect_tool_call_rate": 0.0019,
+  "hallucinated_tool_rate": 0.0,
+  "abstention_accuracy": 1.0,
+  "tool_call_recall": 0.997,
+  "by_category": {
+    "abstain_with_tools": {
+      "n": 109,
+      "decision_accuracy": 1.0,
+      "exact_match": null
+    },
+    "no_tools_available": {
+      "n": 90,
+      "decision_accuracy": 1.0,
+      "exact_match": null
+    },
+    "tool_call": {
+      "n": 330,
+      "decision_accuracy": 0.997,
+      "exact_match": 0.9364
+    }
+  },
+  "generation": {
+    "total_seconds": 383.65,
+    "new_tokens": 33641,
+    "tokens_per_second": 87.7,
+    "mean_new_tokens": 63.6,
+    "batch_latency_s": {
+      "p50": 25.7726,
+      "p95": 33.0263,
+      "p99": 33.8184,
+      "mean": 22.5363,
+      "n": 17
+    },
+    "gpu_memory": {
+      "peak_allocated_gib": 15.207,
+      "peak_reserved_gib": 21.303,
+      "allocated_gib": 7.615,
+      "total_gib": 44.473
+    }
+  }
+}

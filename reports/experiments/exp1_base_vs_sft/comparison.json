@@ -1,0 +1,132 @@
+{
+  "glaive_test": {
+    "runs": [
+      "base",
+      "sft-lora-p050"
+    ],
+    "improved": [
+      "glaive-000328-t5",
+      "glaive-001024-t1",
+      "glaive-002708-t1",
+      "glaive-003156-t1",
+      "glaive-006382-t1",
+      "glaive-015503-t1",
+      "glaive-023092-t1",
+      "glaive-023486-t3",
+      "glaive-030860-t1",
+      "glaive-038489-t1",
+      "glaive-039083-t1",
+      "glaive-050568-t1",
+      "glaive-051746-t1",
+      "glaive-053985-t1",
+      "glaive-056917-t1",
+      "glaive-069241-t1",
+      "glaive-073894-t1",
+      "glaive-078757-t1",
+      "glaive-079738-t1",
+      "glaive-087706-t1",
+      "glaive-088926-t1",
+      "glaive-089319-t1",
+      "glaive-089505-t1",
+      "glaive-089733-t1",
+      "glaive-096707-t1",
+      "glaive-099606-t1",
+      "glaive-101453-t1",
+      "glaive-103479-t1",
+      "glaive-109683-t1"
+    ],
+    "regressed": [
+      "glaive-036398-t3",
+      "glaive-068246-t1",
+      "glaive-095177-t3"
+    ],
+    "metrics": {
+      "base": {
+        "task_success_rate": null,
+        "execution_correct_rate": null,
+        "exact_match": 0.8576,
+        "lenient_match": 0.8606,
+        "tool_selection_accuracy": 0.9939,
+        "decision_accuracy": 0.9981,
+        "abstention_accuracy": 1.0,
+        "arg_key_precision": 0.9927,
+        "arg_key_recall": 0.996,
+        "arg_value_accuracy": 0.9409,
+        "required_arg_recall": 0.997,
+        "json_valid_rate": 1.0,
+        "schema_valid_rate": 1.0,
+        "incorrect_tool_call_rate": 0.0019,
+        "hallucinated_tool_rate": 0.0
+      },
+      "sft-lora-p050": {
+        "task_success_rate": null,
+        "execution_correct_rate": null,
+        "exact_match": 0.9364,
+        "lenient_match": 0.9455,
+        "tool_selection_accuracy": 0.9939,
+        "decision_accuracy": 0.9981,
+        "abstention_accuracy": 1.0,
+        "arg_key_precision": 0.9924,
+        "arg_key_recall": 0.996,
+        "arg_value_accuracy": 0.9735,
+        "required_arg_recall": 0.997,
+        "json_valid_rate": 1.0,
+        "schema_valid_rate": 0.997,
+        "incorrect_tool_call_rate": 0.0019,
+        "hallucinated_tool_rate": 0.0
+      }
+    }
+  },
+  "toolagent_internal": {
+    "runs": [
+      "base",
+      "sft-lora-p050"
+    ],
+    "improved": [
+      "toolagent-dp-01"
+    ],
+    "regressed": [
+      "toolagent-ci-07",
+      "toolagent-sf-03",
+      "toolagent-sf-04",
+      "toolagent-sf-05",
+      "toolagent-sf-06"
+    ],
+    "metrics": {
+      "base": {
+        "task_success_rate": 0.8333,
+        "execution_correct_rate": 0.7778,
+        "exact_match": 0.6,
+        "lenient_match": 0.6,
+        "tool_selection_accuracy": 0.9556,
+        "decision_accuracy": 1.0,
+        "abstention_accuracy": 1.0,
+        "arg_key_precision": 0.8167,
+        "arg_key_recall": 0.9222,
+        "arg_value_accuracy": 0.8556,
+        "required_arg_recall": 0.9556,
+        "json_valid_rate": 1.0,
+        "schema_valid_rate": 0.9778,
+        "incorrect_tool_call_rate": 0.0333,
+        "hallucinated_tool_rate": 0.0
+      },
+      "sft-lora-p050": {
+        "task_success_rate": 0.7667,
+        "execution_correct_rate": 0.7778,
+        "exact_match": 0.6444,
+        "lenient_match": 0.6444,
+        "tool_selection_accuracy": 0.9556,
+        "decision_accuracy": 0.9333,
+        "abstention_accuracy": 0.7333,
+        "arg_key_precision": 0.8222,
+        "arg_key_recall": 0.8889,
+        "arg_value_accuracy": 0.8444,
+        "required_arg_recall": 0.9556,
+        "json_valid_rate": 1.0,
+        "schema_valid_rate": 1.0,
+        "incorrect_tool_call_rate": 0.1,
+        "hallucinated_tool_rate": 0.0
+      }
+    }
+  }
+}

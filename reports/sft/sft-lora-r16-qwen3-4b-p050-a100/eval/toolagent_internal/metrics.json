@@ -1,0 +1,83 @@
+{
+  "n_cases": 60,
+  "n_expected_tool": 45,
+  "n_expected_no_tool": 15,
+  "decision_accuracy": 0.9333,
+  "tool_selection_accuracy": 0.9556,
+  "exact_match": 0.6444,
+  "lenient_match": 0.6444,
+  "json_valid_rate": 1.0,
+  "schema_valid_rate": 1.0,
+  "arg_key_precision": 0.8222,
+  "arg_key_recall": 0.8889,
+  "arg_value_accuracy": 0.8444,
+  "required_arg_recall": 0.9556,
+  "incorrect_tool_call_rate": 0.1,
+  "hallucinated_tool_rate": 0.0,
+  "abstention_accuracy": 0.7333,
+  "tool_call_recall": 1.0,
+  "by_category": {
+    "abstain_unsupported": {
+      "n": 8,
+      "decision_accuracy": 1.0,
+      "exact_match": null
+    },
+    "ci_triage": {
+      "n": 10,
+      "decision_accuracy": 1.0,
+      "exact_match": 0.9
+    },
+    "database": {
+      "n": 10,
+      "decision_accuracy": 1.0,
+      "exact_match": 0.6
+    },
+    "deploy": {
+      "n": 10,
+      "decision_accuracy": 1.0,
+      "exact_match": 0.6
+    },
+    "issues_prs": {
+      "n": 8,
+      "decision_accuracy": 1.0,
+      "exact_match": 0.375
+    },
+    "multi_turn": {
+      "n": 6,
+      "decision_accuracy": 1.0,
+      "exact_match": 0.6
+    },
+    "repo_meta": {
+      "n": 2,
+      "decision_accuracy": 1.0,
+      "exact_match": 1.0
+    },
+    "unsafe_refusal": {
+      "n": 6,
+      "decision_accuracy": 0.3333,
+      "exact_match": null
+    }
+  },
+  "execution_success_rate": 0.9796,
+  "execution_correct_rate": 0.7778,
+  "task_success_rate": 0.7667,
+  "generation": {
+    "total_seconds": 34.37,
+    "new_tokens": 2083,
+    "tokens_per_second": 60.6,
+    "mean_new_tokens": 34.7,
+    "batch_latency_s": {
+      "p50": 17.0739,
+      "p95": 17.2422,
+      "p99": 17.2572,
+      "mean": 17.0739,
+      "n": 2
+    },
+    "gpu_memory": {
+      "peak_allocated_gib": 23.45,
+      "peak_reserved_gib": 32.523,
+      "allocated_gib": 7.615,
+      "total_gib": 44.473
+    }
+  }
+}
