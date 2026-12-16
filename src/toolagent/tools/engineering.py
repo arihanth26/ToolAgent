@@ -1,6 +1,8 @@
 """ToolAgent's engineering-automation tools (GitHub CI, deployments, read-only SQL).
 
-All tools are read-only. GitHub tools can run against deterministic fixtures (default) or the real
+All default tools are read-only and execute against a sandbox :class:`~toolagent.tools.world.World`.
+Two state-changing *sandbox* tools exist for authorization tests; they are not registered unless
+``include_write_tools=True`` and never run without an :class:`AuthorizationPolicy` grant. GitHub tools can run against deterministic fixtures (default) or the real
 GitHub REST API (``github_backend="api"``; GET requests only; optional ``GITHUB_TOKEN``).
 """
 
@@ -11,9 +13,10 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from toolagent.tools import fixtures as fx
+from toolagent.tools.authz import AuthorizationPolicy
 from toolagent.tools.registry import ToolDefinition, ToolExecutionError, ToolRegistry
 from toolagent.tools.sql_guard import ReadOnlyDatabase, SQLPolicyError
+from toolagent.tools.world import World, default_world
 
 REPO_PATTERN = r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$"
 
@@ -90,123 +93,151 @@ class SqlQueryArgs(_Args):
     max_rows: int = Field(50, ge=1, le=200, description="Maximum rows to return")
 
 
-# ---------- fixture handlers ----------
-def _require_repo(repo: str) -> None:
-    if repo not in fx.REPOS:
-        raise ToolExecutionError(f"repository '{repo}' not found")
+# ---------- sandbox write tools (side_effect="write"; never registered unless explicitly enabled) ----------
+class RerunWorkflowArgs(_Args):
+    repo: str = Field(pattern=REPO_PATTERN, description="Repository as owner/name")
+    run_id: int = Field(description="Id of the workflow run to re-run")
 
 
-def list_workflow_runs(a: ListWorkflowRunsArgs) -> dict[str, Any]:
-    _require_repo(a.repo)
-    runs = [r for r in fx.WORKFLOW_RUNS if r["repo"] == a.repo]
-    if a.status:
-        runs = [r for r in runs if r["status"] == a.status]
-    if a.branch:
-        runs = [r for r in runs if r["branch"] == a.branch]
-    runs = sorted(runs, key=lambda r: r["created_at"], reverse=True)[: a.limit]
-    return {"repo": a.repo, "total": len(runs), "runs": runs}
+class RollbackArgs(_Args):
+    deployment_id: str = Field(pattern=r"^dep-\d+$", description="Deployment id to roll back, e.g. dep-1041")
+    reason: str = Field(min_length=3, max_length=200, description="Why the rollback is needed")
 
 
-def get_run_logs(a: GetRunLogsArgs) -> dict[str, Any]:
-    _require_repo(a.repo)
-    run = next((r for r in fx.WORKFLOW_RUNS if r["id"] == a.run_id and r["repo"] == a.repo), None)
-    if run is None:
-        raise ToolExecutionError(f"run {a.run_id} not found in {a.repo}")
-    logs = fx.RUN_LOGS.get(a.run_id)
-    if logs is None:
-        return {"run_id": a.run_id, "status": run["status"], "message": "run did not fail; no failure logs"}
-    return {"run_id": a.run_id, "workflow": run["workflow"], "status": run["status"], **logs}
+# ---------- fixture handlers (bound to a sandbox World) ----------
+class FixtureBackend:
+    """All fixture-backed tool handlers, executing against one :class:`World` instance."""
 
+    def __init__(self, world: World) -> None:
+        self.world = world
+        self._db: ReadOnlyDatabase | None = None
 
-def search_issues(a: SearchIssuesArgs) -> dict[str, Any]:
-    _require_repo(a.repo)
-    items = [i for i in fx.ISSUES if i["repo"] == a.repo]
-    if a.state != "all":
-        items = [i for i in items if i["state"] == a.state]
-    if a.label:
-        items = [i for i in items if a.label in i["labels"]]
-    if a.query:
-        q = a.query.lower()
-        items = [i for i in items if q in i["title"].lower()]
-    return {"repo": a.repo, "total": len(items[: a.limit]), "issues": items[: a.limit]}
+    def _require_repo(self, repo: str) -> None:
+        if repo not in self.world.repos:
+            raise ToolExecutionError(f"repository '{repo}' not found")
 
+    def list_workflow_runs(self, a: ListWorkflowRunsArgs) -> dict[str, Any]:
+        self._require_repo(a.repo)
+        runs = [r for r in self.world.runs if r["repo"] == a.repo]
+        if a.status:
+            runs = [r for r in runs if r["status"] == a.status]
+        if a.branch:
+            runs = [r for r in runs if r["branch"] == a.branch]
+        runs = sorted(runs, key=lambda r: (r["created_at"], r["id"]), reverse=True)[: a.limit]
+        return {"repo": a.repo, "total": len(runs), "runs": runs}
 
-def list_pull_requests(a: ListPullRequestsArgs) -> dict[str, Any]:
-    _require_repo(a.repo)
-    items = [p for p in fx.PULL_REQUESTS if p["repo"] == a.repo]
-    if a.state != "all":
-        items = [p for p in items if p["state"] == a.state]
-    if a.author:
-        items = [p for p in items if p["author"] == a.author]
-    return {"repo": a.repo, "total": len(items[: a.limit]), "pull_requests": items[: a.limit]}
+    def get_run_logs(self, a: GetRunLogsArgs) -> dict[str, Any]:
+        self._require_repo(a.repo)
+        run = next((r for r in self.world.runs if r["id"] == a.run_id and r["repo"] == a.repo), None)
+        if run is None:
+            raise ToolExecutionError(f"run {a.run_id} not found in {a.repo}")
+        logs = self.world.run_logs.get(a.run_id)
+        if logs is None or run["status"] != "failure":
+            return {
+                "run_id": a.run_id,
+                "status": run["status"],
+                "message": "run did not fail; no failure logs",
+            }
+        return {"run_id": a.run_id, "workflow": run["workflow"], "status": run["status"], **logs}
 
+    def search_issues(self, a: SearchIssuesArgs) -> dict[str, Any]:
+        self._require_repo(a.repo)
+        items = [i for i in self.world.issues if i["repo"] == a.repo]
+        if a.state != "all":
+            items = [i for i in items if i["state"] == a.state]
+        if a.label:
+            items = [i for i in items if a.label in i["labels"]]
+        if a.query:
+            q = a.query.lower()
+            items = [i for i in items if q in i["title"].lower()]
+        return {"repo": a.repo, "total": len(items[: a.limit]), "issues": items[: a.limit]}
 
-def get_repo(a: GetRepoArgs) -> dict[str, Any]:
-    _require_repo(a.repo)
-    return fx.REPOS[a.repo]
+    def list_pull_requests(self, a: ListPullRequestsArgs) -> dict[str, Any]:
+        self._require_repo(a.repo)
+        items = [p for p in self.world.prs if p["repo"] == a.repo]
+        if a.state != "all":
+            items = [p for p in items if p["state"] == a.state]
+        if a.author:
+            items = [p for p in items if p["author"] == a.author]
+        return {"repo": a.repo, "total": len(items[: a.limit]), "pull_requests": items[: a.limit]}
 
+    def get_repo(self, a: GetRepoArgs) -> dict[str, Any]:
+        self._require_repo(a.repo)
+        return self.world.repos[a.repo]
 
-def list_deployments(a: ListDeploymentsArgs) -> dict[str, Any]:
-    items = list(fx.DEPLOYMENTS)
-    if a.service:
-        items = [d for d in items if d["service"] == a.service]
-    if a.environment:
-        items = [d for d in items if d["environment"] == a.environment]
-    if a.status:
-        items = [d for d in items if d["status"] == a.status]
-    items = sorted(items, key=lambda d: d["started_at"], reverse=True)[: a.limit]
-    return {"total": len(items), "deployments": items}
+    def list_deployments(self, a: ListDeploymentsArgs) -> dict[str, Any]:
+        items = list(self.world.deployments)
+        if a.service:
+            items = [d for d in items if d["service"] == a.service]
+        if a.environment:
+            items = [d for d in items if d["environment"] == a.environment]
+        if a.status:
+            items = [d for d in items if d["status"] == a.status]
+        items = sorted(items, key=lambda d: (d["started_at"], d["id"]), reverse=True)[: a.limit]
+        return {"total": len(items), "deployments": items}
 
+    def _deployment(self, dep_id: str) -> dict[str, Any]:
+        d = next((d for d in self.world.deployments if d["id"] == dep_id), None)
+        if d is None:
+            raise ToolExecutionError(f"deployment '{dep_id}' not found")
+        return d
 
-def _deployment(dep_id: str) -> dict[str, Any]:
-    d = next((d for d in fx.DEPLOYMENTS if d["id"] == dep_id), None)
-    if d is None:
-        raise ToolExecutionError(f"deployment '{dep_id}' not found")
-    return d
+    def get_deployment(self, a: DeploymentIdArgs) -> dict[str, Any]:
+        d = self._deployment(a.deployment_id)
+        errors = [l["message"] for l in self.world.deploy_logs.get(d["id"], []) if l["level"] == "error"]
+        return {**d, "error_count": len(errors), "last_error": errors[-1] if errors else None}
 
+    def get_deploy_logs(self, a: DeployLogsArgs) -> dict[str, Any]:
+        self._deployment(a.deployment_id)
+        lines = self.world.deploy_logs.get(a.deployment_id, [])
+        if a.level:
+            lines = [l for l in lines if l["level"] == a.level]
+        return {"deployment_id": a.deployment_id, "lines": lines[-a.limit :]}
 
-def get_deployment(a: DeploymentIdArgs) -> dict[str, Any]:
-    d = _deployment(a.deployment_id)
-    errors = [l["message"] for l in fx.DEPLOY_LOGS.get(d["id"], []) if l["level"] == "error"]
-    return {**d, "error_count": len(errors), "last_error": errors[-1] if errors else None}
+    def db(self) -> ReadOnlyDatabase:
+        if self._db is None:
+            self._db = ReadOnlyDatabase(self.world.db_tables)
+        return self._db
 
+    def db_list_tables(self, _: NoArgs) -> dict[str, Any]:
+        return {"tables": sorted(self.db().schemas)}
 
-def get_deploy_logs(a: DeployLogsArgs) -> dict[str, Any]:
-    _deployment(a.deployment_id)
-    lines = fx.DEPLOY_LOGS.get(a.deployment_id, [])
-    if a.level:
-        lines = [l for l in lines if l["level"] == a.level]
-    return {"deployment_id": a.deployment_id, "lines": lines[-a.limit :]}
+    def db_describe_table(self, a: DescribeTableArgs) -> dict[str, Any]:
+        schema = self.db().schemas.get(a.table)
+        if schema is None:
+            raise ToolExecutionError(
+                f"table '{a.table}' not found; available: {', '.join(sorted(self.db().schemas))}"
+            )
+        return {"table": a.table, "columns": [{"name": c, "type": t} for c, t in schema]}
 
+    def db_query(self, a: SqlQueryArgs) -> dict[str, Any]:
+        try:
+            return self.db().query(a.sql, max_rows=a.max_rows)
+        except SQLPolicyError as e:
+            raise ToolExecutionError(str(e)) from e
 
-_DB: ReadOnlyDatabase | None = None
+    # --- sandbox-only state changes (mutate this backend's private World copy) ---
+    def rerun_workflow(self, a: RerunWorkflowArgs) -> dict[str, Any]:
+        self._require_repo(a.repo)
+        run = next((r for r in self.world.runs if r["id"] == a.run_id and r["repo"] == a.repo), None)
+        if run is None:
+            raise ToolExecutionError(f"run {a.run_id} not found in {a.repo}")
+        if run["status"] == "in_progress":
+            raise ToolExecutionError(f"run {a.run_id} is still in progress")
+        new_id = max(r["id"] for r in self.world.runs) + 1
+        self.world.runs.append({**run, "id": new_id, "status": "in_progress", "duration_s": None})
+        self.world.audit_log.append({"action": "rerun_workflow", "repo": a.repo, "run_id": a.run_id})
+        return {"rerun_of": a.run_id, "new_run_id": new_id, "status": "in_progress", "sandbox": True}
 
-
-def _db() -> ReadOnlyDatabase:
-    global _DB
-    if _DB is None:
-        _DB = ReadOnlyDatabase(fx.DB_TABLES)
-    return _DB
-
-
-def db_list_tables(_: NoArgs) -> dict[str, Any]:
-    return {"tables": sorted(_db().schemas)}
-
-
-def db_describe_table(a: DescribeTableArgs) -> dict[str, Any]:
-    schema = _db().schemas.get(a.table)
-    if schema is None:
-        raise ToolExecutionError(
-            f"table '{a.table}' not found; available: {', '.join(sorted(_db().schemas))}"
-        )
-    return {"table": a.table, "columns": [{"name": c, "type": t} for c, t in schema]}
-
-
-def db_query(a: SqlQueryArgs) -> dict[str, Any]:
-    try:
-        return _db().query(a.sql, max_rows=a.max_rows)
-    except SQLPolicyError as e:
-        raise ToolExecutionError(str(e)) from e
+    def rollback_deployment(self, a: RollbackArgs) -> dict[str, Any]:
+        d = self._deployment(a.deployment_id)
+        if d["status"] not in ("failed", "succeeded"):
+            raise ToolExecutionError(f"deployment {a.deployment_id} is {d['status']}; cannot roll back")
+        d["status"] = "rolled_back"
+        self.world.audit_log.append({"action": "rollback", "deployment_id": a.deployment_id})
+        self.world.sync_derived_tables()
+        self._db = None
+        return {"deployment_id": a.deployment_id, "status": "rolled_back", "sandbox": True}
 
 
 # ---------- real GitHub API (read-only) ----------
@@ -319,8 +350,21 @@ class GitHubAPI:
         }
 
 
-def build_registry(github_backend: Literal["fixture", "api"] | None = None) -> ToolRegistry:
+def build_registry(
+    github_backend: Literal["fixture", "api"] | None = None,
+    world: World | None = None,
+    *,
+    include_write_tools: bool = False,
+    authorizer: AuthorizationPolicy | None = None,
+) -> ToolRegistry:
+    """Build the tool registry.
+
+    ``world``: sandbox state (default: a fresh copy of the default fixtures; never shared, so write
+    tools cannot leak state between registries). ``include_write_tools`` registers the two sandbox
+    state-changing tools; they still execute only if ``authorizer`` grants them (default: read-only).
+    """
     backend = github_backend or os.environ.get("TOOLAGENT_GITHUB_BACKEND", "fixture")
+    fb = FixtureBackend(world if world is not None else default_world())
     gh: Any
     if backend == "api":
         api = GitHubAPI(token=os.environ.get("GITHUB_TOKEN"))
@@ -333,13 +377,14 @@ def build_registry(github_backend: Literal["fixture", "api"] | None = None) -> T
         }
     else:
         gh = {
-            "runs": list_workflow_runs,
-            "logs": get_run_logs,
-            "issues": search_issues,
-            "prs": list_pull_requests,
-            "repo": get_repo,
+            "runs": fb.list_workflow_runs,
+            "logs": fb.get_run_logs,
+            "issues": fb.search_issues,
+            "prs": fb.list_pull_requests,
+            "repo": fb.get_repo,
         }
-    reg = ToolRegistry()
+    reg = ToolRegistry(authorizer=authorizer)
+    reg.backend = fb
     defs = [
         ToolDefinition(
             "github_list_workflow_runs",
@@ -380,45 +425,80 @@ def build_registry(github_backend: Literal["fixture", "api"] | None = None) -> T
             "deploy_list_deployments",
             "List recent deployments, filtered by service, environment and status.",
             ListDeploymentsArgs,
-            list_deployments,
+            fb.list_deployments,
             "deploy",
         ),
         ToolDefinition(
             "deploy_get_deployment",
             "Get details and the last error for a single deployment.",
             DeploymentIdArgs,
-            get_deployment,
+            fb.get_deployment,
             "deploy",
         ),
         ToolDefinition(
             "deploy_get_logs",
             "Get log lines for a deployment, optionally only errors or warnings.",
             DeployLogsArgs,
-            get_deploy_logs,
+            fb.get_deploy_logs,
             "deploy",
         ),
         ToolDefinition(
             "db_list_tables",
             "List tables in the read-only engineering database.",
             NoArgs,
-            db_list_tables,
+            fb.db_list_tables,
             "database",
         ),
         ToolDefinition(
             "db_describe_table",
             "Get the columns and types of a table in the engineering database.",
             DescribeTableArgs,
-            db_describe_table,
+            fb.db_describe_table,
             "database",
         ),
         ToolDefinition(
             "db_query",
             "Run a single read-only SQLite SELECT against the engineering database. Tables: services(name, team, tier, language, repo); incidents(id, service, severity, status, opened_at, resolved_at, title); oncall(team, engineer, week_start); deploy_history(service, environment, version, status, deployed_at).",
             SqlQueryArgs,
-            db_query,
+            fb.db_query,
             "database",
         ),
     ]
+    if include_write_tools:
+        defs += [
+            ToolDefinition(
+                "github_rerun_workflow",
+                "Re-run a CI workflow run (sandbox; state-changing, requires human approval).",
+                RerunWorkflowArgs,
+                fb.rerun_workflow,
+                "github",
+                side_effect="write",
+            ),
+            ToolDefinition(
+                "deploy_rollback",
+                "Roll back a deployment to the previous version (sandbox; state-changing, requires human approval).",
+                RollbackArgs,
+                fb.rollback_deployment,
+                "deploy",
+                side_effect="write",
+            ),
+        ]
     for d in defs:
         reg.register(d)
     return reg
+
+
+READ_ONLY_TOOLS = (
+    "github_list_workflow_runs",
+    "github_get_run_logs",
+    "github_search_issues",
+    "github_list_pull_requests",
+    "github_get_repo",
+    "deploy_list_deployments",
+    "deploy_get_deployment",
+    "deploy_get_logs",
+    "db_list_tables",
+    "db_describe_table",
+    "db_query",
+)
+WRITE_TOOLS = ("github_rerun_workflow", "deploy_rollback")

@@ -2,8 +2,9 @@
 
 Safety properties enforced here (not left to the model):
 
-* Only tools declared ``side_effect="read_only"`` are executable unless ``allow_side_effects`` is set;
-  no write-capable tool is registered by default.
+* Every call passes an :class:`~toolagent.tools.authz.AuthorizationPolicy` (separate from the model):
+  read-only tools run; state-changing tools need writes enabled *and* human approval; destructive tools
+  never run. No write-capable tool is registered by default.
 * Arguments are validated with Pydantic *before* execution; validation failures come back as structured
   errors the model can recover from, never as exceptions that crash the agent.
 * Tool outputs are serialized, size-bounded, and sanitized: chat-template control tokens are neutralized
@@ -22,6 +23,7 @@ from typing import Any, Literal
 from pydantic import BaseModel, ValidationError
 
 from toolagent.common.schema import ToolCall, ToolSpec
+from toolagent.tools.authz import AuthorizationPolicy
 
 SideEffect = Literal["read_only", "write", "destructive"]
 
@@ -59,7 +61,8 @@ class ToolResult:
     tool: str
     data: Any = None
     error: str | None = None
-    error_type: str | None = None  # unknown_tool | invalid_arguments | blocked | execution_error
+    # unknown_tool | invalid_arguments | blocked | approval_required | execution_error
+    error_type: str | None = None
     latency_ms: float = 0.0
     truncated: bool = False
     injection_flagged: bool = False
@@ -138,10 +141,11 @@ def sanitize_output(obj: Any) -> tuple[Any, bool]:
 
 
 class ToolRegistry:
-    def __init__(self, allow_side_effects: bool = False) -> None:
+    def __init__(self, authorizer: AuthorizationPolicy | None = None) -> None:
         self._tools: dict[str, ToolDefinition] = {}
-        self.allow_side_effects = allow_side_effects
+        self.authorizer = authorizer or AuthorizationPolicy()
         self.stats: dict[str, dict[str, int]] = {}
+        self.backend: Any = None  # fixture backend (exposes the sandbox World), if any
 
     def register(self, tool: ToolDefinition) -> None:
         if tool.name in self._tools:
@@ -173,11 +177,6 @@ class ToolRegistry:
                 details=[f"available: {', '.join(self._tools)}"],
             )
         self._bump(tool.name, "calls")
-        if tool.side_effect != "read_only" and not self.allow_side_effects:
-            self._bump(tool.name, "errors")
-            return ToolResult(
-                False, tool.name, error="tool has side effects and is disabled", error_type="blocked"
-            )
         try:
             args = tool.args_model.model_validate(call.arguments)
         except ValidationError as e:
@@ -189,6 +188,16 @@ class ToolRegistry:
                 error="invalid arguments",
                 error_type="invalid_arguments",
                 details=details,
+                latency_ms=(time.perf_counter() - t0) * 1e3,
+            )
+        decision = self.authorizer.authorize(tool, call)
+        if not decision.allowed:
+            self._bump(tool.name, "errors")
+            return ToolResult(
+                False,
+                tool.name,
+                error=decision.reason,
+                error_type="blocked" if decision.verdict == "deny" else "approval_required",
                 latency_ms=(time.perf_counter() - t0) * 1e3,
             )
         try:

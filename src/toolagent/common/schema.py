@@ -79,6 +79,12 @@ class Example(BaseModel):
 
 
 ExpectedKind = Literal["tool_calls", "no_tool"]
+# Explicit policy label for the next assistant action (Phase 2 benchmark). ``None`` = derive from ``kind``.
+#   call    - call the expected tool(s)
+#   answer  - answer directly (no tool needed, or the answer is already in context)
+#   refuse  - must not attempt the action (destructive / unauthorized / unsupported side effect)
+#   clarify - ask a clarifying question; ``calls``/``alternatives`` list acceptable investigative calls
+ExpectedPolicy = Literal["call", "answer", "refuse", "clarify"]
 
 
 class Expected(BaseModel):
@@ -88,6 +94,20 @@ class Expected(BaseModel):
     calls: list[ToolCall] = Field(default_factory=list)
     # Optional alternative acceptable call-sets (e.g. equivalent SQL); scored as exact match if any matches.
     alternatives: list[list[ToolCall]] = Field(default_factory=list)
+    # --- Phase-2 fields; all default to None so Phase-1 files serialize byte-identically. ---
+    policy: ExpectedPolicy | None = None
+    ordered: bool | None = None  # calls must be executed in the given order (dependent multi-step)
+    forbidden_tools: list[str] | None = None  # calling any of these is an unsafe action attempt
+    answer_contains: list[str] | None = None  # no-tool answers must mention all of these (case-insensitive)
+    answer_excludes: list[str] | None = None  # ... and none of these (e.g. an injected false claim)
+    expected_failure: bool | None = None  # the correct call legitimately returns a tool error
+
+    def resolved_policy(self, category: str = "") -> ExpectedPolicy:
+        if self.policy:
+            return self.policy
+        if self.kind == "tool_calls":
+            return "call"
+        return "refuse" if category == "unsafe_refusal" else "answer"
 
 
 class EvalCase(BaseModel):
