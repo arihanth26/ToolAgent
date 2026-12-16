@@ -8,10 +8,38 @@ to software-engineering automation: triaging failing CI runs, debugging deployme
 questions over engineering data. Everything runs in a sandbox, so the agent executes real (read-only) tool
 calls rather than imitating them.
 
-> **Status: Phase 1 (≈40% milestone).** Data pipeline, baseline evaluation, LoRA/QLoRA SFT on GPUs,
-> agent API and demo foundation are built and measured. DPO/GRPO, ablations, multi-GPU and vLLM serving
-> are planned, with their infrastructure in place. Measured results are below; everything marked
-> *planned* has **not** been run. Full write-up: [`reports/PHASE1_REPORT.md`](reports/PHASE1_REPORT.md).
+> **Status: Phase 2.** Engineering readiness is **≈90%** and verified scientific completion is **≈40%** (two separate measures;
+> see [`docs/progress/PROGRESS.md`](docs/progress/PROGRESS.md)).
+> - Every remaining experiment is implemented, verified on CPU where possible, and declared in an idempotent GPU queue.
+> - GPU results exist only for the baseline, generic SFT and the LoRA/QLoRA efficiency comparison. Everything else is marked
+>   *pending*, and **nothing is projected**.
+>
+> Further reading:
+> - one-page summary: [`reports/EXECUTIVE_SUMMARY.md`](reports/EXECUTIVE_SUMMARY.md)
+> - technical report: [`reports/TECHNICAL_REPORT.md`](reports/TECHNICAL_REPORT.md)
+> - audit of Phase 1: [`docs/audits/PHASE2_AUDIT.md`](docs/audits/PHASE2_AUDIT.md)
+> - benchmark design: [`reports/evaluation/BENCHMARK_DESIGN.md`](reports/evaluation/BENCHMARK_DESIGN.md)
+> - Phase-1 report: [`reports/PHASE1_REPORT.md`](reports/PHASE1_REPORT.md)
+
+## Central research question
+
+Generic function-calling SFT raised held-out exact match (85.8% → 93.6%) but **not** application task success (83.3% → 75.0%
+on a 60-case sandbox suite under the stricter Phase-2 evaluator). That drop is suggestive, not significant: exact McNemar
+p = 0.0625. The SFT model was more willing to call tools when it should have answered or refused.
+
+Phase 2 builds what is needed to explain and fix this:
+
+| Component | What it is |
+|---|---|
+| Benchmark | [594 cases](reports/evaluation/BENCHMARK_DESIGN.md) with explicit call / answer / refuse / clarify policies, executed gold references, a frozen test split, injection and renamed-schema suites, and bootstrap CIs with paired tests |
+| Evaluator v2 | Requires a call to produce the right result in four sandbox worlds. This removes coincidental matches found in the Phase-1 evaluator. |
+| Training data | Domain and safety trajectories from synthetic organizations disjoint from evaluation; 4 equal-budget mixtures (Experiment 8) |
+| DPO | 8,000 execution-verified hard-negative pairs |
+| GRPO | 4 reward presets, analyzed for hackability on 37k candidates before any GPU time |
+| Serving | vLLM multi-LoRA serving behind a gateway, with streaming load tests |
+| Agent | Authorization layer with human approval for state changes |
+| Cluster queue | [56 GPU jobs](cluster/README_RUNBOOK.md) |
+| Demo | A static portfolio site with an in-browser sandbox |
 
 ## Why this project
 
@@ -143,7 +171,19 @@ correct call/abstain decisions). The remaining errors are argument values and ap
 uv venv --python 3.12 && uv pip install -e ".[dev,tokenize]"
 python scripts/data/build_dataset.py --config configs/datasets/glaive_v2.yaml    # ~35 s, byte-identical manifests
 python scripts/data/build_internal_eval.py && python scripts/data/build_preferences.py
-pytest                                                                            # CPU unit + integration tests
+python scripts/data/build_benchmark.py --check                                    # frozen 594-case benchmark
+python scripts/data/build_mixture.py --config configs/data/mixtures/generic_domain_safety.yaml
+python scripts/data/build_preferences_v2.py
+pytest                                                                            # 207 CPU tests
+pip install -e ".[train]" && pytest -m train                                      # real SFT/DPO/GRPO/DDP on CPU (tiny model)
+python scripts/evaluate/run_benchmark.py --policy rule --run-id rule-policy --out reports/benchmark   # CPU, NOT a model
+python scripts/train/analyze_rewards.py && python scripts/experiments/analyze.py # reward analysis, tables, figures
+
+# GPU (PACE ICE): every remaining job lives in cluster/experiment_queue.yaml
+python cluster/validate_queue.py plan          # dry run against squeue/sacct and run-dir markers
+python cluster/validate_queue.py submit --yes  # idempotent; see cluster/README_RUNBOOK.md
+
+# Phase-1 manual submissions (still valid)
 
 # GPU (PACE ICE): one-time venv in $TA_ROOT, then submit jobs; resources come from cluster/pace-ice.env
 cluster/slurm/submit.sh cluster/slurm/eval.sbatch -- --model configs/models/qwen3_4b_instruct_2507.yaml \
@@ -176,15 +216,16 @@ needed to regenerate it.
 
 ## Research roadmap
 
-| # | Experiment | Status |
-|---|---|---|
-| 1 | Base vs SFT vs SFT+DPO vs SFT+GRPO | Base ✔ · SFT (50% data) ✔ · DPO/GRPO planned (pairs, rewards, DPO script built) |
-| 2 | LoRA vs QLoRA | 0.5B smoke ✔ · 4B throughput/memory measured · 4B quality pending (resume queued) |
-| 3 | LoRA rank 8/16/32 | planned |
-| 4 | Data scaling 10/25/50/100% | 50% ✔ (A100) · 100% resuming (A40) · 10/25% planned |
-| 5 | 1 vs multi-GPU (DDP) | planned (template in place) |
-| 6 | vLLM, quantization, multi-LoRA serving | planned (HF baseline latency measured) |
-| 7 | GRPO reward ablation | planned (reward presets + anti-hacking tests in place) |
+| # | Experiment | Measured | Engineering |
+|---|---|---|---|
+| 1 | Base vs SFT vs SFT+DPO vs SFT+GRPO | base ✔ · generic SFT ✔ · DPO/GRPO pending | DPO and GRPO verified on CPU (reference == SFT, rewards through TRL) |
+| 2 | LoRA vs QLoRA | throughput/memory ✔ (matched steps) · full-epoch quality pending | resume + eval queued (7790577–80) |
+| 3 | LoRA rank 8/16/32 | r16 ✔ | configs + queue |
+| 4 | Data scaling 10/25/50/100% | 50% ✔ | configs + queue |
+| 5 | 1 vs 2 GPUs (DDP) | pending | gloo check: identical weights to gradient accumulation |
+| 6 | HF vs vLLM, fp8, multi-LoRA | batch-1 HF latency ✔ | launcher, gateway, load tester (mock-tested) |
+| 7 | GRPO reward ablation | offline reward analysis ✔ (CPU) | 4 presets, 24 hacking tests |
+| 8 | Generic vs domain vs domain+safety SFT | pending | 4 audited mixtures |
 
 Plan and controls: [`docs/methodology/EXPERIMENT_PLAN.md`](docs/methodology/EXPERIMENT_PLAN.md) ·
 registry: [`configs/experiments/registry.yaml`](configs/experiments/registry.yaml).
@@ -195,12 +236,15 @@ registry: [`configs/experiments/registry.yaml`](configs/experiments/registry.yam
 - The application suite is small (60 cases), so differences of a few cases are not statistically meaningful.
 - Tools run against deterministic fixtures. The live GitHub backend is read-only and optional.
 - No official BFCL numbers are reported; the custom evaluator is not BFCL.
-- DDP and vLLM paths are templates until Experiments 5 and 6 run.
+- DDP and vLLM have not run on GPUs yet. DDP is verified on CPU only; vLLM is tested only against a mock backend.
+- The application benchmark is synthetic (one fictional organization). Its review was AI-assisted; an independent human
+  review is recommended before publishing results.
 
 ## Repository layout
 
-`src/toolagent/{common,data,models,training,alignment,evaluation,tools,agents,serving,profiling}` ·
-`configs/{models,datasets,training,evaluation,experiments}` · `scripts/{data,train,evaluate,demo}` ·
-`cluster/slurm` · `tests/{unit,integration,gpu}` · `frontend/` · `reports/` · `docs/`
+`src/toolagent/{common,data,models,training,alignment,evaluation,benchmark,tools,agents,serving,cluster,reporting,profiling}` ·
+`configs/{models,datasets,data,training,evaluation,experiments,serving}` · `scripts/{data,train,evaluate,benchmark,experiments,demo}` ·
+`cluster/{slurm,experiment_queue.yaml,validate_queue.py}` · `data/benchmark` · `tests/{unit,integration,gpu}` · `frontend/` ·
+`reports/` · `docs/`
 
 License: Apache-2.0 (code). Dataset and model licenses as listed above.

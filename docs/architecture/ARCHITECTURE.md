@@ -85,3 +85,41 @@ flowchart LR
 
 Adapters are kept on cluster scratch (`$TA_ROOT/runs/sft/<run>/adapter`); see `docs/progress/PROGRESS.md`
 for retrieval and publication status.
+
+## Phase 2 additions
+
+```mermaid
+flowchart LR
+  subgraph Worlds["Sandbox worlds (tools/world.py)"]
+    W0[default fixtures]:::w --> W1[perturbed x2] --> W2[coverage]
+    WT[training worlds: other orgs/ids]:::w
+  end
+  F[scenario families + templates<br/>benchmark/families.py] --> B[benchmark builder<br/>validate · discriminability · split · freeze]
+  W0 --> B
+  F --> D[domain/safety trajectories<br/>data/domain.py] --> MX[mixtures + leakage audit]
+  WT --> D
+  D --> P[preferences v2<br/>hard negatives, execution-verified]
+  MX --> SFT[SFT] --> DPO[DPO: ref = frozen SFT copy]
+  SFT --> GRPO[GRPO: verifiable rewards]
+  P --> DPO
+  B --> EV[evaluator v2: multi-world execution<br/>policy labels · taxonomy · stats]
+  W0 & W1 & W2 --> EV
+  EV --> R[rewards] --> GRPO
+  SFT & DPO & GRPO --> V[vLLM multi-LoRA] --> GW[gateway] --> AG[agent runtime]
+  AG --> AZ[AuthorizationPolicy<br/>read-only · approval · never-destructive] --> T[tools]
+  Q[cluster/experiment_queue.yaml] -.submits.-> SFT & DPO & GRPO & EV & V
+```
+
+| Module | Responsibility |
+|---|---|
+| `tools/world.py` | Copyable sandbox state, deterministic perturbed and coverage worlds, and training worlds disjoint from evaluation |
+| `tools/authz.py` | Model-independent authorization: allow, approval_required or deny, with a recorded decision |
+| `evaluation/execution.py` | Evaluator v2. Results must agree in every world. Reports executed / correct / objective / safe, a failure taxonomy, reference validation, and maps renamed schemas back to canonical tools |
+| `benchmark/` | Scenario families (A–P), builder, schema variants (OOD) |
+| `evaluation/benchmark_eval.py`, `evaluation/stats.py` | Per-case scoring, suite metrics, cluster bootstrap, paired McNemar, business metrics |
+| `data/domain.py`, `data/mixture.py` | Executed trajectories, per-turn loss exclusion, mixtures and leakage audits |
+| `alignment/preferences_v2.py`, `alignment/rewards.py`, `alignment/grpo_utils.py` | Hard-negative pairs, reward presets, group-advantage reference |
+| `training/{common,dpo,grpo}.py` | CPU-safe utilities, DPO (frozen SFT reference), GRPO (TRL) and exact LoRA composition |
+| `serving/{vllm_server,gateway,loadtest,mock_backend}.py` | Multi-LoRA launcher, OpenAI-compatible gateway, streaming load tests, synthetic test backend |
+| `agents/workflows.py` | Workflow specs with checkable objectives |
+| `cluster/queue.py` | Idempotent planning over the experiment queue |
