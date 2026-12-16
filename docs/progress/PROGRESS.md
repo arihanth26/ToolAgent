@@ -21,9 +21,10 @@ acceptance check passes. *Measured* numbers live in `reports/`; nothing here is 
 | | Reproducible report | ✔ | identical metrics on re-run (deterministic greedy) |
 | **D. SFT (14%)** | LoRA + QLoRA pipelines | ✔ | `src/toolagent/training/sft.py`, 4 configs |
 | | GPU smoke tests | ✔ | `reports/sft/smoke-{lora,qlora}-qwen2.5-0.5b/` |
-| | Meaningful completed training run | see report | `reports/sft/sft-lora-r16-qwen3-4b-p100/` |
-| | Saved, reloadable adapter (fresh process) | ✔ (smoke) / see report (4B) | `scripts/train/verify_adapter.py` |
-| | Post-training eval vs baseline | see report | `reports/experiments/exp1_base_vs_sft/` |
+| | Meaningful completed training run | ✔ | 4B LoRA, 50% data, 1 epoch, A100: `reports/sft/sft-lora-r16-qwen3-4b-p050-a100/` |
+| | Saved, reloadable adapter (fresh process) | ✔ | smoke reload jobs; 4B adapter reloaded by the eval and agent jobs |
+| | Post-training eval vs baseline | ✔ | `reports/experiments/exp1_base_vs_sft/` (same SHA-pinned cases) |
+| | Full-data LoRA vs QLoRA (4B) | partial | matched-step loss, throughput and memory measured; resume + eval queued (7790577–80) |
 | | GPU memory + throughput | ✔ | `summary.json` per run |
 | Agent/backend | Functional API + 3 workflows | ✔ | `tests/integration/test_agent_api.py` (10 tests) |
 | Demo | Frontend foundation with real recorded results | ✔ | `frontend/`, `frontend/public/data/demo.json` |
@@ -37,8 +38,21 @@ acceptance check passes. *Measured* numbers live in `reports/`; nothing here is 
 - Baseline evaluation of Qwen3-4B-Instruct-2507 on A40 (job 7788756).
 - Smoke SFT (0.5B LoRA/QLoRA, jobs 7788698/7788699) completed; fresh-process adapter reload verified
   (jobs 7788759/7788760).
-- Main 4B LoRA/QLoRA SFT submitted (7788757/7788758). A hidden PACE maintenance reservation blocked
-  walltimes over ~2 h, so the jobs run in ≤ 1h45m segments and rely on checkpoint/resume.
+- Main 4B LoRA/QLoRA SFT (p100, A40; 7788757/7788758) ran 1h45m segments ending at a hidden maintenance
+  reservation (~06:53 EST); stopped at steps ~333/621 and ~260/621 with checkpoints at 300 and 200.
+- 4B LoRA SFT on the 50% subset completed on an A100 (7789605, 27 min); evaluated on the baseline's exact cases
+  (7789759); model-backed agent workflows run for base vs SFT (7789773).
+- Resume + eval chain queued for after maintenance: 7790577 (LoRA) → 7790579, 7790578 (QLoRA) → 7790580.
+
+## Milestone verdict
+
+| Area | Weight | Verified |
+|---|---:|---:|
+| A. Repository & infrastructure | 8% | 8% |
+| B. Data engineering | 10% | 10% |
+| C. Baseline evaluation | 8% | 8% |
+| D. SFT training | 14% | 13% (full-data LoRA/QLoRA quality pending; one completed 4B run + full evaluation done) |
+| **Phase-1 total** | **40%** | **≈39%** of the project, plus the agent/API and demo foundation (required add-ons) and DPO/GRPO groundwork |
 
 ## Failures and fixes (kept for the record)
 
@@ -51,3 +65,5 @@ acceptance check passes. *Measured* numbers live in `reports/`; nothing here is 
 | GPU idle ~20 min per 4B job | single-process chat-template tokenization (~22–60 ms/example) | multiprocess tokenization + integrity-checked cache (applies from the resumed runs onward) |
 | Concurrent jobs could corrupt the shared token cache | identical temp file names | per-PID temp names + stats sidecar validation |
 | Jobs pending "Reserved for maintenance" | walltime overlapped a reservation not visible to users | reduced to 1h45m; resume after maintenance |
+| SIGTERM checkpoint did not happen at walltime | `set -e` (from env.sh) made the trapped `wait` exit the batch shell, so Slurm killed the trainer | `set +e` + wait-loop in the sbatch templates (verified locally); lost ~33/60 steps, recovered from periodic checkpoints |
+| SFT made the agent over-eager (abstention 100% → 73%) | finding, not a bug | targeted by DPO/GRPO next; runtime guards blocked the unsafe SQL |

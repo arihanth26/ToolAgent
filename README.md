@@ -93,25 +93,48 @@ clustering. Whole clusters go to a single split, so **0 clusters span train/val/
 ## Results (measured)
 
 <!-- RESULTS:START -->
-Base model: Qwen3-4B-Instruct-2507, greedy decoding, NVIDIA A40.
+Qwen3-4B-Instruct-2507, greedy decoding, identical case files (SHA-pinned), evaluated on an NVIDIA A40.
+SFT = LoRA r=16, one epoch on the 50% nested Glaive subset (9,929 conversations, 6.07M tokens).
+Generated table: [`reports/experiments/exp1_base_vs_sft/COMPARISON.md`](reports/experiments/exp1_base_vs_sft/COMPARISON.md).
 
-| Metric | Glaive held-out (529) | ToolAgent app suite (60) |
-|---|---:|---:|
-| Task success (sandbox) | n/a | 83.3% |
-| Execution-correct calls | n/a | 77.8% |
-| Exact call match | 85.8% | 60.0% |
-| Tool selection | 99.4% | 95.6% |
-| Call/abstain decision | 99.8% | 100.0% |
-| Abstention accuracy | 100.0% | 100.0% |
-| Argument value accuracy | 94.1% | 85.6% |
-| JSON / schema-valid calls | 100.0% / 100.0% | 100.0% / 97.8% |
+| Metric | Glaive held-out (529): Base | SFT | App suite (60): Base | SFT |
+|---|---:|---:|---:|---:|
+| Exact call match | 85.8% | **93.6%** | 60.0% | 64.4% |
+| Argument value accuracy | 94.1% | **97.4%** | 85.6% | 84.4% |
+| Tool selection | 99.4% | 99.4% | 95.6% | 95.6% |
+| Call/abstain decision | 99.8% | 99.8% | 100.0% | **93.3%** |
+| Abstention accuracy | 100.0% | 100.0% | 100.0% | **73.3%** |
+| Execution-correct calls (sandbox) | n/a | n/a | 77.8% | 77.8% |
+| Task success (sandbox) | n/a | n/a | 83.3% | **76.7%** |
+| JSON / schema-valid calls | 100 / 100% | 100 / 99.7% | 100 / 97.8% | 100 / 100% |
 
-SFT results are filled in from `reports/experiments/` once the runs complete.
+**What this shows.** SFT on Glaive raises held-out exact match by 7.9 points (29 cases improved, 3 regressed),
+but most gains are the model adopting the dataset's argument conventions (`"English"` instead of `"en"`, Glaive's
+date style). On ToolAgent's own application suite, the same SFT **regresses**: it now calls tools on 4 of 6
+destructive requests it previously refused (including an `UPDATE ...` that the runtime SQL guard blocked). Task
+success drops from 83.3% to 76.7%. Generic tool-use SFT data makes the model over-eager, and that is the failure
+the DPO (`unnecessary_call` pairs) and GRPO (safety-penalized execution rewards) stages target next.
+
+Model-backed multi-step agent runs (base and SFT) complete all three application workflows with the expected
+tools, refuse the destructive request, and ignore a prompt injection planted in a CI log
+([`agent_workflows.json`](reports/sft/sft-lora-r16-qwen3-4b-p050-a100/agent/agent_workflows.json)).
+
+| Training / inference efficiency (measured) | Value |
+|---|---|
+| LoRA SFT, 4B, A100 80GB: wall-clock / throughput / GPU util | 27.0 min / 3,750 tok/s / 96% |
+| LoRA vs QLoRA, 4B, A40, same config: throughput / median step time | 1,578 vs 1,254 tok/s / 8.7 vs 11.3 s (QLoRA +30%) |
+| LoRA vs QLoRA: validation loss at matched steps 100 / 200 | 0.515 / 0.504 vs 0.531 / 0.517 |
+| LoRA vs QLoRA: peak GPU memory (resident weights) | 15.3 vs 14.65 GiB allocated (7.9 vs 3.3 GiB) |
+| Trainable params / adapter size | 33.0M (0.81%) / 126 MB |
+| HF generate, A40, batch 1: base vs unmerged LoRA | 25.3 vs 12.7 tok/s; p50 latency 1.8 s vs 3.6 s |
+
+The full-data (p100) LoRA and QLoRA runs on A40 are checkpointed and queued to resume after a PACE maintenance
+window. Their quality numbers are **not** reported yet.
 <!-- RESULTS:END -->
 
-**Finding:** the modern base model already saturates the *format* layer on Glaive (100% valid JSON, 99.8%
+**Baseline finding:** the modern base model already saturates the *format* layer on Glaive (100% valid JSON, 99.8%
 correct call/abstain decisions). The remaining errors are argument values and application-specific conventions
-(filters, labels, SQL), which is where fine-tuning and preference optimization have room to help.
+(filters, labels, SQL).
 
 ## Reproduce
 
@@ -155,10 +178,10 @@ needed to regenerate it.
 
 | # | Experiment | Status |
 |---|---|---|
-| 1 | Base vs SFT vs SFT+DPO vs SFT+GRPO | Base ✔ · SFT see report · DPO/GRPO planned (pairs + rewards built) |
-| 2 | LoRA vs QLoRA | 0.5B smoke ✔ · 4B see report |
+| 1 | Base vs SFT vs SFT+DPO vs SFT+GRPO | Base ✔ · SFT (50% data) ✔ · DPO/GRPO planned (pairs, rewards, DPO script built) |
+| 2 | LoRA vs QLoRA | 0.5B smoke ✔ · 4B throughput/memory measured · 4B quality pending (resume queued) |
 | 3 | LoRA rank 8/16/32 | planned |
-| 4 | Data scaling 10/25/50/100% | planned (subsets materialized) |
+| 4 | Data scaling 10/25/50/100% | 50% ✔ (A100) · 100% resuming (A40) · 10/25% planned |
 | 5 | 1 vs multi-GPU (DDP) | planned (template in place) |
 | 6 | vLLM, quantization, multi-LoRA serving | planned (HF baseline latency measured) |
 | 7 | GRPO reward ablation | planned (reward presets + anti-hacking tests in place) |
