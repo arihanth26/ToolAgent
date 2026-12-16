@@ -1,0 +1,19 @@
+# Candidate LoRA adapters for multi-adapter serving. The launcher exposes ONLY adapters whose directory
+# exists and whose training summary says "completed" (pending runs are listed as unavailable).
+base_model: configs/models/qwen3_4b_instruct_2507.yaml
+served_base_name: base
+adapters:
+  - {name: sft-generic, path: "${TA_ROOT}/runs/sft/sft-lora-r16-qwen3-4b-p050-a100/adapter", description: "Generic Glaive SFT (p050), Phase 1"}
+  - {name: sft-generic-p100, path: "${TA_ROOT}/runs/sft/sft-lora-r16-qwen3-4b/adapter", description: "Generic Glaive SFT (p100)"}
+  - {name: sft-domain, path: "${TA_ROOT}/runs/sft/sft-lora-r16-qwen3-4b-mix-generic-domain/adapter", description: "Generic + domain SFT (Experiment 8)"}
+  - {name: sft-domain-safety, path: "${TA_ROOT}/runs/sft/sft-lora-r16-qwen3-4b-mix-generic-domain-safety/adapter", description: "Generic + domain + safety SFT (Experiment 8)"}
+  - {name: dpo, path: "${TA_ROOT}/runs/dpo/dpo-qwen3-4b-beta0.1/adapter", description: "SFT + DPO (beta 0.1)"}
+  - {name: grpo, path: "${TA_ROOT}/runs/grpo/grpo-qwen3-4b-execution-safety/adapter", description: "SFT + GRPO (execution+safety reward)"}
+vllm:
+  max_model_len: 8192
+  gpu_memory_utilization: 0.85
+  max_lora_rank: 32
+  max_loras: 4
+  enable_prefix_caching: true
+  tool_call_parser: hermes
+  port: 8001
