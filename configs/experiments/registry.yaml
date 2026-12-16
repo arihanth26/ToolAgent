@@ -16,8 +16,10 @@ experiments:
     controls: same base checkpoint/revision, same held-out eval cases, greedy decoding; DPO and GRPO both start from the same SFT adapter
     status: in_progress
     runs:
-      - {id: base, config: null, status: planned}
-      - {id: sft-lora-r16-p100, config: configs/training/sft_lora_qwen3_4b.yaml, status: planned}
+      - {id: base, config: null, status: completed, results: reports/baseline/baseline-qwen3-4b-2507, slurm_job: 7788756, gpu: A40}
+      - {id: sft-lora-r16-p050-a100, config: configs/training/sft_lora_qwen3_4b_p050.yaml, status: in_progress, slurm_job: 7789605, gpu: A100,
+         note: "50% subset; run on A100 to finish before a cluster maintenance window"}
+      - {id: sft-lora-r16-p100, config: configs/training/sft_lora_qwen3_4b.yaml, status: in_progress, slurm_job: 7788757, gpu: A40}
       - {id: sft-dpo, config: null, status: planned}
       - {id: sft-grpo, config: null, status: planned}
   - id: exp2_lora_vs_qlora
@@ -26,18 +28,20 @@ experiments:
     controls: identical data, LoRA rank/alpha, effective batch, LR schedule, GPU type (A40)
     status: in_progress
     runs:
-      - {id: smoke-lora-0.5b, config: configs/training/sft_lora_smoke.yaml, status: planned}
-      - {id: smoke-qlora-0.5b, config: configs/training/sft_qlora_smoke.yaml, status: planned}
-      - {id: sft-lora-r16-p100, config: configs/training/sft_lora_qwen3_4b.yaml, status: planned}
-      - {id: sft-qlora-r16-p100, config: configs/training/sft_qlora_qwen3_4b.yaml, status: planned}
+      - {id: smoke-lora-0.5b, config: configs/training/sft_lora_smoke.yaml, status: completed, results: reports/sft/smoke-lora-qwen2.5-0.5b, slurm_job: 7788698, gpu: A40}
+      - {id: smoke-qlora-0.5b, config: configs/training/sft_qlora_smoke.yaml, status: completed, results: reports/sft/smoke-qlora-qwen2.5-0.5b, slurm_job: 7788699, gpu: A40}
+      - {id: sft-lora-r16-p100, config: configs/training/sft_lora_qwen3_4b.yaml, status: in_progress, slurm_job: 7788757, gpu: A40}
+      - {id: sft-qlora-r16-p100, config: configs/training/sft_qlora_qwen3_4b.yaml, status: in_progress, slurm_job: 7788758, gpu: A40}
   - id: exp3_lora_rank
     title: LoRA rank ablation (r = 8, 16, 32)
     controls: alpha = 2r, identical data subset and optimizer settings
     status: planned
   - id: exp4_data_scaling
     title: Dataset scaling (10%, 25%, 50%, 100% nested subsets)
-    controls: nested subsets from data/manifests/glaive_v2/ids_train_p*.json; fixed number of epochs
-    status: planned
+    controls: nested subsets from data/manifests/glaive_v2/ids_train_p*.json; fixed number of epochs; same GPU type within the sweep
+    status: in_progress
+    runs:
+      - {id: sft-lora-r16-p050-a100, config: configs/training/sft_lora_qwen3_4b_p050.yaml, status: in_progress, slurm_job: 7789605, gpu: A100}
   - id: exp5_distributed
     title: Single-GPU vs multi-GPU (DDP / FSDP)
     controls: fixed global batch and token budget; measure scaling efficiency and communication overhead

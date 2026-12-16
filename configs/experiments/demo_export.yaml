@@ -12,6 +12,14 @@ models:
     description: Base model, no fine-tuning
     eval_dir: reports/baseline/baseline-qwen3-4b-2507
     gpu: NVIDIA A40
+  - id: sft-lora-p050
+    label: + LoRA SFT (r=16, 50% data)
+    kind: sft
+    run_id: sft-lora-r16-qwen3-4b-p050-a100
+    description: LoRA SFT on the 50% nested subset of the deduplicated Glaive v2 train split (trained on A100)
+    eval_dir: reports/sft/sft-lora-r16-qwen3-4b-p050-a100/eval
+    train_summary: reports/sft/sft-lora-r16-qwen3-4b-p050-a100/train/summary.json
+    gpu: NVIDIA A100
   - id: sft-lora
     label: + LoRA SFT (r=16)
     kind: sft

@@ -9,6 +9,7 @@ Examples:
 from __future__ import annotations
 
 import argparse
+import json
 from pathlib import Path
 
 from toolagent.common.io import load_yaml, resolve_path, write_json
@@ -27,7 +28,21 @@ def main() -> None:
     ap.add_argument("--run-id", required=True)
     ap.add_argument("--out", default="runs/eval")
     ap.add_argument("--limit", type=int, default=None)
+    ap.add_argument(
+        "--allow-partial", action="store_true", help="evaluate an adapter whose training did not complete"
+    )
     args = ap.parse_args()
+
+    adapter_status = None
+    if args.adapter:
+        summary_path = Path(args.adapter).parent / "summary.json"
+        adapter_status = (
+            json.loads(summary_path.read_text())["status"] if summary_path.exists() else "unknown"
+        )
+        if adapter_status != "completed" and not args.allow_partial:
+            raise SystemExit(
+                f"refusing to evaluate adapter with training status '{adapter_status}' (use --allow-partial)"
+            )
 
     seed_everything(0)
     ecfg = load_yaml(resolve_path(args.eval))
@@ -60,6 +75,7 @@ def main() -> None:
             "suite": suite["name"],
             "model": mcfg.model_dump(),
             "adapter": args.adapter,
+            "adapter_training_status": adapter_status,
             "load_in_4bit": args.load_in_4bit,
             "eval_config": ecfg,
             "decoding": {"strategy": "greedy", "max_new_tokens": ecfg["max_new_tokens"]},
