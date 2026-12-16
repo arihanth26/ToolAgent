@@ -9,5 +9,9 @@
 source cluster/slurm/env.sh
 python scripts/train/train_sft.py "$@" &
 PID=$!
-trap 'echo "[sbatch] forwarding SIGTERM"; kill -TERM $PID' TERM
-wait $PID; wait $PID
+# env.sh enables `set -e`; a trapped signal makes `wait` return >128, which would kill this shell (and the
+# trainer) before it can checkpoint. Disable errexit and keep waiting until the trainer exits on its own.
+set +e
+trap 'echo "[sbatch] forwarding SIGTERM to trainer"; kill -TERM $PID' TERM
+while kill -0 $PID 2>/dev/null; do wait $PID; done
+wait $PID; exit $?
