@@ -4,25 +4,92 @@ import glob
 
 import pytest
 
+from toolagent.alignment.rewards import PRESETS
 from toolagent.common.io import REPO_ROOT, load_yaml, resolve_path
 from toolagent.models.config import load_model_config
 from toolagent.training.config import load_sft_config
+from toolagent.training.dpo import load_dpo_config
+from toolagent.training.grpo import load_grpo_config
+
+TRAINING = sorted(glob.glob(str(REPO_ROOT / "configs/training/*.yaml")))
 
 
-@pytest.mark.parametrize("path", sorted(glob.glob(str(REPO_ROOT / "configs/training/*.yaml"))))
+def _loader(path: str):
+    name = path.rsplit("/", 1)[-1]
+    if name.startswith("dpo_"):
+        return load_dpo_config
+    if name.startswith("grpo_"):
+        return load_grpo_config
+    return load_sft_config
+
+
+@pytest.mark.parametrize("path", TRAINING)
 def test_training_configs_load(path):
-    cfg = load_sft_config(path)
+    cfg = _loader(path)(path)
     m = load_model_config(cfg.model)
     assert len(m.revision) == 40, "model revisions must be pinned commit SHAs"
-    assert cfg.data.train_subset in {"p010", "p025", "p050", "p100"}
-    if cfg.method == "qlora":
-        assert cfg.train.optim.startswith("paged_") or "8bit" in cfg.train.optim
+    name = path.rsplit("/", 1)[-1]
+    if name.startswith("sft_"):
+        assert cfg.data.train_subset in {"p010", "p025", "p050", "p100"}
+        if cfg.data.mixture:
+            assert resolve_path(f"configs/data/mixtures/{cfg.data.mixture}.yaml").exists()
+        if cfg.method == "qlora":
+            assert cfg.train.optim.startswith("paged_") or "8bit" in cfg.train.optim
+    if name.startswith("grpo_"):
+        assert cfg.train.reward_preset in PRESETS
+        assert cfg.train.per_device_train_batch_size % cfg.train.num_generations == 0
+        assert cfg.init != "sft_adapter" or cfg.train.beta == 0
+
+
+def test_experiment_controls_are_matched():
+    """Configs compared within one experiment differ only in the independent variable."""
+
+    def strip(d, *keys):
+        d = dict(d)
+        for k in ("run_name", "description", *keys):
+            d.pop(k, None)
+        return d
+
+    mixes = [load_sft_config(p).model_dump() for p in TRAINING if "_mix_" in p]
+    assert len(mixes) == 4
+    ref = strip(mixes[0], "data")
+    assert all(strip(m, "data") == ref for m in mixes)
+    grpo = [
+        load_grpo_config(p).model_dump()
+        for p in TRAINING
+        if p.endswith(tuple(f"grpo_qwen3_4b_{k}.yaml" for k in PRESETS))
+    ]
+    assert len(grpo) == 4
+    for g in grpo:
+        g["train"].pop("reward_preset")
+    assert all(strip(g) == strip(grpo[0]) for g in grpo)
+    dpo = [load_dpo_config(p).model_dump() for p in TRAINING if "dpo_qwen3_4b_beta" in p]
+    for d in dpo:
+        d["train"].pop("beta")
+    assert len(dpo) == 3 and all(strip(d) == strip(dpo[0]) for d in dpo)
+    ranks = [
+        load_sft_config(p).model_dump()
+        for p in TRAINING
+        if p.endswith(("p050.yaml", "p050_r8.yaml", "p050_r32.yaml"))
+    ]
+    assert len(ranks) == 3 and all(
+        strip(r, "lora", "experiment") == strip(ranks[0], "lora", "experiment") for r in ranks
+    )
+    ddp = [load_sft_config(p) for p in TRAINING if "_ddp" in p]
+    gb = {
+        c.run_name: c.train.per_device_train_batch_size
+        * c.train.gradient_accumulation_steps
+        * (2 if "2gpu" in c.run_name else 1)
+        for c in ddp
+    }
+    assert len(set(gb.values())) == 1, gb
 
 
 @pytest.mark.parametrize("path", sorted(glob.glob(str(REPO_ROOT / "configs/models/*.yaml"))))
 def test_model_configs_pinned(path):
     m = load_model_config(path)
-    assert len(m.revision) == 40 and m.license == "apache-2.0"
+    assert len(m.revision) == 40
+    assert m.license == "apache-2.0" or m.name == "tiny-qwen2-test"  # test fixture, never reported
 
 
 def test_dataset_config_pinned():

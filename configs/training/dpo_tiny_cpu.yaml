@@ -1,0 +1,26 @@
+# CPU smoke test of DPO; random tiny model, never reported
+run_name: tiny-dpo-cpu
+description: CPU smoke test of the DPO code path (reference = frozen copy of an SFT
+  adapter)
+model: configs/models/tiny_qwen2_test.yaml
+method: lora
+sft_adapter: runs/smoke/tiny-sft-cpu/adapter
+reference: sft_adapter
+pairs_dir: data/processed/preferences/pref_v2
+max_train_pairs: 16
+max_eval_pairs: 4
+train:
+  seed: 0
+  beta: 0.1
+  learning_rate: 0.001
+  max_steps: 3
+  per_device_train_batch_size: 2
+  per_device_eval_batch_size: 2
+  gradient_accumulation_steps: 1
+  bf16: false
+  gradient_checkpointing: false
+  max_length: 2048
+  logging_steps: 1
+  eval_steps: 3
+  save_steps: 2
+output_root: runs/smoke

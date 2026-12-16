@@ -25,6 +25,7 @@ from toolagent.common.logging import get_logger
 from toolagent.common.repro import run_metadata, seed_everything
 from toolagent.models.config import load_model_config
 from toolagent.profiling.timers import ResourceSampler, gpu_memory_stats
+from toolagent.training.common import device_map, is_main_process, precision, reset_peak, sync, world_size
 from toolagent.training.config import SFTRunConfig
 from toolagent.training.data import load_split, tokenize_examples
 
@@ -44,7 +45,6 @@ def dir_size_mb(path: Path) -> float:
 
 
 def run_sft(cfg: SFTRunConfig, run_dir: Path | None = None) -> dict[str, Any]:
-    import torch
     from datasets import Dataset
     from peft import LoraConfig, get_peft_model, prepare_model_for_kbit_training
     from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig, TrainerCallback
@@ -80,7 +80,7 @@ def run_sft(cfg: SFTRunConfig, run_dir: Path | None = None) -> dict[str, Any]:
     total_train_tokens = int(sum(train_ds["length"]))
 
     # ---------------- model ----------------
-    dtype = torch.bfloat16 if cfg.train.bf16 else torch.float16
+    dtype, use_bf16, use_fp16 = precision(cfg.train.bf16)
     model_kwargs: dict[str, Any] = {"dtype": dtype, "attn_implementation": mcfg.attn_implementation}
     if cfg.method == "qlora":
         model_kwargs["quantization_config"] = BitsAndBytesConfig(
@@ -89,12 +89,11 @@ def run_sft(cfg: SFTRunConfig, run_dir: Path | None = None) -> dict[str, Any]:
             bnb_4bit_use_double_quant=True,
             bnb_4bit_compute_dtype=dtype,
         )
-    torch.cuda.reset_peak_memory_stats()
+    reset_peak()
     t_load = time.perf_counter()
-    local_rank = int(os.environ.get("LOCAL_RANK", 0))  # torchrun sets this for DDP (Experiment 5)
-    is_main = int(os.environ.get("RANK", 0)) == 0
+    is_main = is_main_process()  # torchrun sets RANK/LOCAL_RANK/WORLD_SIZE for DDP (Experiment 5)
     model = AutoModelForCausalLM.from_pretrained(
-        mcfg.hf_id, revision=mcfg.revision, device_map={"": local_rank}, **model_kwargs
+        mcfg.hf_id, revision=mcfg.revision, device_map=device_map(), **model_kwargs
     )
     if cfg.method == "qlora":
         model = prepare_model_for_kbit_training(
@@ -130,8 +129,8 @@ def run_sft(cfg: SFTRunConfig, run_dir: Path | None = None) -> dict[str, Any]:
         weight_decay=a.weight_decay,
         max_grad_norm=a.max_grad_norm,
         optim=a.optim,
-        bf16=a.bf16,
-        fp16=not a.bf16,
+        bf16=use_bf16,
+        fp16=use_fp16,
         gradient_checkpointing=a.gradient_checkpointing,
         gradient_checkpointing_kwargs={"use_reentrant": False} if a.gradient_checkpointing else None,
         train_sampling_strategy="group_by_length" if a.group_by_length else "random",
@@ -178,12 +177,12 @@ def run_sft(cfg: SFTRunConfig, run_dir: Path | None = None) -> dict[str, Any]:
             self.ckpt_seconds: list[float] = []
 
         def on_train_begin(self, args: Any, state: Any, control: Any, **kw: Any) -> None:
-            torch.cuda.synchronize()
+            sync()
             self.t_start = self.t_last = time.perf_counter()
             self.tok_last = Instrumented.tokens_seen
 
         def on_step_end(self, args: Any, state: Any, control: Any, **kw: Any) -> Any:
-            torch.cuda.synchronize()
+            sync()
             now = time.perf_counter()
             self.step_times.append(now - self.t_last)
             self.t_last = now
@@ -331,6 +330,9 @@ def run_sft(cfg: SFTRunConfig, run_dir: Path | None = None) -> dict[str, Any]:
         "gpu_utilization": util,
         "adapter": {"path": str(adapter_dir), "size_mb": dir_size_mb(adapter_dir)},
         "effective_batch_size": a.per_device_train_batch_size * a.gradient_accumulation_steps,
+        "world_size": world_size(),
+        "global_batch_size": a.per_device_train_batch_size * a.gradient_accumulation_steps * world_size(),
+        "mixture": cfg.data.mixture,
     }
     write_json(run_dir / "summary.json", summary)
     write_json(status_path, {**meta, "status": summary["status"], "summary": "summary.json"})

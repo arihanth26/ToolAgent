@@ -1,0 +1,33 @@
+# Experiment 8 mixture 'generic_domain_safety'. Build data first: python scripts/data/build_mixture.py --config configs/data/mixtures/generic_domain_safety.yaml
+data:
+  mixture: generic_domain_safety
+  max_eval_examples: 400
+  max_seq_len: 2048
+description: 'Experiment 8: LoRA r16 SFT on the Glaive 40% + domain 40% + safety 20%
+  (10k) mixture; same hyperparameters and example budget as the other mixtures'
+experiment: exp8_domain_adaptation
+lora:
+  alpha: 32
+  dropout: 0.05
+  r: 16
+method: lora
+model: configs/models/qwen3_4b_instruct_2507.yaml
+output_root: runs/sft
+run_name: sft-lora-r16-qwen3-4b-mix-generic-domain-safety
+train:
+  bf16: true
+  eval_steps: 100
+  gradient_accumulation_steps: 4
+  gradient_checkpointing: true
+  group_by_length: true
+  learning_rate: 0.0002
+  logging_steps: 10
+  lr_scheduler_type: cosine
+  num_train_epochs: 1
+  optim: adamw_torch_fused
+  per_device_eval_batch_size: 8
+  per_device_train_batch_size: 8
+  save_steps: 100
+  save_total_limit: 2
+  seed: 42
+  warmup_ratio: 0.03

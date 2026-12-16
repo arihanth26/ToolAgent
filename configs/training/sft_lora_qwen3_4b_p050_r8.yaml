@@ -1,0 +1,33 @@
+# Experiment 3 rank ablation r=8; run on the same GPU type as the r16 p050 run (A100)
+data:
+  max_eval_examples: 400
+  max_seq_len: 2048
+  train_subset: p050
+description: 'Experiment 3: LoRA rank 8 (alpha 16) on the 50% subset; compare with
+  sft-lora-r16-qwen3-4b-p050-a100'
+experiment: exp3_lora_rank
+lora:
+  r: 8
+  alpha: 16
+  dropout: 0.05
+method: lora
+model: configs/models/qwen3_4b_instruct_2507.yaml
+output_root: runs/sft
+run_name: sft-lora-r8-qwen3-4b-p050
+train:
+  bf16: true
+  eval_steps: 100
+  gradient_accumulation_steps: 4
+  gradient_checkpointing: true
+  group_by_length: true
+  learning_rate: 0.0002
+  logging_steps: 10
+  lr_scheduler_type: cosine
+  num_train_epochs: 1
+  optim: adamw_torch_fused
+  per_device_eval_batch_size: 8
+  per_device_train_batch_size: 8
+  save_steps: 100
+  save_total_limit: 2
+  seed: 42
+  warmup_ratio: 0.03

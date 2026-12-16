@@ -1,0 +1,12 @@
+# CPU smoke-test model (random weights, Qwen2.5 tokenizer + chat template incl. tools/<tool_call>).
+# Used only to exercise SFT/DPO/GRPO/DDP code paths in tests; never evaluated or reported as a model.
+name: tiny-qwen2-test
+hf_id: trl-internal-testing/tiny-Qwen2ForCausalLM-2.5
+revision: edca82771e1fad8f0b7ce110ffe770c682043fec
+license: test-fixture (TRL internal testing checkpoint)
+params_b: 0.000002
+dtype: float32
+attn_implementation: eager
+tool_call_format: hermes
+chat_template_kwargs: {}
+lora_target_modules: [q_proj, k_proj, v_proj, o_proj, gate_proj, up_proj, down_proj]

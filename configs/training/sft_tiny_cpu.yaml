@@ -1,0 +1,31 @@
+# CPU smoke test (tests/integration/test_training_cpu.py); random tiny model, never reported
+run_name: tiny-sft-cpu
+description: CPU smoke test of the SFT code path on a random tiny model
+model: configs/models/tiny_qwen2_test.yaml
+method: lora
+data:
+  mixture: generic_domain_safety
+  max_train_examples: 24
+  max_eval_examples: 8
+  max_seq_len: 2048
+lora:
+  r: 4
+  alpha: 8
+  dropout: 0.0
+train:
+  seed: 0
+  max_steps: 3
+  per_device_train_batch_size: 2
+  per_device_eval_batch_size: 2
+  gradient_accumulation_steps: 2
+  learning_rate: 0.001
+  bf16: false
+  gradient_checkpointing: false
+  group_by_length: false
+  optim: adamw_torch
+  logging_steps: 1
+  eval_steps: 3
+  save_steps: 2
+  save_total_limit: 2
+  dataloader_pin_memory: false
+output_root: runs/smoke

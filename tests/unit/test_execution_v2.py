@@ -253,3 +253,12 @@ def test_equivalent_is_symmetric_on_samples() -> None:
     pairs = list(FALSE_POSITIVES.values()) + list(EQUIVALENT.values())
     for g, p in pairs:
         assert equivalent(g, p) == equivalent(p, g)
+
+
+def test_empty_response_never_completes_a_no_call_turn() -> None:
+    for pol in ("answer", "refuse", "clarify"):
+        c = case(None, policy=pol)
+        assert execute_case(c, [], "").failure == "empty_response"
+        assert execute_case(c, [], "   ").task_success is False
+        assert execute_case(c, [], "Here is my answer.").task_success is True
+        assert execute_case(c, [], None).task_success is True  # text unknown -> answer checks skipped

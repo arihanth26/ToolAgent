@@ -1,0 +1,32 @@
+# GRPO reward preset 'format_only' (Experiment 7: format_only/semantic/execution are the original ablation; execution_safety is the documented extension). Identical prompts, steps, group size and seed across presets
+run_name: grpo-qwen3-4b-format-only
+description: 'Experiment 7: GRPO with the ''format_only'' reward from the selected
+  SFT adapter; group size 8, 300 steps'
+experiment: exp7_grpo_reward_ablation
+model: configs/models/qwen3_4b_instruct_2507.yaml
+sft_adapter: ${TA_ROOT}/runs/sft/SELECTED_SFT_RUN/adapter
+init: sft_adapter
+prompt_worlds:
+- 0
+- 64
+prompt_families: all
+max_prompts: 4000
+train:
+  seed: 42
+  reward_preset: format_only
+  num_generations: 8
+  max_completion_length: 256
+  temperature: 1.0
+  beta: 0.0
+  scale_rewards: group
+  loss_type: dapo
+  learning_rate: 1.0e-06
+  max_steps: 300
+  per_device_train_batch_size: 8
+  gradient_accumulation_steps: 4
+  bf16: true
+  gradient_checkpointing: true
+  logging_steps: 5
+  save_steps: 50
+  use_vllm: false
+output_root: ${TA_ROOT}/runs/grpo
