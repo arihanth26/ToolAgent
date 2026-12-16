@@ -1,0 +1,11 @@
+# Smoke-test checkpoint: same <tool_call> format, ~8x smaller. Never mixed into primary comparisons.
+name: qwen2.5-0.5b-instruct
+hf_id: Qwen/Qwen2.5-0.5B-Instruct
+revision: 7ae557604adf67be50417f59c2c2f167def9a775
+license: apache-2.0
+params_b: 0.5
+dtype: bfloat16
+attn_implementation: sdpa
+tool_call_format: hermes
+chat_template_kwargs: {}
+lora_target_modules: [q_proj, k_proj, v_proj, o_proj, gate_proj, up_proj, down_proj]

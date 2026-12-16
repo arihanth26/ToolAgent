@@ -1,0 +1,14 @@
+# Fixed held-out evaluation used for Base vs SFT comparisons (Experiment 1).
+name: heldout_v1
+max_new_tokens: 384
+batch_size: 32
+execute_with_mock_tools: true
+suites:
+  - name: glaive_test
+    cases: data/manifests/glaive_v2/eval_cases_test.jsonl     # 529 cases, sha256 in manifest
+    execute: false
+  - name: toolagent_internal
+    cases: data/eval/toolagent_internal.jsonl                  # hand-built application cases
+    execute: true                                              # run predicted calls in the mock sandbox
+latency_benchmark:
+  n: 40

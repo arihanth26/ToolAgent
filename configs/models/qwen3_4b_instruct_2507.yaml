@@ -1,0 +1,11 @@
+# Primary base checkpoint (see docs/methodology/MODEL_SELECTION.md).
+name: qwen3-4b-instruct-2507
+hf_id: Qwen/Qwen3-4B-Instruct-2507
+revision: cdbee75f17c01a7cc42f958dc650907174af0554   # pinned 2025-09-17 commit
+license: apache-2.0
+params_b: 4.0
+dtype: bfloat16
+attn_implementation: sdpa
+tool_call_format: hermes          # <tool_call>{json}</tool_call>, native to the chat template
+chat_template_kwargs: {}
+lora_target_modules: [q_proj, k_proj, v_proj, o_proj, gate_proj, up_proj, down_proj]
