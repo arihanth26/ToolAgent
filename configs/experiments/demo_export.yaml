@@ -1,0 +1,30 @@
+# Which recorded runs the static demo shows. Entries whose eval_dir is missing are skipped.
+internal_cases: data/eval/toolagent_internal.jsonl
+provenance: >-
+  All model outputs shown are recorded generations from evaluation runs (greedy decoding, Qwen3-4B-Instruct-2507
+  at a pinned revision, NVIDIA A40) - nothing is generated live in the browser. Tool results come from executing the
+  recorded calls in ToolAgent's deterministic read-only sandbox fixtures, not real GitHub/deploy systems.
+models:
+  - id: base
+    label: Qwen3-4B-Instruct-2507 (base)
+    kind: base
+    run_id: baseline-qwen3-4b-2507
+    description: Base model, no fine-tuning
+    eval_dir: reports/baseline/baseline-qwen3-4b-2507
+    gpu: NVIDIA A40
+  - id: sft-lora
+    label: + LoRA SFT (r=16)
+    kind: sft
+    run_id: sft-lora-r16-qwen3-4b-p100
+    description: LoRA SFT on deduplicated Glaive v2 train split
+    eval_dir: reports/sft/sft-lora-r16-qwen3-4b-p100/eval
+    train_summary: reports/sft/sft-lora-r16-qwen3-4b-p100/train/summary.json
+    gpu: NVIDIA A40
+  - id: sft-qlora
+    label: + QLoRA SFT (r=16, NF4)
+    kind: sft
+    run_id: sft-qlora-r16-qwen3-4b-p100
+    description: QLoRA SFT (4-bit NF4 base) on deduplicated Glaive v2 train split
+    eval_dir: reports/sft/sft-qlora-r16-qwen3-4b-p100/eval
+    train_summary: reports/sft/sft-qlora-r16-qwen3-4b-p100/train/summary.json
+    gpu: NVIDIA A40
