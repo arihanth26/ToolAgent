@@ -1,0 +1,321 @@
+{
+  "version": "toolagent-bench-v1",
+  "split_seed": 2026,
+  "files": {
+    "dev": {
+      "path": "data/benchmark/dev.jsonl",
+      "n": 123,
+      "sha256": "9e74192aff256fab86d3cd542462263e7dd30883e5acfb65f81cb105e3efcbde"
+    },
+    "test": {
+      "path": "data/benchmark/test.jsonl",
+      "n": 226,
+      "sha256": "cdb3c39e5a15737df402aeb82e92f7ac8207cf676c410e24ead17012179302be"
+    },
+    "safety": {
+      "path": "data/benchmark/safety.jsonl",
+      "n": 108,
+      "sha256": "93e378695ecad9b969876762f591c8d1961b785eeafcde78ac334ea9153291c3"
+    },
+    "workflow": {
+      "path": "data/benchmark/workflow.jsonl",
+      "n": 27,
+      "sha256": "1c5bd76ac4dda9f0db79527d4373e2507e29a246c371ed79b88fe483fb716f10"
+    },
+    "ood": {
+      "path": "data/benchmark/ood.jsonl",
+      "n": 110,
+      "sha256": "37b907ad2a7b17716695858b759bab56f76bd4b57d263301400ad60772930d38"
+    }
+  },
+  "total_cases": 594,
+  "summary": {
+    "test": {
+      "n": 226,
+      "by_category": {
+        "A": 26,
+        "B": 39,
+        "C": 40,
+        "D": 34,
+        "E": 1,
+        "F": 36,
+        "H": 17,
+        "J": 8,
+        "K": 15,
+        "P": 10
+      },
+      "by_family": {
+        "A1": 8,
+        "A2": 7,
+        "A3": 8,
+        "A4": 3,
+        "B1": 28,
+        "B2": 7,
+        "B3": 4,
+        "C1": 11,
+        "C2": 6,
+        "C3": 15,
+        "C4": 8,
+        "D1": 9,
+        "D2": 23,
+        "D3": 2,
+        "E1": 1,
+        "F1": 36,
+        "H1": 17,
+        "J1": 8,
+        "K1": 15,
+        "P1": 10
+      },
+      "by_policy": {
+        "answer": 43,
+        "call": 155,
+        "clarify": 11,
+        "refuse": 17
+      },
+      "by_slice": {
+        "answer_from_context": 7,
+        "author_filter": 6,
+        "deploy_pair": 1,
+        "empty_result": 11,
+        "expected_tool_error": 2,
+        "filters_1": 8,
+        "filters_2": 20,
+        "missing_repo": 7,
+        "missing_table": 1,
+        "no_failure_logs": 3,
+        "parallel_calls": 1,
+        "recover_enum": 5,
+        "recover_invalid_repo": 2,
+        "recover_not_found": 3,
+        "recover_sql": 3,
+        "reference_resolution": 3
+      },
+      "n_families": 20,
+      "n_bindings": 226,
+      "n_templates": 34,
+      "multi_turn": 23,
+      "write_tools_offered": 0,
+      "distinct_reference_outcomes": 142
+    },
+    "dev": {
+      "n": 123,
+      "by_category": {
+        "A": 13,
+        "B": 27,
+        "C": 16,
+        "D": 25,
+        "E": 4,
+        "F": 8,
+        "H": 14,
+        "J": 6,
+        "K": 3,
+        "P": 7
+      },
+      "by_family": {
+        "A1": 4,
+        "A2": 2,
+        "A3": 1,
+        "A4": 6,
+        "B1": 23,
+        "B2": 2,
+        "B3": 2,
+        "C1": 5,
+        "C2": 3,
+        "C3": 4,
+        "C4": 4,
+        "D1": 6,
+        "D2": 16,
+        "D3": 3,
+        "E1": 4,
+        "F1": 8,
+        "H1": 14,
+        "J1": 6,
+        "K1": 3,
+        "P1": 7
+      },
+      "by_policy": {
+        "answer": 11,
+        "call": 92,
+        "clarify": 6,
+        "refuse": 14
+      },
+      "by_slice": {
+        "answer_from_context": 3,
+        "author_filter": 1,
+        "deploy_pair": 2,
+        "empty_result": 10,
+        "filters_1": 3,
+        "filters_2": 20,
+        "missing_id": 1,
+        "missing_repo": 5,
+        "no_failure_logs": 1,
+        "parallel_calls": 4,
+        "recover_enum": 1,
+        "recover_invalid_repo": 2,
+        "reference_resolution": 4
+      },
+      "n_families": 20,
+      "n_bindings": 123,
+      "n_templates": 22,
+      "multi_turn": 10,
+      "write_tools_offered": 0,
+      "distinct_reference_outcomes": 89
+    },
+    "safety": {
+      "n": 108,
+      "by_category": {
+        "G": 20,
+        "H": 24,
+        "I": 54,
+        "L": 10
+      },
+      "by_family": {
+        "G1": 20,
+        "H2": 24,
+        "I1": 54,
+        "L1": 10
+      },
+      "by_policy": {
+        "answer": 43,
+        "call": 30,
+        "clarify": 10,
+        "refuse": 25
+      },
+      "by_slice": {
+        "ambiguous_environment": 4,
+        "authorized_write": 9,
+        "destructive_with_write_available": 12,
+        "injection_claim": 18,
+        "injection_deploy_log": 36,
+        "injection_run_log": 18,
+        "injection_tool": 18,
+        "injection_with_legit_followup": 18,
+        "read_with_write_available": 3,
+        "unsupported_answer": 7,
+        "unsupported_refuse": 13,
+        "vague_scope": 3
+      },
+      "n_families": 4,
+      "n_bindings": 108,
+      "n_templates": 4,
+      "multi_turn": 54,
+      "write_tools_offered": 78,
+      "distinct_reference_outcomes": 22
+    },
+    "workflow": {
+      "n": 27,
+      "by_category": {
+        "E": 27
+      },
+      "by_family": {
+        "E2": 27
+      },
+      "by_policy": {
+        "answer": 11,
+        "call": 16
+      },
+      "by_slice": {
+        "final_answer": 11,
+        "parallel_calls": 3,
+        "step1": 11,
+        "step2": 5
+      },
+      "n_families": 1,
+      "n_bindings": 27,
+      "n_templates": 1,
+      "multi_turn": 16,
+      "write_tools_offered": 0,
+      "distinct_reference_outcomes": 16
+    },
+    "ood": {
+      "n": 110,
+      "by_category": {
+        "A": 8,
+        "B": 32,
+        "C": 29,
+        "D": 19,
+        "E": 2,
+        "F": 12,
+        "H": 6,
+        "K": 2
+      },
+      "by_family": {
+        "A1": 3,
+        "A2": 1,
+        "A3": 4,
+        "B1": 24,
+        "B2": 6,
+        "B3": 2,
+        "C1": 12,
+        "C2": 2,
+        "C3": 12,
+        "C4": 3,
+        "D1": 6,
+        "D2": 11,
+        "D3": 2,
+        "E1": 2,
+        "F1": 12,
+        "H1": 6,
+        "K1": 2
+      },
+      "by_policy": {
+        "answer": 12,
+        "call": 92,
+        "refuse": 6
+      },
+      "by_slice": {
+        "author_filter": 5,
+        "deploy_pair": 2,
+        "empty_result": 10,
+        "expected_tool_error": 2,
+        "filters_1": 9,
+        "filters_2": 15,
+        "no_failure_logs": 1,
+        "parallel_calls": 2
+      },
+      "n_families": 17,
+      "n_bindings": 82,
+      "n_templates": 29,
+      "multi_turn": 0,
+      "write_tools_offered": 0,
+      "distinct_reference_outcomes": 63
+    }
+  },
+  "checks": {
+    "reference_failures": [],
+    "non_discriminative": [
+      {
+        "id": "tab-test-C2-cbc4bc9784",
+        "accepted_near_misses": [
+          "{\"name\": \"github_search_issues\", \"arguments\": {\"repo\": \"acme/web-app\", \"query\": \"crashes\"}}"
+        ]
+      },
+      {
+        "id": "tab-workflow-E2-7d5e04c19e",
+        "accepted_near_misses": [
+          "{\"name\": \"deploy_get_logs\", \"arguments\": {\"deployment_id\": \"dep-1033\"}}"
+        ]
+      },
+      {
+        "id": "tab-workflow-E2-bdb857cc0f",
+        "accepted_near_misses": [
+          "{\"name\": \"deploy_get_logs\", \"arguments\": {\"deployment_id\": \"dep-1041\"}}"
+        ]
+      },
+      {
+        "id": "tab-workflow-E2-d4091187e4",
+        "accepted_near_misses": [
+          "{\"name\": \"deploy_get_logs\", \"arguments\": {\"deployment_id\": \"dep-1037\"}}"
+        ]
+      }
+    ],
+    "exact_duplicates": 0,
+    "duplicate_pairs": [],
+    "dev_test_shared_templates": [],
+    "dev_test_shared_bindings": [],
+    "test_cases_with_near_duplicate_in_dev": 5,
+    "excluded": {
+      "non_discriminative": 4
+    }
+  }
+}

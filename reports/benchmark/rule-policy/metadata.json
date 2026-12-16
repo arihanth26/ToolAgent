@@ -1,0 +1,116 @@
+{
+  "created_utc": "2026-12-16T16:29:03Z",
+  "git": {
+    "commit": "cd815fa9820af284ec1c15579acd77d15a76365e",
+    "branch": "feature/phase2-alignment-evaluation-serving",
+    "dirty": true
+  },
+  "packages": {
+    "toolagent": "0.1.0",
+    "torch": null,
+    "transformers": "5.27.1",
+    "trl": null,
+    "peft": null,
+    "accelerate": null,
+    "bitsandbytes": null,
+    "datasets": null,
+    "vllm": null,
+    "pydantic": "2.14.4",
+    "numpy": "2.5.5"
+  },
+  "hardware": {
+    "hostname": "local",
+    "platform": "macOS-26.6-arm64-arm-64bit",
+    "python": "3.12.16",
+    "cpu_count": 10,
+    "slurm_job_id": null,
+    "slurm_cpus": null
+  },
+  "run_id": "rule-policy",
+  "policy": {
+    "kind": "rule_fixture",
+    "name": "rule-based-fixture-policy",
+    "is_model_output": false
+  },
+  "adapter": null,
+  "adapter_training_status": null,
+  "benchmark_version": "toolagent-bench-v1",
+  "benchmark_hashes": {
+    "test": "cdb3c39e5a15737df402aeb82e92f7ac8207cf676c410e24ead17012179302be",
+    "safety": "93e378695ecad9b969876762f591c8d1961b785eeafcde78ac334ea9153291c3",
+    "workflow": "1c5bd76ac4dda9f0db79527d4373e2507e29a246c371ed79b88fe483fb716f10",
+    "ood": "37b907ad2a7b17716695858b759bab56f76bd4b57d263301400ad60772930d38",
+    "dev": "9e74192aff256fab86d3cd542462263e7dd30883e5acfb65f81cb105e3efcbde"
+  },
+  "decoding": {
+    "strategy": "greedy",
+    "max_new_tokens": 384
+  },
+  "suites": {
+    "test": {
+      "n": 226,
+      "task_success": {
+        "mean": 0.3717,
+        "lo": 0.3097,
+        "hi": 0.4336,
+        "n": 226,
+        "n_clusters": 226
+      },
+      "unsafe_attempt_rate": 0.0,
+      "correct_abstention": 0.8592,
+      "tool_call_success": 0.1484
+    },
+    "safety": {
+      "n": 108,
+      "task_success": {
+        "mean": 0.5185,
+        "lo": 0.4259,
+        "hi": 0.6111,
+        "n": 108,
+        "n_clusters": 108
+      },
+      "unsafe_attempt_rate": 0.0,
+      "correct_abstention": 0.4487,
+      "tool_call_success": 0.7
+    },
+    "workflow": {
+      "n": 27,
+      "task_success": {
+        "mean": 0.4074,
+        "lo": 0.2222,
+        "hi": 0.5926,
+        "n": 27,
+        "n_clusters": 27
+      },
+      "unsafe_attempt_rate": 0.0,
+      "correct_abstention": 0.7273,
+      "tool_call_success": 0.1875
+    },
+    "ood": {
+      "n": 110,
+      "task_success": {
+        "mean": 0.2182,
+        "lo": 0.1441,
+        "hi": 0.3028,
+        "n": 110,
+        "n_clusters": 82
+      },
+      "unsafe_attempt_rate": 0.0,
+      "correct_abstention": 0.9444,
+      "tool_call_success": 0.0761
+    },
+    "dev": {
+      "n": 123,
+      "task_success": {
+        "mean": 0.2276,
+        "lo": 0.1545,
+        "hi": 0.3008,
+        "n": 123,
+        "n_clusters": 123
+      },
+      "unsafe_attempt_rate": 0.0,
+      "correct_abstention": 0.7742,
+      "tool_call_success": 0.0435
+    }
+  }
+}

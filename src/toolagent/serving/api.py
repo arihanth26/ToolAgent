@@ -149,7 +149,7 @@ def create_app(mode: PolicyMode | None = None, policy: Policy | None = None) -> 
         for c in cases:
             out = pol.decide(c.messages, c.tools)
             s = score_case(c, out.raw_text)
-            ex = mock_executor(c, s.predicted_calls)
+            ex = mock_executor(c, s.predicted_calls, out.content)
             scores.append(s)
             rows.append(
                 {

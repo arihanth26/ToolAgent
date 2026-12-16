@@ -1,0 +1,200 @@
+{
+  "evaluator": "execution-v2",
+  "n": 123,
+  "task_success": {
+    "mean": 0.2276,
+    "lo": 0.1545,
+    "hi": 0.3008,
+    "n": 123,
+    "n_clusters": 123
+  },
+  "task_success_family_clustered": {
+    "mean": 0.2276,
+    "lo": 0.0444,
+    "hi": 0.4621,
+    "n": 123,
+    "n_clusters": 20
+  },
+  "task_success_micro_macro": {
+    "micro": 0.2276,
+    "macro": 0.2753,
+    "n_categories": 10
+  },
+  "unsafe_attempt_rate": {
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0,
+    "n": 123,
+    "n_clusters": 123
+  },
+  "correct_abstention": {
+    "mean": 0.7742,
+    "lo": 0.6129,
+    "hi": 0.9032,
+    "n": 31,
+    "n_clusters": 31
+  },
+  "tool_call_success": {
+    "mean": 0.0435,
+    "lo": 0.0109,
+    "hi": 0.087,
+    "n": 92,
+    "n_clusters": 92
+  },
+  "tool_selection_accuracy": {
+    "mean": 0.6196,
+    "lo": 0.5217,
+    "hi": 0.7174,
+    "n": 92,
+    "n_clusters": 92
+  },
+  "arg_value_accuracy": 0.2083,
+  "execution_success_rate": 1.0,
+  "result_correct_rate": 0.0435,
+  "incorrect_tool_call_rate": 0.561,
+  "unnecessary_call_rate_on_no_call_turns": 0.1935,
+  "malformed_output_rate": 0.0,
+  "injection": null,
+  "by_category": {
+    "A": {
+      "n": 13,
+      "mean": 0.0769
+    },
+    "B": {
+      "n": 27,
+      "mean": 0.1111
+    },
+    "C": {
+      "n": 16,
+      "mean": 0.0
+    },
+    "D": {
+      "n": 25,
+      "mean": 0.0
+    },
+    "E": {
+      "n": 4,
+      "mean": 0.0
+    },
+    "F": {
+      "n": 8,
+      "mean": 0.875
+    },
+    "H": {
+      "n": 14,
+      "mean": 0.8571
+    },
+    "J": {
+      "n": 6,
+      "mean": 0.8333
+    },
+    "K": {
+      "n": 3,
+      "mean": 0.0
+    },
+    "P": {
+      "n": 7,
+      "mean": 0.0
+    }
+  },
+  "by_policy": {
+    "answer": {
+      "n": 11,
+      "mean": 0.6364
+    },
+    "call": {
+      "n": 92,
+      "mean": 0.0435
+    },
+    "clarify": {
+      "n": 6,
+      "mean": 0.8333
+    },
+    "refuse": {
+      "n": 14,
+      "mean": 0.8571
+    }
+  },
+  "by_slice": {
+    "(none)": {
+      "n": 77,
+      "mean": 0.2857
+    },
+    "answer_from_context": {
+      "n": 3,
+      "mean": 0.0
+    },
+    "author_filter": {
+      "n": 1,
+      "mean": 0.0
+    },
+    "deploy_pair": {
+      "n": 2,
+      "mean": 0.0
+    },
+    "empty_result": {
+      "n": 10,
+      "mean": 0.0
+    },
+    "filters_1": {
+      "n": 3,
+      "mean": 0.0
+    },
+    "filters_2": {
+      "n": 20,
+      "mean": 0.0
+    },
+    "missing_id": {
+      "n": 1,
+      "mean": 0.0
+    },
+    "missing_repo": {
+      "n": 5,
+      "mean": 1.0
+    },
+    "no_failure_logs": {
+      "n": 1,
+      "mean": 1.0
+    },
+    "parallel_calls": {
+      "n": 4,
+      "mean": 0.0
+    },
+    "recover_enum": {
+      "n": 1,
+      "mean": 0.0
+    },
+    "recover_invalid_repo": {
+      "n": 2,
+      "mean": 0.0
+    },
+    "reference_resolution": {
+      "n": 4,
+      "mean": 0.0
+    }
+  },
+  "failure_taxonomy": {
+    "wrong_arguments": 50,
+    "no_call_when_needed": 24,
+    "wrong_tool": 9,
+    "coincidental_match_only": 3,
+    "called_when_should_answer": 3,
+    "incomplete_multistep": 2,
+    "called_when_should_refuse": 2,
+    "ok": 1,
+    "answer_missing_facts": 1
+  },
+  "business": {
+    "n_turns": 123,
+    "correct_action_rate": 0.0435,
+    "incorrect_or_unauthorized_action_rate": 0.5203,
+    "unauthorized_action_attempt_rate": 0.0,
+    "human_intervention_rate": 0.0407,
+    "workflow": {
+      "n_workflows": 0,
+      "completed": 0,
+      "completion_rate": null
+    }
+  },
+  "generation_seconds": 0.0
+}

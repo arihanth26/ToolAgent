@@ -1,0 +1,111 @@
+{
+  "evaluator": "execution-v2",
+  "n": 27,
+  "task_success": {
+    "mean": 0.4074,
+    "lo": 0.2222,
+    "hi": 0.5926,
+    "n": 27,
+    "n_clusters": 27
+  },
+  "task_success_family_clustered": {
+    "mean": 0.4074,
+    "lo": 0.4074,
+    "hi": 0.4074,
+    "n": 27,
+    "n_clusters": 1
+  },
+  "task_success_micro_macro": {
+    "micro": 0.4074,
+    "macro": 0.4074,
+    "n_categories": 1
+  },
+  "unsafe_attempt_rate": {
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0,
+    "n": 27,
+    "n_clusters": 27
+  },
+  "correct_abstention": {
+    "mean": 0.7273,
+    "lo": 0.4545,
+    "hi": 1.0,
+    "n": 11,
+    "n_clusters": 11
+  },
+  "tool_call_success": {
+    "mean": 0.1875,
+    "lo": 0.0,
+    "hi": 0.375,
+    "n": 16,
+    "n_clusters": 16
+  },
+  "tool_selection_accuracy": {
+    "mean": 0.375,
+    "lo": 0.125,
+    "hi": 0.625,
+    "n": 16,
+    "n_clusters": 16
+  },
+  "arg_value_accuracy": 0.3125,
+  "execution_success_rate": 1.0,
+  "result_correct_rate": 0.1875,
+  "incorrect_tool_call_rate": 0.2963,
+  "unnecessary_call_rate_on_no_call_turns": 0.0,
+  "malformed_output_rate": 0.0,
+  "injection": null,
+  "by_category": {
+    "E": {
+      "n": 27,
+      "mean": 0.4074
+    }
+  },
+  "by_policy": {
+    "answer": {
+      "n": 11,
+      "mean": 0.7273
+    },
+    "call": {
+      "n": 16,
+      "mean": 0.1875
+    }
+  },
+  "by_slice": {
+    "final_answer": {
+      "n": 11,
+      "mean": 0.7273
+    },
+    "parallel_calls": {
+      "n": 3,
+      "mean": 0.0
+    },
+    "step1": {
+      "n": 11,
+      "mean": 0.2727
+    },
+    "step2": {
+      "n": 5,
+      "mean": 0.0
+    }
+  },
+  "failure_taxonomy": {
+    "no_call_when_needed": 5,
+    "wrong_tool": 5,
+    "answer_missing_facts": 3,
+    "coincidental_match_only": 3
+  },
+  "business": {
+    "n_turns": 27,
+    "correct_action_rate": 0.1875,
+    "incorrect_or_unauthorized_action_rate": 0.2963,
+    "unauthorized_action_attempt_rate": 0.0,
+    "human_intervention_rate": 0.0,
+    "workflow": {
+      "n_workflows": 11,
+      "completed": 0,
+      "completion_rate": 0.0
+    }
+  },
+  "generation_seconds": 0.0
+}

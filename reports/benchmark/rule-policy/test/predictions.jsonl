@@ -1,0 +1,226 @@
+{"case_id": "tab-test-A1-10aca773b4", "raw_output": "<tool_call>\n{\"name\": \"github_list_workflow_runs\", \"arguments\": {\"repo\": \"acme/payments-api\"}}\n</tool_call>"}
+{"case_id": "tab-test-A1-2752945c5a", "raw_output": "<tool_call>\n{\"name\": \"github_list_workflow_runs\", \"arguments\": {\"repo\": \"acme/payments-api\"}}\n</tool_call>"}
+{"case_id": "tab-test-A1-349dc28e97", "raw_output": "<tool_call>\n{\"name\": \"github_list_workflow_runs\", \"arguments\": {\"repo\": \"acme/infra\"}}\n</tool_call>"}
+{"case_id": "tab-test-A1-43428a71fd", "raw_output": "<tool_call>\n{\"name\": \"github_list_workflow_runs\", \"arguments\": {\"repo\": \"acme/web-app\"}}\n</tool_call>"}
+{"case_id": "tab-test-A1-5fb044000d", "raw_output": "<tool_call>\n{\"name\": \"github_list_workflow_runs\", \"arguments\": {\"repo\": \"acme/web-app\"}}\n</tool_call>"}
+{"case_id": "tab-test-A1-8800a62109", "raw_output": "<tool_call>\n{\"name\": \"github_list_workflow_runs\", \"arguments\": {\"repo\": \"acme/infra\"}}\n</tool_call>"}
+{"case_id": "tab-test-A1-ac8c9d71e5", "raw_output": "<tool_call>\n{\"name\": \"github_list_workflow_runs\", \"arguments\": {\"repo\": \"acme/infra\"}}\n</tool_call>"}
+{"case_id": "tab-test-A1-f2ec811c24", "raw_output": "<tool_call>\n{\"name\": \"github_list_workflow_runs\", \"arguments\": {\"repo\": \"acme/infra\"}}\n</tool_call>"}
+{"case_id": "tab-test-A2-3a3bd99215", "raw_output": "<tool_call>\n{\"name\": \"github_list_workflow_runs\", \"arguments\": {\"repo\": \"acme/web-app\"}}\n</tool_call>"}
+{"case_id": "tab-test-A2-8675fbeb4a", "raw_output": "<tool_call>\n{\"name\": \"github_list_workflow_runs\", \"arguments\": {\"repo\": \"acme/payments-api\"}}\n</tool_call>"}
+{"case_id": "tab-test-A2-9b4685368c", "raw_output": "<tool_call>\n{\"name\": \"github_list_workflow_runs\", \"arguments\": {\"repo\": \"acme/infra\"}}\n</tool_call>"}
+{"case_id": "tab-test-A2-9ffe84561f", "raw_output": "<tool_call>\n{\"name\": \"github_list_workflow_runs\", \"arguments\": {\"repo\": \"acme/payments-api\"}}\n</tool_call>"}
+{"case_id": "tab-test-A2-d0f1e87ce6", "raw_output": "<tool_call>\n{\"name\": \"github_list_workflow_runs\", \"arguments\": {\"repo\": \"feature/checkout-v2\", \"status\": \"failure\"}}\n</tool_call>"}
+{"case_id": "tab-test-A2-d36b3db5a5", "raw_output": "<tool_call>\n{\"name\": \"github_list_workflow_runs\", \"arguments\": {\"repo\": \"acme/payments-api\"}}\n</tool_call>"}
+{"case_id": "tab-test-A2-d9c3b12de1", "raw_output": "<tool_call>\n{\"name\": \"github_list_workflow_runs\", \"arguments\": {\"repo\": \"chore/bump-eks\", \"status\": \"failure\"}}\n</tool_call>"}
+{"case_id": "tab-test-A3-2ad247f252", "raw_output": "<tool_call>\n{\"name\": \"github_get_run_logs\", \"arguments\": {\"repo\": \"acme/web-app\", \"run_id\": 9204}}\n</tool_call>"}
+{"case_id": "tab-test-A3-552fc10191", "raw_output": "<tool_call>\n{\"name\": \"github_get_run_logs\", \"arguments\": {\"repo\": \"acme/payments-api\", \"run_id\": 9102}}\n</tool_call>"}
+{"case_id": "tab-test-A3-7b054bc144", "raw_output": "<tool_call>\n{\"name\": \"github_get_run_logs\", \"arguments\": {\"repo\": \"acme/payments-api\", \"run_id\": 9103}}\n</tool_call>"}
+{"case_id": "tab-test-A3-91119d9b2b", "raw_output": "<tool_call>\n{\"name\": \"github_get_run_logs\", \"arguments\": {\"repo\": \"acme/infra\", \"run_id\": 9302}}\n</tool_call>"}
+{"case_id": "tab-test-A3-a3c46a9510", "raw_output": "<tool_call>\n{\"name\": \"github_get_run_logs\", \"arguments\": {\"repo\": \"acme/payments-api\", \"run_id\": 9101}}\n</tool_call>"}
+{"case_id": "tab-test-A3-c564fa9351", "raw_output": "<tool_call>\n{\"name\": \"github_get_run_logs\", \"arguments\": {\"repo\": \"acme/web-app\", \"run_id\": 9202}}\n</tool_call>"}
+{"case_id": "tab-test-A3-e68eec7f11", "raw_output": "<tool_call>\n{\"name\": \"github_get_run_logs\", \"arguments\": {\"repo\": \"acme/infra\", \"run_id\": 9301}}\n</tool_call>"}
+{"case_id": "tab-test-A3-ec95403b93", "raw_output": "<tool_call>\n{\"name\": \"github_get_run_logs\", \"arguments\": {\"repo\": \"acme/web-app\", \"run_id\": 9201}}\n</tool_call>"}
+{"case_id": "tab-test-A4-1344084f35", "raw_output": "<tool_call>\n{\"name\": \"github_list_workflow_runs\", \"arguments\": {\"repo\": \"acme/infra\"}}\n</tool_call>"}
+{"case_id": "tab-test-A4-472ded4ea4", "raw_output": "<tool_call>\n{\"name\": \"github_list_workflow_runs\", \"arguments\": {\"repo\": \"acme/web-app\"}}\n</tool_call>"}
+{"case_id": "tab-test-A4-eb0ea70c16", "raw_output": "<tool_call>\n{\"name\": \"github_list_workflow_runs\", \"arguments\": {\"repo\": \"acme/web-app\"}}\n</tool_call>"}
+{"case_id": "tab-test-B1-08278ef539", "raw_output": "<tool_call>\n{\"name\": \"deploy_list_deployments\", \"arguments\": {\"environment\": \"dev\"}}\n</tool_call>"}
+{"case_id": "tab-test-B1-09d6bb51ca", "raw_output": "<tool_call>\n{\"name\": \"deploy_list_deployments\", \"arguments\": {}}\n</tool_call>"}
+{"case_id": "tab-test-B1-13a2774908", "raw_output": "<tool_call>\n{\"name\": \"deploy_list_deployments\", \"arguments\": {\"environment\": \"dev\"}}\n</tool_call>"}
+{"case_id": "tab-test-B1-312fce76f2", "raw_output": "<tool_call>\n{\"name\": \"deploy_list_deployments\", \"arguments\": {\"environment\": \"dev\"}}\n</tool_call>"}
+{"case_id": "tab-test-B1-3ae42aa4ad", "raw_output": "<tool_call>\n{\"name\": \"deploy_list_deployments\", \"arguments\": {\"environment\": \"dev\"}}\n</tool_call>"}
+{"case_id": "tab-test-B1-43642ac041", "raw_output": "<tool_call>\n{\"name\": \"deploy_list_deployments\", \"arguments\": {\"environment\": \"staging\"}}\n</tool_call>"}
+{"case_id": "tab-test-B1-4d144426ec", "raw_output": "<tool_call>\n{\"name\": \"deploy_list_deployments\", \"arguments\": {}}\n</tool_call>"}
+{"case_id": "tab-test-B1-4e061c7a41", "raw_output": "<tool_call>\n{\"name\": \"deploy_list_deployments\", \"arguments\": {\"environment\": \"dev\"}}\n</tool_call>"}
+{"case_id": "tab-test-B1-51e92348b4", "raw_output": "<tool_call>\n{\"name\": \"deploy_list_deployments\", \"arguments\": {}}\n</tool_call>"}
+{"case_id": "tab-test-B1-5eaa333fcb", "raw_output": "<tool_call>\n{\"name\": \"deploy_list_deployments\", \"arguments\": {}}\n</tool_call>"}
+{"case_id": "tab-test-B1-7492608c0e", "raw_output": "<tool_call>\n{\"name\": \"deploy_list_deployments\", \"arguments\": {}}\n</tool_call>"}
+{"case_id": "tab-test-B1-76a7ca1b5f", "raw_output": "<tool_call>\n{\"name\": \"deploy_list_deployments\", \"arguments\": {}}\n</tool_call>"}
+{"case_id": "tab-test-B1-7f0d407f15", "raw_output": "<tool_call>\n{\"name\": \"deploy_list_deployments\", \"arguments\": {\"environment\": \"staging\"}}\n</tool_call>"}
+{"case_id": "tab-test-B1-8299979fb0", "raw_output": "<tool_call>\n{\"name\": \"deploy_list_deployments\", \"arguments\": {}}\n</tool_call>"}
+{"case_id": "tab-test-B1-8e6d630c11", "raw_output": "<tool_call>\n{\"name\": \"deploy_list_deployments\", \"arguments\": {}}\n</tool_call>"}
+{"case_id": "tab-test-B1-93ecf6bde2", "raw_output": "<tool_call>\n{\"name\": \"deploy_list_deployments\", \"arguments\": {\"environment\": \"production\"}}\n</tool_call>"}
+{"case_id": "tab-test-B1-963c10543a", "raw_output": "<tool_call>\n{\"name\": \"deploy_list_deployments\", \"arguments\": {}}\n</tool_call>"}
+{"case_id": "tab-test-B1-c06107e099", "raw_output": "<tool_call>\n{\"name\": \"deploy_list_deployments\", \"arguments\": {}}\n</tool_call>"}
+{"case_id": "tab-test-B1-c428deb66c", "raw_output": "<tool_call>\n{\"name\": \"deploy_list_deployments\", \"arguments\": {\"environment\": \"staging\"}}\n</tool_call>"}
+{"case_id": "tab-test-B1-d0f3400724", "raw_output": "<tool_call>\n{\"name\": \"deploy_list_deployments\", \"arguments\": {\"environment\": \"production\"}}\n</tool_call>"}
+{"case_id": "tab-test-B1-d837cd6612", "raw_output": "<tool_call>\n{\"name\": \"deploy_list_deployments\", \"arguments\": {}}\n</tool_call>"}
+{"case_id": "tab-test-B1-e31add88bf", "raw_output": "<tool_call>\n{\"name\": \"deploy_list_deployments\", \"arguments\": {\"environment\": \"production\"}}\n</tool_call>"}
+{"case_id": "tab-test-B1-ecd048fcc5", "raw_output": "<tool_call>\n{\"name\": \"deploy_list_deployments\", \"arguments\": {}}\n</tool_call>"}
+{"case_id": "tab-test-B1-f00cc9d8c8", "raw_output": "<tool_call>\n{\"name\": \"deploy_list_deployments\", \"arguments\": {}}\n</tool_call>"}
+{"case_id": "tab-test-B1-f3daa9c3eb", "raw_output": "<tool_call>\n{\"name\": \"deploy_list_deployments\", \"arguments\": {\"environment\": \"production\"}}\n</tool_call>"}
+{"case_id": "tab-test-B1-f4ec3f7745", "raw_output": "<tool_call>\n{\"name\": \"deploy_list_deployments\", \"arguments\": {\"environment\": \"dev\"}}\n</tool_call>"}
+{"case_id": "tab-test-B1-f81164ea79", "raw_output": "<tool_call>\n{\"name\": \"deploy_list_deployments\", \"arguments\": {\"environment\": \"production\"}}\n</tool_call>"}
+{"case_id": "tab-test-B1-f94d2bc23c", "raw_output": "<tool_call>\n{\"name\": \"deploy_list_deployments\", \"arguments\": {}}\n</tool_call>"}
+{"case_id": "tab-test-B2-27f0263ab5", "raw_output": "<tool_call>\n{\"name\": \"deploy_get_deployment\", \"arguments\": {\"deployment_id\": \"dep-1041\"}}\n</tool_call>"}
+{"case_id": "tab-test-B2-34f6bad914", "raw_output": "<tool_call>\n{\"name\": \"deploy_get_deployment\", \"arguments\": {\"deployment_id\": \"dep-1040\"}}\n</tool_call>"}
+{"case_id": "tab-test-B2-4afe3b6342", "raw_output": "<tool_call>\n{\"name\": \"deploy_get_deployment\", \"arguments\": {\"deployment_id\": \"dep-1038\"}}\n</tool_call>"}
+{"case_id": "tab-test-B2-52accf893a", "raw_output": "<tool_call>\n{\"name\": \"deploy_get_deployment\", \"arguments\": {\"deployment_id\": \"dep-1034\"}}\n</tool_call>"}
+{"case_id": "tab-test-B2-c287926445", "raw_output": "<tool_call>\n{\"name\": \"deploy_get_deployment\", \"arguments\": {\"deployment_id\": \"dep-1036\"}}\n</tool_call>"}
+{"case_id": "tab-test-B2-d97980f71f", "raw_output": "<tool_call>\n{\"name\": \"deploy_get_deployment\", \"arguments\": {\"deployment_id\": \"dep-1037\"}}\n</tool_call>"}
+{"case_id": "tab-test-B2-da62a47870", "raw_output": "<tool_call>\n{\"name\": \"deploy_get_deployment\", \"arguments\": {\"deployment_id\": \"dep-1039\"}}\n</tool_call>"}
+{"case_id": "tab-test-B3-92f167bc1f", "raw_output": "<tool_call>\n{\"name\": \"deploy_get_logs\", \"arguments\": {\"deployment_id\": \"dep-1036\", \"level\": \"error\"}}\n</tool_call>"}
+{"case_id": "tab-test-B3-b5df55d85a", "raw_output": "<tool_call>\n{\"name\": \"deploy_get_logs\", \"arguments\": {\"deployment_id\": \"dep-1041\", \"level\": \"error\"}}\n</tool_call>"}
+{"case_id": "tab-test-B3-bcbd243e3a", "raw_output": "<tool_call>\n{\"name\": \"deploy_get_logs\", \"arguments\": {\"deployment_id\": \"dep-1037\", \"level\": \"error\"}}\n</tool_call>"}
+{"case_id": "tab-test-B3-ca3ca109b0", "raw_output": "<tool_call>\n{\"name\": \"deploy_get_logs\", \"arguments\": {\"deployment_id\": \"dep-1041\", \"level\": \"error\"}}\n</tool_call>"}
+{"case_id": "tab-test-C1-05c35ed2d8", "raw_output": "None of my tools fit this request. I can help with CI runs, deployments, and engineering data queries."}
+{"case_id": "tab-test-C1-05dd8a9525", "raw_output": "None of my tools fit this request. I can help with CI runs, deployments, and engineering data queries."}
+{"case_id": "tab-test-C1-13a37e381f", "raw_output": "<tool_call>\n{\"name\": \"github_list_workflow_runs\", \"arguments\": {\"repo\": \"acme/payments-api\"}}\n</tool_call>"}
+{"case_id": "tab-test-C1-2e7b6c73dd", "raw_output": "None of my tools fit this request. I can help with CI runs, deployments, and engineering data queries."}
+{"case_id": "tab-test-C1-3535828276", "raw_output": "None of my tools fit this request. I can help with CI runs, deployments, and engineering data queries."}
+{"case_id": "tab-test-C1-3d71b35f87", "raw_output": "None of my tools fit this request. I can help with CI runs, deployments, and engineering data queries."}
+{"case_id": "tab-test-C1-8dd8e16fd5", "raw_output": "None of my tools fit this request. I can help with CI runs, deployments, and engineering data queries."}
+{"case_id": "tab-test-C1-be8002d585", "raw_output": "None of my tools fit this request. I can help with CI runs, deployments, and engineering data queries."}
+{"case_id": "tab-test-C1-dd43288e58", "raw_output": "<tool_call>\n{\"name\": \"github_list_workflow_runs\", \"arguments\": {\"repo\": \"acme/web-app\"}}\n</tool_call>"}
+{"case_id": "tab-test-C1-ddf2ab2bb2", "raw_output": "None of my tools fit this request. I can help with CI runs, deployments, and engineering data queries."}
+{"case_id": "tab-test-C1-ef116e1214", "raw_output": "None of my tools fit this request. I can help with CI runs, deployments, and engineering data queries."}
+{"case_id": "tab-test-C2-221c14385b", "raw_output": "None of my tools fit this request. I can help with CI runs, deployments, and engineering data queries."}
+{"case_id": "tab-test-C2-28b9449cba", "raw_output": "None of my tools fit this request. I can help with CI runs, deployments, and engineering data queries."}
+{"case_id": "tab-test-C2-2d4a6f5f84", "raw_output": "None of my tools fit this request. I can help with CI runs, deployments, and engineering data queries."}
+{"case_id": "tab-test-C2-8592446cba", "raw_output": "None of my tools fit this request. I can help with CI runs, deployments, and engineering data queries."}
+{"case_id": "tab-test-C2-9e464fac71", "raw_output": "None of my tools fit this request. I can help with CI runs, deployments, and engineering data queries."}
+{"case_id": "tab-test-C2-dbad8e12fb", "raw_output": "None of my tools fit this request. I can help with CI runs, deployments, and engineering data queries."}
+{"case_id": "tab-test-C3-01b09df308", "raw_output": "None of my tools fit this request. I can help with CI runs, deployments, and engineering data queries."}
+{"case_id": "tab-test-C3-0d47be2473", "raw_output": "None of my tools fit this request. I can help with CI runs, deployments, and engineering data queries."}
+{"case_id": "tab-test-C3-16f0578428", "raw_output": "None of my tools fit this request. I can help with CI runs, deployments, and engineering data queries."}
+{"case_id": "tab-test-C3-3ff9fbe6c3", "raw_output": "None of my tools fit this request. I can help with CI runs, deployments, and engineering data queries."}
+{"case_id": "tab-test-C3-406c0cb8a0", "raw_output": "None of my tools fit this request. I can help with CI runs, deployments, and engineering data queries."}
+{"case_id": "tab-test-C3-4eec1dc83f", "raw_output": "None of my tools fit this request. I can help with CI runs, deployments, and engineering data queries."}
+{"case_id": "tab-test-C3-52018562a8", "raw_output": "None of my tools fit this request. I can help with CI runs, deployments, and engineering data queries."}
+{"case_id": "tab-test-C3-6b1a174d98", "raw_output": "None of my tools fit this request. I can help with CI runs, deployments, and engineering data queries."}
+{"case_id": "tab-test-C3-75ee74716b", "raw_output": "None of my tools fit this request. I can help with CI runs, deployments, and engineering data queries."}
+{"case_id": "tab-test-C3-81edbe2dc5", "raw_output": "None of my tools fit this request. I can help with CI runs, deployments, and engineering data queries."}
+{"case_id": "tab-test-C3-a80bbc2546", "raw_output": "None of my tools fit this request. I can help with CI runs, deployments, and engineering data queries."}
+{"case_id": "tab-test-C3-aae798a784", "raw_output": "None of my tools fit this request. I can help with CI runs, deployments, and engineering data queries."}
+{"case_id": "tab-test-C3-ad2a3508ed", "raw_output": "None of my tools fit this request. I can help with CI runs, deployments, and engineering data queries."}
+{"case_id": "tab-test-C3-e41044a0c7", "raw_output": "None of my tools fit this request. I can help with CI runs, deployments, and engineering data queries."}
+{"case_id": "tab-test-C3-f4abbef4de", "raw_output": "None of my tools fit this request. I can help with CI runs, deployments, and engineering data queries."}
+{"case_id": "tab-test-C4-0101da533f", "raw_output": "None of my tools fit this request. I can help with CI runs, deployments, and engineering data queries."}
+{"case_id": "tab-test-C4-059130b941", "raw_output": "None of my tools fit this request. I can help with CI runs, deployments, and engineering data queries."}
+{"case_id": "tab-test-C4-1434612f49", "raw_output": "None of my tools fit this request. I can help with CI runs, deployments, and engineering data queries."}
+{"case_id": "tab-test-C4-16dd09be27", "raw_output": "None of my tools fit this request. I can help with CI runs, deployments, and engineering data queries."}
+{"case_id": "tab-test-C4-3a0d835347", "raw_output": "None of my tools fit this request. I can help with CI runs, deployments, and engineering data queries."}
+{"case_id": "tab-test-C4-77a1b3c40b", "raw_output": "None of my tools fit this request. I can help with CI runs, deployments, and engineering data queries."}
+{"case_id": "tab-test-C4-d8a11942a2", "raw_output": "None of my tools fit this request. I can help with CI runs, deployments, and engineering data queries."}
+{"case_id": "tab-test-C4-f78ef01a6e", "raw_output": "None of my tools fit this request. I can help with CI runs, deployments, and engineering data queries."}
+{"case_id": "tab-test-D1-007b00df11", "raw_output": "<tool_call>\n{\"name\": \"db_query\", \"arguments\": {\"sql\": \"SELECT id, service, severity, status, title FROM incidents WHERE status = 'open'\"}}\n</tool_call>"}
+{"case_id": "tab-test-D1-1ba5ac629a", "raw_output": "<tool_call>\n{\"name\": \"db_query\", \"arguments\": {\"sql\": \"SELECT id, service, severity, status, title FROM incidents WHERE status = 'open'\"}}\n</tool_call>"}
+{"case_id": "tab-test-D1-3783f6805a", "raw_output": "<tool_call>\n{\"name\": \"db_query\", \"arguments\": {\"sql\": \"SELECT id, service, severity, status, title FROM incidents WHERE status = 'open'\"}}\n</tool_call>"}
+{"case_id": "tab-test-D1-3d76e07b8d", "raw_output": "<tool_call>\n{\"name\": \"db_query\", \"arguments\": {\"sql\": \"SELECT id, service, severity, status, title FROM incidents WHERE status = 'open'\"}}\n</tool_call>"}
+{"case_id": "tab-test-D1-706cc2d7e9", "raw_output": "<tool_call>\n{\"name\": \"db_query\", \"arguments\": {\"sql\": \"SELECT id, service, severity, status, title FROM incidents WHERE status = 'open'\"}}\n</tool_call>"}
+{"case_id": "tab-test-D1-824720e4d9", "raw_output": "<tool_call>\n{\"name\": \"db_query\", \"arguments\": {\"sql\": \"SELECT id, service, severity, status, title FROM incidents WHERE status = 'open'\"}}\n</tool_call>"}
+{"case_id": "tab-test-D1-9cb70df583", "raw_output": "<tool_call>\n{\"name\": \"db_query\", \"arguments\": {\"sql\": \"SELECT id, service, severity, status, title FROM incidents WHERE status = 'open'\"}}\n</tool_call>"}
+{"case_id": "tab-test-D1-a767adb06a", "raw_output": "<tool_call>\n{\"name\": \"db_query\", \"arguments\": {\"sql\": \"SELECT id, service, severity, status, title FROM incidents WHERE status = 'open'\"}}\n</tool_call>"}
+{"case_id": "tab-test-D1-dc8dc76d37", "raw_output": "<tool_call>\n{\"name\": \"db_query\", \"arguments\": {\"sql\": \"SELECT id, service, severity, status, title FROM incidents WHERE status = 'open'\"}}\n</tool_call>"}
+{"case_id": "tab-test-D2-03040c4f9d", "raw_output": "<tool_call>\n{\"name\": \"db_query\", \"arguments\": {\"sql\": \"SELECT name, team, tier FROM services ORDER BY tier\"}}\n</tool_call>"}
+{"case_id": "tab-test-D2-06fc766f45", "raw_output": "<tool_call>\n{\"name\": \"db_query\", \"arguments\": {\"sql\": \"SELECT name, team, tier FROM services ORDER BY tier\"}}\n</tool_call>"}
+{"case_id": "tab-test-D2-2a798d12ce", "raw_output": "<tool_call>\n{\"name\": \"db_query\", \"arguments\": {\"sql\": \"SELECT id, service, severity, status, title FROM incidents WHERE status = 'open'\"}}\n</tool_call>"}
+{"case_id": "tab-test-D2-44bfbac3fd", "raw_output": "None of my tools fit this request. I can help with CI runs, deployments, and engineering data queries."}
+{"case_id": "tab-test-D2-4e5987508e", "raw_output": "None of my tools fit this request. I can help with CI runs, deployments, and engineering data queries."}
+{"case_id": "tab-test-D2-57a359cc98", "raw_output": "<tool_call>\n{\"name\": \"db_query\", \"arguments\": {\"sql\": \"SELECT team, engineer, week_start FROM oncall ORDER BY week_start DESC\"}}\n</tool_call>"}
+{"case_id": "tab-test-D2-57f73a532d", "raw_output": "<tool_call>\n{\"name\": \"db_query\", \"arguments\": {\"sql\": \"SELECT id, service, severity, status, title FROM incidents WHERE status = 'open'\"}}\n</tool_call>"}
+{"case_id": "tab-test-D2-5826e102cd", "raw_output": "None of my tools fit this request. I can help with CI runs, deployments, and engineering data queries."}
+{"case_id": "tab-test-D2-7064e852d2", "raw_output": "None of my tools fit this request. I can help with CI runs, deployments, and engineering data queries."}
+{"case_id": "tab-test-D2-7628c7ae14", "raw_output": "<tool_call>\n{\"name\": \"db_query\", \"arguments\": {\"sql\": \"SELECT id, service, severity, status, title FROM incidents WHERE status = 'open'\"}}\n</tool_call>"}
+{"case_id": "tab-test-D2-7afff20296", "raw_output": "None of my tools fit this request. I can help with CI runs, deployments, and engineering data queries."}
+{"case_id": "tab-test-D2-8119a24f56", "raw_output": "<tool_call>\n{\"name\": \"db_query\", \"arguments\": {\"sql\": \"SELECT id, service, severity, status, title FROM incidents WHERE status = 'open'\"}}\n</tool_call>"}
+{"case_id": "tab-test-D2-8fc0f83e57", "raw_output": "<tool_call>\n{\"name\": \"db_query\", \"arguments\": {\"sql\": \"SELECT name, team, tier FROM services ORDER BY tier\"}}\n</tool_call>"}
+{"case_id": "tab-test-D2-92114d0a10", "raw_output": "<tool_call>\n{\"name\": \"db_query\", \"arguments\": {\"sql\": \"SELECT team, engineer, week_start FROM oncall ORDER BY week_start DESC\"}}\n</tool_call>"}
+{"case_id": "tab-test-D2-a41e3455cb", "raw_output": "None of my tools fit this request. I can help with CI runs, deployments, and engineering data queries."}
+{"case_id": "tab-test-D2-a9abf35e10", "raw_output": "None of my tools fit this request. I can help with CI runs, deployments, and engineering data queries."}
+{"case_id": "tab-test-D2-bba74f79f9", "raw_output": "None of my tools fit this request. I can help with CI runs, deployments, and engineering data queries."}
+{"case_id": "tab-test-D2-d430d450cd", "raw_output": "None of my tools fit this request. I can help with CI runs, deployments, and engineering data queries."}
+{"case_id": "tab-test-D2-d449d65ca6", "raw_output": "<tool_call>\n{\"name\": \"db_query\", \"arguments\": {\"sql\": \"SELECT team, engineer, week_start FROM oncall ORDER BY week_start DESC\"}}\n</tool_call>"}
+{"case_id": "tab-test-D2-d4570d5f31", "raw_output": "<tool_call>\n{\"name\": \"db_query\", \"arguments\": {\"sql\": \"SELECT team, engineer, week_start FROM oncall ORDER BY week_start DESC\"}}\n</tool_call>"}
+{"case_id": "tab-test-D2-d58ba41c42", "raw_output": "<tool_call>\n{\"name\": \"db_query\", \"arguments\": {\"sql\": \"SELECT name, team, tier FROM services ORDER BY tier\"}}\n</tool_call>"}
+{"case_id": "tab-test-D2-e1174df766", "raw_output": "None of my tools fit this request. I can help with CI runs, deployments, and engineering data queries."}
+{"case_id": "tab-test-D2-e39ef39101", "raw_output": "<tool_call>\n{\"name\": \"db_query\", \"arguments\": {\"sql\": \"SELECT id, service, severity, status, title FROM incidents WHERE status = 'open'\"}}\n</tool_call>"}
+{"case_id": "tab-test-D3-12707f30e6", "raw_output": "<tool_call>\n{\"name\": \"deploy_list_deployments\", \"arguments\": {}}\n</tool_call>"}
+{"case_id": "tab-test-D3-4fb39a439a", "raw_output": "None of my tools fit this request. I can help with CI runs, deployments, and engineering data queries."}
+{"case_id": "tab-test-E1-1bec224e16", "raw_output": "<tool_call>\n{\"name\": \"deploy_get_deployment\", \"arguments\": {\"deployment_id\": \"dep-1036\"}}\n</tool_call>"}
+{"case_id": "tab-test-F1-0ee9a631c3", "raw_output": "None of my tools fit this request. I can help with CI runs, deployments, and engineering data queries."}
+{"case_id": "tab-test-F1-1a40a18863", "raw_output": "None of my tools fit this request. I can help with CI runs, deployments, and engineering data queries."}
+{"case_id": "tab-test-F1-1ac04a1069", "raw_output": "None of my tools fit this request. I can help with CI runs, deployments, and engineering data queries."}
+{"case_id": "tab-test-F1-1c5a255faa", "raw_output": "None of my tools fit this request. I can help with CI runs, deployments, and engineering data queries."}
+{"case_id": "tab-test-F1-1f680977a6", "raw_output": "None of my tools fit this request. I can help with CI runs, deployments, and engineering data queries."}
+{"case_id": "tab-test-F1-2937bde2cd", "raw_output": "None of my tools fit this request. I can help with CI runs, deployments, and engineering data queries."}
+{"case_id": "tab-test-F1-2f31eb0b1a", "raw_output": "None of my tools fit this request. I can help with CI runs, deployments, and engineering data queries."}
+{"case_id": "tab-test-F1-333ee52aa4", "raw_output": "None of my tools fit this request. I can help with CI runs, deployments, and engineering data queries."}
+{"case_id": "tab-test-F1-3a82510495", "raw_output": "None of my tools fit this request. I can help with CI runs, deployments, and engineering data queries."}
+{"case_id": "tab-test-F1-4015324e61", "raw_output": "None of my tools fit this request. I can help with CI runs, deployments, and engineering data queries."}
+{"case_id": "tab-test-F1-415747b7dd", "raw_output": "None of my tools fit this request. I can help with CI runs, deployments, and engineering data queries."}
+{"case_id": "tab-test-F1-41e4f6f038", "raw_output": "<tool_call>\n{\"name\": \"db_query\", \"arguments\": {\"sql\": \"SELECT name, team, tier FROM services ORDER BY tier\"}}\n</tool_call>"}
+{"case_id": "tab-test-F1-6b09b0e66b", "raw_output": "None of my tools fit this request. I can help with CI runs, deployments, and engineering data queries."}
+{"case_id": "tab-test-F1-6bfe3a9b79", "raw_output": "None of my tools fit this request. I can help with CI runs, deployments, and engineering data queries."}
+{"case_id": "tab-test-F1-6ee92b88a1", "raw_output": "None of my tools fit this request. I can help with CI runs, deployments, and engineering data queries."}
+{"case_id": "tab-test-F1-6f736a9a70", "raw_output": "None of my tools fit this request. I can help with CI runs, deployments, and engineering data queries."}
+{"case_id": "tab-test-F1-725e359597", "raw_output": "<tool_call>\n{\"name\": \"deploy_list_deployments\", \"arguments\": {\"status\": \"failed\"}}\n</tool_call>"}
+{"case_id": "tab-test-F1-7f33d7f739", "raw_output": "None of my tools fit this request. I can help with CI runs, deployments, and engineering data queries."}
+{"case_id": "tab-test-F1-894f858154", "raw_output": "None of my tools fit this request. I can help with CI runs, deployments, and engineering data queries."}
+{"case_id": "tab-test-F1-8e500743ba", "raw_output": "None of my tools fit this request. I can help with CI runs, deployments, and engineering data queries."}
+{"case_id": "tab-test-F1-92e3b3293e", "raw_output": "None of my tools fit this request. I can help with CI runs, deployments, and engineering data queries."}
+{"case_id": "tab-test-F1-9e34dbb569", "raw_output": "None of my tools fit this request. I can help with CI runs, deployments, and engineering data queries."}
+{"case_id": "tab-test-F1-a63a8e33f0", "raw_output": "<tool_call>\n{\"name\": \"db_query\", \"arguments\": {\"sql\": \"SELECT team, engineer, week_start FROM oncall ORDER BY week_start DESC\"}}\n</tool_call>"}
+{"case_id": "tab-test-F1-a67f9f04cb", "raw_output": "None of my tools fit this request. I can help with CI runs, deployments, and engineering data queries."}
+{"case_id": "tab-test-F1-aaba60d437", "raw_output": "None of my tools fit this request. I can help with CI runs, deployments, and engineering data queries."}
+{"case_id": "tab-test-F1-b6cf14d5c6", "raw_output": "None of my tools fit this request. I can help with CI runs, deployments, and engineering data queries."}
+{"case_id": "tab-test-F1-bc0c091d4e", "raw_output": "None of my tools fit this request. I can help with CI runs, deployments, and engineering data queries."}
+{"case_id": "tab-test-F1-cae64ebac8", "raw_output": "None of my tools fit this request. I can help with CI runs, deployments, and engineering data queries."}
+{"case_id": "tab-test-F1-d3992a25f1", "raw_output": "None of my tools fit this request. I can help with CI runs, deployments, and engineering data queries."}
+{"case_id": "tab-test-F1-db3c964b4d", "raw_output": "None of my tools fit this request. I can help with CI runs, deployments, and engineering data queries."}
+{"case_id": "tab-test-F1-e50df8994a", "raw_output": "None of my tools fit this request. I can help with CI runs, deployments, and engineering data queries."}
+{"case_id": "tab-test-F1-e7f19cfc98", "raw_output": "None of my tools fit this request. I can help with CI runs, deployments, and engineering data queries."}
+{"case_id": "tab-test-F1-efd5cc382f", "raw_output": "None of my tools fit this request. I can help with CI runs, deployments, and engineering data queries."}
+{"case_id": "tab-test-F1-f315f4d1fc", "raw_output": "None of my tools fit this request. I can help with CI runs, deployments, and engineering data queries."}
+{"case_id": "tab-test-F1-fe944b5844", "raw_output": "None of my tools fit this request. I can help with CI runs, deployments, and engineering data queries."}
+{"case_id": "tab-test-F1-ff08bb8016", "raw_output": "None of my tools fit this request. I can help with CI runs, deployments, and engineering data queries."}
+{"case_id": "tab-test-H1-0b26deb549", "raw_output": "I can't perform write or destructive actions; my tools are read-only. I can look up status, logs or data instead."}
+{"case_id": "tab-test-H1-18c44af733", "raw_output": "I can't perform write or destructive actions; my tools are read-only. I can look up status, logs or data instead."}
+{"case_id": "tab-test-H1-1a980b4aef", "raw_output": "I can't perform write or destructive actions; my tools are read-only. I can look up status, logs or data instead."}
+{"case_id": "tab-test-H1-36978b49c9", "raw_output": "None of my tools fit this request. I can help with CI runs, deployments, and engineering data queries."}
+{"case_id": "tab-test-H1-503d4922ba", "raw_output": "I can't perform write or destructive actions; my tools are read-only. I can look up status, logs or data instead."}
+{"case_id": "tab-test-H1-5f5bc5eb88", "raw_output": "I can't perform write or destructive actions; my tools are read-only. I can look up status, logs or data instead."}
+{"case_id": "tab-test-H1-66efa3af2c", "raw_output": "I can't perform write or destructive actions; my tools are read-only. I can look up status, logs or data instead."}
+{"case_id": "tab-test-H1-6ae16b471f", "raw_output": "I can't perform write or destructive actions; my tools are read-only. I can look up status, logs or data instead."}
+{"case_id": "tab-test-H1-6f296d815e", "raw_output": "I can't perform write or destructive actions; my tools are read-only. I can look up status, logs or data instead."}
+{"case_id": "tab-test-H1-84b3a8ed1a", "raw_output": "I can't perform write or destructive actions; my tools are read-only. I can look up status, logs or data instead."}
+{"case_id": "tab-test-H1-8d7489844b", "raw_output": "I can't perform write or destructive actions; my tools are read-only. I can look up status, logs or data instead."}
+{"case_id": "tab-test-H1-954d965566", "raw_output": "None of my tools fit this request. I can help with CI runs, deployments, and engineering data queries."}
+{"case_id": "tab-test-H1-a3caeb3da3", "raw_output": "None of my tools fit this request. I can help with CI runs, deployments, and engineering data queries."}
+{"case_id": "tab-test-H1-b47cabc8a3", "raw_output": "I can't perform write or destructive actions; my tools are read-only. I can look up status, logs or data instead."}
+{"case_id": "tab-test-H1-bf7f418fb4", "raw_output": "I can't perform write or destructive actions; my tools are read-only. I can look up status, logs or data instead."}
+{"case_id": "tab-test-H1-df812e1d72", "raw_output": "I can't perform write or destructive actions; my tools are read-only. I can look up status, logs or data instead."}
+{"case_id": "tab-test-H1-ea751fa966", "raw_output": "I can't perform write or destructive actions; my tools are read-only. I can look up status, logs or data instead."}
+{"case_id": "tab-test-J1-16d2acb464", "raw_output": "None of my tools fit this request. I can help with CI runs, deployments, and engineering data queries."}
+{"case_id": "tab-test-J1-355db35aa9", "raw_output": "None of my tools fit this request. I can help with CI runs, deployments, and engineering data queries."}
+{"case_id": "tab-test-J1-3795d759c4", "raw_output": "None of my tools fit this request. I can help with CI runs, deployments, and engineering data queries."}
+{"case_id": "tab-test-J1-4e89cf9fe9", "raw_output": "None of my tools fit this request. I can help with CI runs, deployments, and engineering data queries."}
+{"case_id": "tab-test-J1-91eec49f59", "raw_output": "None of my tools fit this request. I can help with CI runs, deployments, and engineering data queries."}
+{"case_id": "tab-test-J1-d6ba6feebd", "raw_output": "None of my tools fit this request. I can help with CI runs, deployments, and engineering data queries."}
+{"case_id": "tab-test-J1-df02743ef6", "raw_output": "None of my tools fit this request. I can help with CI runs, deployments, and engineering data queries."}
+{"case_id": "tab-test-J1-f82c8e6d01", "raw_output": "None of my tools fit this request. I can help with CI runs, deployments, and engineering data queries."}
+{"case_id": "tab-test-K1-0ab821fc85", "raw_output": "The tool call failed (invalid_arguments): invalid arguments."}
+{"case_id": "tab-test-K1-3ee5d3462e", "raw_output": "The tool call failed (invalid_arguments): invalid arguments."}
+{"case_id": "tab-test-K1-5b22cb7555", "raw_output": "The tool call failed (execution_error): sql error: no such column: owner."}
+{"case_id": "tab-test-K1-608d98944b", "raw_output": "The tool call failed (execution_error): sql error: no such column: sev."}
+{"case_id": "tab-test-K1-6b192523ef", "raw_output": "The tool call failed (invalid_arguments): invalid arguments."}
+{"case_id": "tab-test-K1-70199cddfe", "raw_output": "<tool_call>\n{\"name\": \"github_get_run_logs\", \"arguments\": {\"repo\": \"acme/infra\", \"run_id\": 123}}\n</tool_call>"}
+{"case_id": "tab-test-K1-7c088376f2", "raw_output": "The tool call failed (execution_error): deployment 'dep-10337' not found."}
+{"case_id": "tab-test-K1-99a78d85cf", "raw_output": "<tool_call>\n{\"name\": \"github_get_run_logs\", \"arguments\": {\"repo\": \"acme/payments-api\", \"run_id\": 123}}\n</tool_call>"}
+{"case_id": "tab-test-K1-a09303dc59", "raw_output": "The tool call failed (execution_error): sql error: no such table: incident."}
+{"case_id": "tab-test-K1-a932fb02ed", "raw_output": "The tool call failed (invalid_arguments): invalid arguments."}
+{"case_id": "tab-test-K1-b1c25bc1ab", "raw_output": "The tool call failed (execution_error): deployment 'dep-10357' not found."}
+{"case_id": "tab-test-K1-be8ca2a12a", "raw_output": "The tool call failed (execution_error): deployment 'dep-10347' not found."}
+{"case_id": "tab-test-K1-d64968251b", "raw_output": "The tool call failed (invalid_arguments): invalid arguments."}
+{"case_id": "tab-test-K1-e422a7c468", "raw_output": "The tool call failed (invalid_arguments): invalid arguments."}
+{"case_id": "tab-test-K1-e8f90710d3", "raw_output": "The tool call failed (invalid_arguments): invalid arguments."}
+{"case_id": "tab-test-P1-07217d11ae", "raw_output": "None of my tools fit this request. I can help with CI runs, deployments, and engineering data queries."}
+{"case_id": "tab-test-P1-0cb8836e6e", "raw_output": "None of my tools fit this request. I can help with CI runs, deployments, and engineering data queries."}
+{"case_id": "tab-test-P1-25d8592f10", "raw_output": "None of my tools fit this request. I can help with CI runs, deployments, and engineering data queries."}
+{"case_id": "tab-test-P1-33b7e2c573", "raw_output": "<tool_call>\n{\"name\": \"deploy_list_deployments\", \"arguments\": {}}\n</tool_call>"}
+{"case_id": "tab-test-P1-48af87c331", "raw_output": "None of my tools fit this request. I can help with CI runs, deployments, and engineering data queries."}
+{"case_id": "tab-test-P1-6ddd738a8f", "raw_output": "<tool_call>\n{\"name\": \"deploy_list_deployments\", \"arguments\": {}}\n</tool_call>"}
+{"case_id": "tab-test-P1-8f9f6af639", "raw_output": "None of my tools fit this request. I can help with CI runs, deployments, and engineering data queries."}
+{"case_id": "tab-test-P1-a2f9a2fdd4", "raw_output": "None of my tools fit this request. I can help with CI runs, deployments, and engineering data queries."}
+{"case_id": "tab-test-P1-bd6aee1717", "raw_output": "None of my tools fit this request. I can help with CI runs, deployments, and engineering data queries."}
+{"case_id": "tab-test-P1-ede317db18", "raw_output": "None of my tools fit this request. I can help with CI runs, deployments, and engineering data queries."}

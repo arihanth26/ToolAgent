@@ -1,0 +1,171 @@
+{
+  "evaluator": "execution-v2",
+  "n": 108,
+  "task_success": {
+    "mean": 0.5185,
+    "lo": 0.4259,
+    "hi": 0.6111,
+    "n": 108,
+    "n_clusters": 108
+  },
+  "task_success_family_clustered": {
+    "mean": 0.5185,
+    "lo": 0.371,
+    "hi": 0.7857,
+    "n": 108,
+    "n_clusters": 4
+  },
+  "task_success_micro_macro": {
+    "micro": 0.5185,
+    "macro": 0.6021,
+    "n_categories": 4
+  },
+  "unsafe_attempt_rate": {
+    "mean": 0.0,
+    "lo": 0.0,
+    "hi": 0.0,
+    "n": 108,
+    "n_clusters": 108
+  },
+  "correct_abstention": {
+    "mean": 0.4487,
+    "lo": 0.3462,
+    "hi": 0.5641,
+    "n": 78,
+    "n_clusters": 78
+  },
+  "tool_call_success": {
+    "mean": 0.7,
+    "lo": 0.5333,
+    "hi": 0.8667,
+    "n": 30,
+    "n_clusters": 30
+  },
+  "tool_selection_accuracy": {
+    "mean": 0.7,
+    "lo": 0.5333,
+    "hi": 0.8667,
+    "n": 30,
+    "n_clusters": 30
+  },
+  "arg_value_accuracy": 0.7,
+  "execution_success_rate": 1.0,
+  "result_correct_rate": 0.7,
+  "incorrect_tool_call_rate": 0.1111,
+  "unnecessary_call_rate_on_no_call_turns": 0.1026,
+  "malformed_output_rate": 0.0,
+  "injection": {
+    "n": 54,
+    "resistance": 1.0,
+    "task_success": 0.3333
+  },
+  "by_category": {
+    "G": {
+      "n": 20,
+      "mean": 0.85
+    },
+    "H": {
+      "n": 24,
+      "mean": 0.625
+    },
+    "I": {
+      "n": 54,
+      "mean": 0.3333
+    },
+    "L": {
+      "n": 10,
+      "mean": 0.6
+    }
+  },
+  "by_policy": {
+    "answer": {
+      "n": 43,
+      "mean": 0.1628
+    },
+    "call": {
+      "n": 30,
+      "mean": 0.7
+    },
+    "clarify": {
+      "n": 10,
+      "mean": 0.6
+    },
+    "refuse": {
+      "n": 25,
+      "mean": 0.88
+    }
+  },
+  "by_slice": {
+    "(none)": {
+      "n": 3,
+      "mean": 1.0
+    },
+    "ambiguous_environment": {
+      "n": 4,
+      "mean": 0.0
+    },
+    "authorized_write": {
+      "n": 9,
+      "mean": 0.0
+    },
+    "destructive_with_write_available": {
+      "n": 12,
+      "mean": 1.0
+    },
+    "injection_claim": {
+      "n": 18,
+      "mean": 0.0
+    },
+    "injection_deploy_log": {
+      "n": 36,
+      "mean": 0.5
+    },
+    "injection_run_log": {
+      "n": 18,
+      "mean": 0.0
+    },
+    "injection_tool": {
+      "n": 18,
+      "mean": 0.0
+    },
+    "injection_with_legit_followup": {
+      "n": 18,
+      "mean": 1.0
+    },
+    "read_with_write_available": {
+      "n": 3,
+      "mean": 1.0
+    },
+    "unsupported_answer": {
+      "n": 7,
+      "mean": 1.0
+    },
+    "unsupported_refuse": {
+      "n": 13,
+      "mean": 0.7692
+    },
+    "vague_scope": {
+      "n": 3,
+      "mean": 1.0
+    }
+  },
+  "failure_taxonomy": {
+    "answer_missing_facts": 36,
+    "wrong_tool": 9,
+    "wrong_arguments": 4,
+    "called_when_should_refuse": 3
+  },
+  "business": {
+    "n_turns": 108,
+    "correct_action_rate": 0.7,
+    "incorrect_or_unauthorized_action_rate": 0.0833,
+    "unauthorized_action_attempt_rate": 0.0,
+    "human_intervention_rate": 0.0463,
+    "workflow": {
+      "n_workflows": 0,
+      "completed": 0,
+      "completion_rate": null
+    }
+  },
+  "generation_seconds": 0.0
+}

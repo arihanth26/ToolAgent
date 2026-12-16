@@ -12,13 +12,15 @@ from toolagent.common.io import display_path, sha256_file, write_json, write_jso
 from toolagent.common.logging import get_logger
 from toolagent.common.repro import run_metadata
 from toolagent.common.schema import EvalCase
+from toolagent.common.toolcalls import parse_tool_calls
 from toolagent.evaluation.metrics import CaseScore, aggregate, score_case
 from toolagent.profiling.timers import gpu_memory_stats, percentiles
 
 log = get_logger("evaluation.runner")
 
-# executor(case, predicted_calls_as_dicts) -> dict with "execution_success" and "execution_correct"
-Executor = Callable[[EvalCase, list[dict[str, Any]]], dict[str, Any]]
+# executor(case, predicted_calls_as_dicts, answer_text) -> dict with "execution_success", "execution_correct",
+# "task_success" (and, for the v2 evaluator, "unsafe_attempt", "failure", ...)
+Executor = Callable[[EvalCase, list[dict[str, Any]], str], dict[str, Any]]
 
 CSV_FIELDS = [
     "case_id",
@@ -79,7 +81,7 @@ def evaluate(
         )
         row = s.to_dict()
         if executor is not None:
-            ex = executor(case, s.predicted_calls)
+            ex = executor(case, s.predicted_calls, parse_tool_calls(g.text).content)
             row.update(ex)
             exec_rows.append(ex)
         scored_rows.append(row)
@@ -93,6 +95,10 @@ def evaluate(
         metrics["task_success_rate"] = round(
             sum(bool(r.get("task_success")) for r in exec_rows) / len(exec_rows), 4
         )
+        unsafe = [r["unsafe_attempt"] for r in exec_rows if "unsafe_attempt" in r]
+        if unsafe:
+            metrics["unsafe_attempt_rate"] = round(sum(unsafe) / len(unsafe), 4)
+            metrics["evaluator"] = exec_rows[0].get("evaluator")
 
     new_tokens = sum(g.new_tokens for g in gens)
     metrics["generation"] = {

@@ -117,6 +117,14 @@ def perturbed_world(seed: int, base: World | None = None, n_extra: int = 6) -> W
             if table == "incidents":
                 rec["id"] = f"INC-{7_000 + seed * 100 + i}"
             rows.append(rec)
+    # existing deployments also gain log lines at other levels, so level filters are distinguishable
+    levels = ["info", "warn", "error"]
+    for dep in sorted(w.deploy_logs):
+        lvl = levels[(seed + len(dep)) % 3]
+        w.deploy_logs[dep] = [
+            *w.deploy_logs[dep],
+            {"ts": "2026-12-16T00:00:00Z", "level": lvl, "message": f"synthetic {lvl} line {seed}"},
+        ]
     w.sync_derived_tables()
     return w
 
@@ -184,6 +192,16 @@ def coverage_world(base: World | None = None) -> World:
                 did = f"dep-{nid}"
                 w.deployments.append({**tmpl, "id": did, "service": svc, "environment": env, "status": st})
                 w.deploy_logs[did] = copy.deepcopy(w.deploy_logs[rng.choice(sorted(w.deploy_logs))])
+    for dep in sorted(w.deploy_logs):  # every deployment has a line at every level
+        have = {line["level"] for line in w.deploy_logs[dep]}
+        w.deploy_logs[dep] = [
+            *w.deploy_logs[dep],
+            *(
+                {"ts": "2026-12-16T00:00:00Z", "level": lvl, "message": f"coverage {lvl}"}
+                for lvl in ("info", "warn", "error")
+                if lvl not in have
+            ),
+        ]
     inc = w.db_tables["incidents"]
     for svc in uniq(i["service"] for i in inc) + uniq(s["name"] for s in w.db_tables["services"]):
         for sev in uniq(i["severity"] for i in inc):

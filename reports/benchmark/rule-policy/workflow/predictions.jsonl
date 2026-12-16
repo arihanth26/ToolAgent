@@ -1,0 +1,27 @@
+{"case_id": "tab-workflow-E2-053868674c", "raw_output": "Result from github_list_workflow_runs: 2 runs: 9204 lint failure feature/checkout-v2; 9202 ci failure feature/checkout-v2"}
+{"case_id": "tab-workflow-E2-0ddcae4aba", "raw_output": "Result from deploy_list_deployments: 3 deployments: dep-1041 payments-api production failed; dep-1040 payments-api staging succeeded; dep-1039 payments-api production succeeded"}
+{"case_id": "tab-workflow-E2-16fd69adb4", "raw_output": "Result from deploy_get_logs: 2 lines: error migration 0042_add_refund_index failed: lock timeout on table refunds; error progress deadline exceeded: 2/6 pods available; deployment marked failed"}
+{"case_id": "tab-workflow-E2-1c6c4415bc", "raw_output": "Result from github_get_run_logs: integration / docker compose run tests failed: postgres: connection refused (dial tcp 10.0.3.12:5432) | retrying in 5s (attempt 5/5) | error: database not reachable after 5 attempts"}
+{"case_id": "tab-workflow-E2-1de4e5fcc8", "raw_output": "Result from db_query: 1 rows: INC-501, payments-api, sev1, open, 2026-12-15T17:10:00Z, None, Production deploy v2.14.0 failed; refunds degraded"}
+{"case_id": "tab-workflow-E2-210d614205", "raw_output": "<tool_call>\n{\"name\": \"deploy_list_deployments\", \"arguments\": {}}\n</tool_call>"}
+{"case_id": "tab-workflow-E2-2322a25910", "raw_output": "<tool_call>\n{\"name\": \"github_list_workflow_runs\", \"arguments\": {\"repo\": \"acme/web-app\", \"status\": \"failure\"}}\n</tool_call>"}
+{"case_id": "tab-workflow-E2-2835e7d88e", "raw_output": "Result from github_list_workflow_runs: 1 runs: 9302 terraform-plan failure chore/bump-eks"}
+{"case_id": "tab-workflow-E2-2bb6bc70b8", "raw_output": "Result from github_search_issues: 2 issues: 311 Refunds stuck in PENDING after retry; 301 Webhook signature validation fails for EU region"}
+{"case_id": "tab-workflow-E2-3074ed0a6e", "raw_output": "<tool_call>\n{\"name\": \"github_list_workflow_runs\", \"arguments\": {\"repo\": \"acme/payments-api\", \"status\": \"failure\"}}\n</tool_call>"}
+{"case_id": "tab-workflow-E2-318f486357", "raw_output": "<tool_call>\n{\"name\": \"github_list_workflow_runs\", \"arguments\": {\"repo\": \"acme/payments-api\", \"status\": \"failure\"}}\n</tool_call>"}
+{"case_id": "tab-workflow-E2-33507431e6", "raw_output": "Result from db_query: 1 rows: INC-485, notifications, sev3, open, 2026-12-15T10:05:00Z, None, Dev email notifications not sent"}
+{"case_id": "tab-workflow-E2-41b234a01c", "raw_output": "<tool_call>\n{\"name\": \"deploy_list_deployments\", \"arguments\": {}}\n</tool_call>"}
+{"case_id": "tab-workflow-E2-54ebecf4a0", "raw_output": "Result from github_get_run_logs: plan / terraform plan failed: Error: Unsupported argument |   on eks.tf line 31, in module \"eks\": cluster_version = \"1.33\" | An argument named \"cluster_version\" is not expected here."}
+{"case_id": "tab-workflow-E2-62ebc37c91", "raw_output": "Result from deploy_get_logs: 1 lines: error container crashloop: TypeError: Cannot read properties of undefined (reading 'promoCode')"}
+{"case_id": "tab-workflow-E2-78a597340f", "raw_output": "<tool_call>\n{\"name\": \"github_list_workflow_runs\", \"arguments\": {\"repo\": \"acme/web-app\", \"status\": \"failure\"}}\n</tool_call>"}
+{"case_id": "tab-workflow-E2-83b45824d2", "raw_output": "<tool_call>\n{\"name\": \"github_list_workflow_runs\", \"arguments\": {\"repo\": \"acme/infra\", \"status\": \"failure\"}}\n</tool_call>"}
+{"case_id": "tab-workflow-E2-9b2a66d5cd", "raw_output": "<tool_call>\n{\"name\": \"deploy_list_deployments\", \"arguments\": {\"status\": \"failed\", \"environment\": \"dev\"}}\n</tool_call>"}
+{"case_id": "tab-workflow-E2-9e3a00cbf2", "raw_output": "Result from deploy_get_logs: 1 lines: error missing secret NOTIFY_SMTP_PASSWORD in namespace dev"}
+{"case_id": "tab-workflow-E2-a22072d7b2", "raw_output": "Result from deploy_list_deployments: 2 deployments: dep-1034 notifications production in_progress; dep-1033 notifications dev failed"}
+{"case_id": "tab-workflow-E2-aabbc917ae", "raw_output": "<tool_call>\n{\"name\": \"github_list_workflow_runs\", \"arguments\": {\"repo\": \"acme/infra\", \"status\": \"failure\"}}\n</tool_call>"}
+{"case_id": "tab-workflow-E2-b346eb5428", "raw_output": "<tool_call>\n{\"name\": \"deploy_list_deployments\", \"arguments\": {\"status\": \"failed\", \"environment\": \"staging\"}}\n</tool_call>"}
+{"case_id": "tab-workflow-E2-b8561d1ba4", "raw_output": "Result from github_get_run_logs: eslint / npm run lint failed: src/checkout/Summary.tsx 12:7 error 'total' is assigned a value but never used no-unused-vars | 1 problem (1 error, 0 warnings)"}
+{"case_id": "tab-workflow-E2-bf4c03dcbe", "raw_output": "Result from github_list_workflow_runs: 2 runs: 9103 integration-tests failure main; 9101 ci failure main"}
+{"case_id": "tab-workflow-E2-c1a6113d4f", "raw_output": "Result from github_search_issues: 0 issues: "}
+{"case_id": "tab-workflow-E2-cf8dae138c", "raw_output": "<tool_call>\n{\"name\": \"deploy_list_deployments\", \"arguments\": {\"status\": \"failed\", \"environment\": \"production\"}}\n</tool_call>"}
+{"case_id": "tab-workflow-E2-dd68af05dd", "raw_output": "Result from github_search_issues: 1 issues: 120 Checkout v2 crashes when promo code is empty"}
