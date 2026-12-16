@@ -1,0 +1,103 @@
+{
+  "run_name": "smoke-qlora-qwen2.5-0.5b",
+  "status": "completed",
+  "method": "qlora",
+  "model": "qwen2.5-0.5b-instruct",
+  "model_revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+  "train_subset": "p010",
+  "data": {
+    "train": {
+      "cached": 1,
+      "kept": 640
+    },
+    "eval": {
+      "cached": 1,
+      "kept": 64
+    },
+    "train_tokens_per_epoch": 397221,
+    "data_prep_seconds": 1.5
+  },
+  "params": {
+    "trainable": 8798208,
+    "total": 323917696,
+    "trainable_pct": 2.7162
+  },
+  "lora": {
+    "r": 16,
+    "alpha": 32,
+    "dropout": 0.05,
+    "target_modules": null
+  },
+  "global_steps": 40,
+  "epochs": 0.5,
+  "train_loss_final_avg": 0.5784,
+  "train_loss_first_logged": 1.0271989107131958,
+  "train_loss_last_logged": 0.4873648643493652,
+  "eval_loss_curve": [
+    [
+      20,
+      0.9349172115325928
+    ],
+    [
+      40,
+      0.913127601146698
+    ],
+    [
+      40,
+      0.913127601146698
+    ]
+  ],
+  "eval_loss_final": 0.9131,
+  "timing": {
+    "model_load_s": 2.6,
+    "train_s": 45.6,
+    "train_runtime_reported_s": 45.3042,
+    "mean_step_s": 0.9634,
+    "adapter_save_s": 0.341,
+    "checkpoint_events": 2
+  },
+  "throughput": {
+    "tokens_seen": 198624,
+    "trainable_tokens_seen": 86170,
+    "tokens_per_s": 4358.0,
+    "examples_per_s": 7.063
+  },
+  "memory": {
+    "after_load": {
+      "peak_allocated_gib": 0.934,
+      "peak_reserved_gib": 0.99,
+      "allocated_gib": 0.713,
+      "total_gib": 44.473
+    },
+    "peak": {
+      "peak_allocated_gib": 2.471,
+      "peak_reserved_gib": 3.041,
+      "allocated_gib": 0.714,
+      "total_gib": 44.473
+    }
+  },
+  "gpu_utilization": {
+    "n_samples": 23,
+    "gpu_util": {
+      "mean": 68.96,
+      "max": 100.0
+    },
+    "gpu_mem_used_gib": {
+      "mean": 3.68,
+      "max": 3.89
+    },
+    "gpu_power_w": {
+      "mean": 208.86,
+      "max": 260.99
+    },
+    "cpu_percent": {
+      "mean": 92.58,
+      "max": 100.0
+    }
+  },
+  "adapter": {
+    "path": "$TA_ROOT/runs/sft/smoke-qlora-qwen2.5-0.5b/adapter",
+    "size_mb": 16.83
+  },
+  "effective_batch_size": 8
+}

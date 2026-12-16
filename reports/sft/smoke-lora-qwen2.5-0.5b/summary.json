@@ -1,0 +1,103 @@
+{
+  "run_name": "smoke-lora-qwen2.5-0.5b",
+  "status": "completed",
+  "method": "lora",
+  "model": "qwen2.5-0.5b-instruct",
+  "model_revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+  "train_subset": "p010",
+  "data": {
+    "train": {
+      "cached": 1,
+      "kept": 640
+    },
+    "eval": {
+      "cached": 1,
+      "kept": 64
+    },
+    "train_tokens_per_epoch": 397221,
+    "data_prep_seconds": 1.5
+  },
+  "params": {
+    "trainable": 8798208,
+    "total": 502830976,
+    "trainable_pct": 1.7497
+  },
+  "lora": {
+    "r": 16,
+    "alpha": 32,
+    "dropout": 0.05,
+    "target_modules": null
+  },
+  "global_steps": 40,
+  "epochs": 0.5,
+  "train_loss_final_avg": 0.5308,
+  "train_loss_first_logged": 0.9147826433181763,
+  "train_loss_last_logged": 0.4455589294433594,
+  "eval_loss_curve": [
+    [
+      20,
+      0.8670292496681213
+    ],
+    [
+      40,
+      0.8522276282310486
+    ],
+    [
+      40,
+      0.8522276282310486
+    ]
+  ],
+  "eval_loss_final": 0.8522,
+  "timing": {
+    "model_load_s": 3.2,
+    "train_s": 47.4,
+    "train_runtime_reported_s": 47.1585,
+    "mean_step_s": 1.0722,
+    "adapter_save_s": 0.261,
+    "checkpoint_events": 2
+  },
+  "throughput": {
+    "tokens_seen": 198624,
+    "trainable_tokens_seen": 86170,
+    "tokens_per_s": 4188.4,
+    "examples_per_s": 6.786
+  },
+  "memory": {
+    "after_load": {
+      "peak_allocated_gib": 0.953,
+      "peak_reserved_gib": 0.967,
+      "allocated_gib": 0.953,
+      "total_gib": 44.473
+    },
+    "peak": {
+      "peak_allocated_gib": 2.228,
+      "peak_reserved_gib": 2.523,
+      "allocated_gib": 1.019,
+      "total_gib": 44.473
+    }
+  },
+  "gpu_utilization": {
+    "n_samples": 42,
+    "gpu_util": {
+      "mean": 28.24,
+      "max": 100.0
+    },
+    "gpu_mem_used_gib": {
+      "mean": 3.34,
+      "max": 3.38
+    },
+    "gpu_power_w": {
+      "mean": 136.94,
+      "max": 280.26
+    },
+    "cpu_percent": {
+      "mean": 98.14,
+      "max": 100.5
+    }
+  },
+  "adapter": {
+    "path": "$TA_ROOT/runs/sft/smoke-lora-qwen2.5-0.5b/adapter",
+    "size_mb": 33.61
+  },
+  "effective_batch_size": 8
+}
