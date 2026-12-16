@@ -1,0 +1,53 @@
+# Progress tracker
+
+Weighted milestone accounting for the Phase-1 (≈40%) target. A deliverable counts only when its
+acceptance check passes. *Measured* numbers live in `reports/`; nothing here is projected.
+
+## Acceptance criteria
+
+| Area (weight) | Criterion | Status | Evidence |
+|---|---|---|---|
+| **A. Repo & infra (8%)** | Installable package | ✔ | `pip install -e .[dev]`; CI workflow |
+| | Clean architecture, typed modules | ✔ | `docs/architecture/ARCHITECTURE.md` |
+| | CI (lint, format, tests) | ✔ | `.github/workflows/ci.yml` |
+| | Setup docs | ✔ | README "Reproduce" |
+| **B. Data (10%)** | Real function-calling dataset processed | ✔ | Glaive v2 @ pinned rev, 22,668 examples |
+| | Valid normalized examples | ✔ | schema-validated calls; rejection reasons recorded |
+| | Reproducible manifests | ✔ | byte-identical rebuild (eval-case SHA `fdb0f13b…`) |
+| | Quality report | ✔ | `reports/data/DATASET_REPORT.md` |
+| | Pipeline tests | ✔ | `tests/unit/test_glaive_parsing.py`, `test_dedup_split.py`, `test_formatting.py` |
+| **C. Baseline (8%)** | Real base-model inference on held-out data | ✔ | A40 jobs, `reports/baseline/baseline-qwen3-4b-2507/` |
+| | Correctness metrics, saved predictions | ✔ | predictions/scored JSONL, CSV, metrics, metadata |
+| | Reproducible report | ✔ | identical metrics on re-run (deterministic greedy) |
+| **D. SFT (14%)** | LoRA + QLoRA pipelines | ✔ | `src/toolagent/training/sft.py`, 4 configs |
+| | GPU smoke tests | ✔ | `reports/sft/smoke-{lora,qlora}-qwen2.5-0.5b/` |
+| | Meaningful completed training run | see report | `reports/sft/sft-lora-r16-qwen3-4b-p100/` |
+| | Saved, reloadable adapter (fresh process) | ✔ (smoke) / see report (4B) | `scripts/train/verify_adapter.py` |
+| | Post-training eval vs baseline | see report | `reports/experiments/exp1_base_vs_sft/` |
+| | GPU memory + throughput | ✔ | `summary.json` per run |
+| Agent/backend | Functional API + 3 workflows | ✔ | `tests/integration/test_agent_api.py` (10 tests) |
+| Demo | Frontend foundation with real recorded results | ✔ | `frontend/`, `frontend/public/data/demo.json` |
+
+## Log
+
+- **2026-12-16**: Environment and cluster discovery (PACE ICE: account `coc`, QOS `coc-ice`, partition
+  `coc-gpu`; A40/A100/L40S available; 16 h max walltime; scratch 85% full, ~45 GB free). Built the training
+  venv (torch 2.15 + cu132; verified on an A40 with driver 615.71).
+- Data pipeline built; Glaive v2 processed (35 s, deterministic).
+- Baseline evaluation of Qwen3-4B-Instruct-2507 on A40 (job 7788756).
+- Smoke SFT (0.5B LoRA/QLoRA, jobs 7788698/7788699) completed; fresh-process adapter reload verified
+  (jobs 7788759/7788760).
+- Main 4B LoRA/QLoRA SFT submitted (7788757/7788758). A hidden PACE maintenance reservation blocked
+  walltimes over ~2 h, so the jobs run in ≤ 1h45m segments and rely on checkpoint/resume.
+
+## Failures and fixes (kept for the record)
+
+| Issue | Diagnosis | Fix |
+|---|---|---|
+| SFT jobs crashed at start | `warmup_ratio` removed in transformers 5 | pass a float `warmup_steps` (ratio semantics); added a kwarg audit against the installed `SFTConfig` |
+| First cluster cap removed 75% of data | single-linkage MinHash chaining built 2.9k-member "template families" | cap per family = 25; force large families into train |
+| App-suite SQL cases unfair | DB columns were not visible to the model | schema added to the `db_query` description; v1 results discarded |
+| 342 MB profiler trace | full Chrome trace | keep `key_averages.txt` in git; raw trace stays on scratch |
+| GPU idle ~20 min per 4B job | single-process chat-template tokenization (~22–60 ms/example) | multiprocess tokenization + integrity-checked cache (applies from the resumed runs onward) |
+| Concurrent jobs could corrupt the shared token cache | identical temp file names | per-PID temp names + stats sidecar validation |
+| Jobs pending "Reserved for maintenance" | walltime overlapped a reservation not visible to users | reduced to 1h45m; resume after maintenance |

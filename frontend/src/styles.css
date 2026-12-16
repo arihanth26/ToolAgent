@@ -91,3 +91,7 @@ th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--bor
   .bar-row { grid-template-columns: 1fr; gap: 4px; }
   .msg { grid-template-columns: 1fr; }
 }
+.input { font: inherit; padding: 6px 8px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); color: var(--text); max-width: 100%; }
+.live-row { display: flex; gap: 8px; margin: 12px 0; flex-wrap: wrap; }
+.grow { flex: 1 1 260px; }
+.chip { border: 1px solid var(--border); cursor: pointer; color: var(--text); font: inherit; font-size: 12px; }

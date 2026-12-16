@@ -3,8 +3,9 @@ import type { DemoData } from "./types";
 import { MetricsPanel } from "./components/MetricsPanel";
 import { CaseExplorer } from "./components/CaseExplorer";
 import { TrainingTable } from "./components/TrainingTable";
+import { LiveAgent } from "./components/LiveAgent";
 
-type Tab = "results" | "explore" | "training";
+type Tab = "results" | "explore" | "training" | "live";
 
 export default function App() {
   const [data, setData] = useState<DemoData | null>(null);
@@ -29,9 +30,9 @@ export default function App() {
           </p>
         </div>
         <nav className="tabs" role="tablist">
-          {(["explore", "results", "training"] as Tab[]).map((t) => (
+          {(["explore", "results", "training", "live"] as Tab[]).map((t) => (
             <button key={t} role="tab" aria-selected={tab === t} className={tab === t ? "tab active" : "tab"} onClick={() => setTab(t)}>
-              {t === "explore" ? "Task explorer" : t === "results" ? "Model comparison" : "Training & efficiency"}
+              {({ explore: "Task explorer", results: "Model comparison", training: "Training & efficiency", live: "Live agent" } as const)[t]}
             </button>
           ))}
         </nav>
@@ -47,6 +48,7 @@ export default function App() {
           {tab === "results" && <MetricsPanel data={data} />}
           {tab === "explore" && <CaseExplorer data={data} />}
           {tab === "training" && <TrainingTable data={data} />}
+          {tab === "live" && <LiveAgent />}
         </>
       )}
       <footer className="footer">

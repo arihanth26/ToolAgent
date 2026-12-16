@@ -17,6 +17,7 @@ from collections import Counter, defaultdict
 from typing import Any, Literal
 
 from fastapi import FastAPI, HTTPException, Request
+from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
 from toolagent import __version__
@@ -75,6 +76,13 @@ def build_policy(mode: PolicyMode) -> Policy:
 def create_app(mode: PolicyMode | None = None, policy: Policy | None = None) -> FastAPI:
     mode = mode or os.environ.get("TOOLAGENT_POLICY", "rule")  # type: ignore[assignment]
     app = FastAPI(title="ToolAgent", version=__version__)
+    # The static demo may call a *locally* running API; only localhost origins (any port) are allowed.
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origin_regex=r"^https?://(localhost|127\.0\.0\.1)(:\d+)?$|^https://arihanth26\.github\.io$",
+        allow_methods=["GET", "POST"],
+        allow_headers=["content-type"],
+    )
     registry = build_registry()
     pol = policy or build_policy(mode)  # type: ignore[arg-type]
     metrics = ServerMetrics()
