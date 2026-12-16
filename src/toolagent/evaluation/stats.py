@@ -123,14 +123,18 @@ def paired_comparison(
         "both_correct": both,
         "neither_correct": neither,
         "mcnemar_p": round(p, 4),
-        "conclusion": (
-            "B better (CI excludes 0)"
-            if lo > 0
-            else "B worse (CI excludes 0)"
-            if hi < 0
-            else "no reliable difference (CI includes 0)"
-        ),
+        "conclusion": _conclusion(lo, hi, p),
     }
+
+
+def _conclusion(lo: float, hi: float, p: float, alpha: float = 0.05) -> str:
+    """Reliable only when the cluster-bootstrap CI excludes 0 AND the exact McNemar test agrees."""
+    if lo > 0 or hi < 0:
+        direction = "B better" if lo > 0 else "B worse"
+        if p < alpha:
+            return f"{direction} (CI excludes 0, McNemar p < {alpha})"
+        return f"suggestive: {direction.split()[1]} for B (CI excludes 0 but McNemar p >= {alpha}; too few discordant cases)"
+    return "no reliable difference (CI includes 0)"
 
 
 def breakdown(
