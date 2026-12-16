@@ -1,0 +1,31 @@
+{
+  "source_split": "train",
+  "n_cases_considered": 8000,
+  "n_pairs": 8000,
+  "seed": 0,
+  "by_perturbation": {
+    "hallucinated_tool": 5098,
+    "wrong_value": 470,
+    "extra_unknown_arg": 495,
+    "invalid_json": 493,
+    "unnecessary_call": 910,
+    "missing_required": 429,
+    "wrong_tool": 105
+  },
+  "by_category": {
+    "no_tools_available": 3808,
+    "tool_call": 2443,
+    "abstain_with_tools": 1749
+  },
+  "build_stats": {
+    "pair:extra_unknown_arg": 495,
+    "pair:hallucinated_tool": 5098,
+    "pair:invalid_json": 493,
+    "pair:missing_required": 429,
+    "pair:unnecessary_call": 910,
+    "pair:wrong_tool": 105,
+    "pair:wrong_value": 470
+  },
+  "path": "data/processed/glaive_v2/preferences_train.jsonl",
+  "sha256": "b9f410213d0c093aef5dc91db9baf306163a73e4e9e7babe2be5896c2534753d"
+}
