@@ -66,4 +66,5 @@ acceptance check passes. *Measured* numbers live in `reports/`; nothing here is 
 | Concurrent jobs could corrupt the shared token cache | identical temp file names | per-PID temp names + stats sidecar validation |
 | Jobs pending "Reserved for maintenance" | walltime overlapped a reservation not visible to users | reduced to 1h45m; resume after maintenance |
 | SIGTERM checkpoint did not happen at walltime | `set -e` (from env.sh) made the trapped `wait` exit the batch shell, so Slurm killed the trainer | `set +e` + wait-loop in the sbatch templates (verified locally); lost ~33/60 steps, recovered from periodic checkpoints |
+| GitHub CI install step failed | `setup-uv` pre-creates a venv, so `uv venv` errored | switched to `setup-python` + pip; reproduced in a clean venv; CI green on `c2bcf8b` |
 | SFT made the agent over-eager (abstention 100% → 73%) | finding, not a bug | targeted by DPO/GRPO next; runtime guards blocked the unsafe SQL |
