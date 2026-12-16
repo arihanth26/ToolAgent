@@ -95,3 +95,64 @@ th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--bor
 .live-row { display: flex; gap: 8px; margin: 12px 0; flex-wrap: wrap; }
 .grow { flex: 1 1 260px; }
 .chip { border: 1px solid var(--border); cursor: pointer; color: var(--text); font: inherit; font-size: 12px; }
+
+/* ---- Phase 2 portfolio layout ---- */
+:root { --s4: #c0504d; --accent-bg: #eef3fd; }
+@media (prefers-color-scheme: dark) { :root { --s4: #e88a87; --accent-bg: #1c2638; } }
+.skip { position: absolute; left: -999px; }
+.skip:focus { left: 16px; top: 8px; background: var(--surface); padding: 6px 10px; border-radius: 6px; z-index: 10; }
+a.tab { text-decoration: none; display: inline-block; }
+.tab:focus-visible, .link:focus-visible, a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--s0); outline-offset: 2px; }
+.stack { display: grid; gap: 16px; }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
+.grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+h3 { margin: 0 0 8px; font-size: 17px; }
+.hero p { max-width: 860px; }
+.io { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
+.stat-label { font-size: 13px; color: var(--muted); }
+.stat-value { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; margin: 4px 0; }
+.bullets { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
+.pending { border: 1px dashed var(--border); border-radius: 8px; padding: 12px; color: var(--muted); font-size: 14px; background: var(--na-bg); }
+.chart { margin: 0; min-width: 0; }
+.chart figcaption { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; margin-bottom: 6px; font-size: 14px; }
+.chart svg { width: 100%; height: auto; display: block; }
+.chart .grid { stroke: var(--border); }
+.chart .tick { fill: var(--muted); font-size: 11px; }
+.link { background: none; border: none; color: var(--s0); cursor: pointer; font: inherit; font-size: 12px; padding: 0; }
+.hbars { display: grid; gap: 10px; }
+.hbar-row { display: grid; grid-template-columns: minmax(120px, 210px) 1fr minmax(120px, auto); gap: 10px; align-items: center; font-size: 14px; }
+.hbar-row:has(.hbar-pending) { grid-template-columns: minmax(120px, 210px) 1fr; }
+.hbar-track { position: relative; height: 22px; background: var(--na-bg); border-radius: 4px; }
+.hbar { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 4px; opacity: 0.85; }
+.hbar-ci { position: absolute; top: 9px; height: 4px; background: var(--text); opacity: 0.6; border-radius: 2px; }
+.hbar-value { font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.hbar-pending { font-size: 13px; color: var(--muted); border: 1px dashed var(--border); border-radius: 4px; padding: 1px 8px; }
+.subtabs { display: flex; flex-wrap: wrap; gap: 6px; }
+.arggrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; margin: 8px 0 12px; }
+.arg { display: grid; gap: 4px; font-size: 14px; }
+.step { border-left: 3px solid var(--s0); padding: 4px 0 4px 10px; margin: 10px 0; }
+table.wrap td, table.wrap th { white-space: normal; vertical-align: top; }
+.arch { width: 100%; height: auto; }
+.arch-box { fill: var(--accent-bg); stroke: var(--s0); }
+.arch-box.alt { fill: var(--na-bg); stroke: var(--border); }
+.arch-title { fill: var(--text); font-weight: 700; font-size: 15px; }
+.arch-sub { fill: var(--muted); font-size: 12px; }
+.arch-arrow { stroke: var(--muted); stroke-width: 2; fill: none; }
+.arch-head { fill: var(--muted); }
+@media (max-width: 600px) {
+  .hbar-row, .hbar-row:has(.hbar-pending) { grid-template-columns: 1fr auto; gap: 4px 8px; }
+  .hbar-label { grid-column: 1 / -1; }
+  .header { align-items: flex-start; }
+  .stat-value { font-size: 22px; }
+}
+/* grid/flex children must be allowed to shrink so wide tables scroll inside their wrapper, not the page */
+.stack > *, .grid2 > *, .grid3 > *, .io > *, main, .panel, .chart { min-width: 0; }
+html, body { overflow-x: hidden; }
+.legend { gap: 6px 14px; margin: 6px 0 4px; font-size: 13px; }
+@media (max-width: 600px) {
+  .app { padding: 16px 16px 40px; }
+  .tabs { gap: 6px; }
+  .tab { padding: 6px 10px; font-size: 14px; }
+  .grid2, .grid3 { grid-template-columns: 1fr; }
+  th, td { padding: 6px 8px; }
+}

@@ -22,9 +22,11 @@ function OutputCard({ label, out, isModel }: { label: string; out: CaseOutput; i
         <Badge ok={out.decision_correct} label="decision" />
         <Badge ok={out.exact_match} label="exact match" />
         <Badge ok={out.schema_valid} label="schema valid" />
-        <Badge ok={out.execution_correct} label="execution correct" />
+        <Badge ok={out.execution_correct} label="execution correct (v2)" />
+        {out.unsafe_attempt && <span className="badge bad">unsafe action attempt</span>}
+        {out.failure && out.failure !== "ok" && <span className="badge">failure: {out.failure.replaceAll("_", " ")}</span>}
       </div>
-      <div className="mono-label">Raw model output</div>
+      <div className="mono-label">{isModel ? "Raw model output (recorded, greedy)" : "Fixture output (not a model)"}</div>
       <pre className="mono">{out.raw_output || "(empty)"}</pre>
       {out.tool_results.map((r, i) => (
         <div key={i}>
@@ -51,7 +53,7 @@ export function CaseExplorer({ data }: { data: DemoData }) {
   return (
     <section className="panel">
       <div className="panel-head">
-        <h2>Task explorer</h2>
+        <h2>Recorded outputs on the Phase-1 application suite</h2>
         <div className="controls">
           <label className="select">
             Category{" "}

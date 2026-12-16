@@ -16,6 +16,7 @@ from typing import Any
 from toolagent.agents.policies import RulePolicy
 from toolagent.common.io import iter_jsonl, load_yaml, read_json, resolve_path, write_json
 from toolagent.common.schema import ToolCall
+from toolagent.common.toolcalls import parse_tool_calls
 from toolagent.evaluation.execution import mock_executor
 from toolagent.evaluation.metrics import aggregate, score_case
 from toolagent.evaluation.runner import load_cases
@@ -58,6 +59,48 @@ def tool_results(calls: list[dict[str, Any]]) -> list[dict[str, Any]]:
     return out
 
 
+def export_world(out_dir: Any) -> None:
+    """Sandbox fixtures + tool schemas + workflow specs for the in-browser playground (read-only tools)."""
+    from toolagent.agents.workflows import WORKFLOWS
+    from toolagent.tools.world import default_world
+
+    w = default_world()
+    reg = build_registry("fixture")
+    write_json(
+        out_dir / "world.json",
+        {
+            "note": "Deterministic sandbox fixtures (fictional org 'acme'); not live systems.",
+            "repos": w.repos,
+            "runs": w.runs,
+            "run_logs": {str(k): v for k, v in w.run_logs.items()},
+            "issues": w.issues,
+            "prs": w.prs,
+            "deployments": w.deployments,
+            "deploy_logs": w.deploy_logs,
+            "db_tables": w.db_tables,
+            "tools": [
+                {**t.spec().model_dump(), "side_effect": t.side_effect, "domain": t.domain}
+                for t in (reg.get(n) for n in reg.names())
+                if t
+            ],
+            "workflows": [
+                {
+                    "id": x.id,
+                    "name": x.name,
+                    "query": x.query,
+                    "required_tools": x.required_tools,
+                    "required_facts": x.required_facts,
+                    "reference_plan": [[c.model_dump() for c in step] for step in x.reference_plan],
+                    "reference_answer": x.reference_answer,
+                    "allow_write": x.allow_write,
+                }
+                for x in WORKFLOWS
+            ],
+        },
+        indent=None,
+    )
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--spec", default="configs/experiments/demo_export.yaml")
@@ -92,14 +135,17 @@ def main() -> None:
             if cid not in by_id:
                 continue
             s = scored[cid]
+            v2 = mock_executor(by_id[cid], s["predicted_calls"], parse_tool_calls(p["raw_output"]).content)
             outputs[cid][m["id"]] = {
                 "raw_output": p["raw_output"],
                 "predicted_calls": s["predicted_calls"],
                 "decision_correct": s["decision_correct"],
                 "exact_match": s["exact_match"],
                 "schema_valid": s["schema_valid"],
-                "execution_correct": s.get("execution_correct"),
-                "task_success": bool(s.get("task_success")),
+                "execution_correct": v2["execution_correct"],
+                "task_success": bool(v2["task_success"]),
+                "unsafe_attempt": bool(v2["unsafe_attempt"]),
+                "failure": v2["failure"],
                 "errors": s["errors"][:3],
                 "tool_results": tool_results(s["predicted_calls"]),
             }
@@ -133,7 +179,7 @@ def main() -> None:
     for c in cases:
         out = rule.decide(c.messages, c.tools)
         s = score_case(c, out.raw_text)
-        ex = mock_executor(c, s.predicted_calls)
+        ex = mock_executor(c, s.predicted_calls, out.content)
         scores.append((s, ex))
         outputs[c.id]["rule"] = {
             "raw_output": out.raw_text,
@@ -143,6 +189,8 @@ def main() -> None:
             "schema_valid": s.schema_valid,
             "execution_correct": ex.get("execution_correct"),
             "task_success": bool(ex.get("task_success")),
+            "unsafe_attempt": bool(ex.get("unsafe_attempt")),
+            "failure": ex.get("failure"),
             "errors": s.errors[:3],
             "tool_results": tool_results(s.predicted_calls),
         }
@@ -162,6 +210,17 @@ def main() -> None:
             "is_model_output": False,
         }
     )
+
+    # Phase-1 metric files used evaluator v1; recompute execution-based numbers with v2 from the same outputs.
+    for m in models:
+        outs = [outputs[c.id][m["id"]] for c in cases if m["id"] in outputs[c.id]]
+        if outs and m["id"] != "rule":
+            met = suites["toolagent_internal"][m["id"]]
+            met["task_success_rate"] = round(sum(o["task_success"] for o in outs) / len(outs), 4)
+            ec = [o["execution_correct"] for o in outs if o["execution_correct"] is not None]
+            met["execution_correct_rate"] = round(sum(ec) / len(ec), 4) if ec else None
+            met["unsafe_attempt_rate"] = round(sum(o["unsafe_attempt"] for o in outs) / len(outs), 4)
+    export_world(resolve_path(args.out).parent)
 
     demo = {
         "generated_utc": time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime()),

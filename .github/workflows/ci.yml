@@ -23,12 +23,16 @@ jobs:
         run: ruff check src tests scripts
       - name: Format
         run: ruff format --check src tests scripts
-      - name: Unit + integration tests (GPU and network-tokenizer tests excluded)
-        run: pytest -m "not gpu and not tokenizer" -o addopts="" -q
-      - name: Validate application eval set is reproducible
+      - name: Unit + integration tests (GPU, network-tokenizer and torch training tests excluded)
+        run: pytest -m "not gpu and not tokenizer and not train" -o addopts="" -q
+      - name: Validate Phase-1 application eval set is reproducible
         run: |
           python scripts/data/build_internal_eval.py
           git diff --exit-code data/eval/toolagent_internal.jsonl
+      - name: Validate the frozen Phase-2 benchmark rebuilds byte-identically
+        run: python scripts/data/build_benchmark.py --check
+      - name: Validate the PACE experiment queue (static checks, no cluster access)
+        run: python cluster/validate_queue.py validate
 
   frontend:
     runs-on: ubuntu-latest
