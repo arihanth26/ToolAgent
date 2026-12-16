@@ -1,0 +1,64 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "toolagent"
+version = "0.1.0"
+description = "Fine-tuned LLMs for reliable tool-calling agents and software automation"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "Apache-2.0" }
+authors = [{ name = "arihanth26" }]
+# Core runtime: data pipeline, tool registry, agent, evaluation scoring, API.
+# Deliberately free of torch so CPU-only CI and the dev-mode API stay light.
+dependencies = [
+  "pydantic==2.14.4",
+  "pyyaml>=6.0.2",
+  "numpy>=2.1",
+  "jsonschema>=4.23",
+  "fastapi==0.168.1",
+  "uvicorn==0.57.0",
+  "httpx==0.29.0",
+  "psutil>=6.0",
+]
+
+[project.optional-dependencies]
+# Tokenizer-only features (chat-template formatting, token-length analysis).
+tokenize = ["transformers==5.27.1", "jinja2>=3.1"]
+# GPU training / inference stack (pinned; verified on PACE ICE A40, CUDA 13.2 wheels).
+train = [
+  "torch==2.15.0",
+  "transformers==5.27.1",
+  "trl==1.20.0",
+  "peft==0.22.0",
+  "accelerate==1.16.0",
+  "bitsandbytes==0.51.0",
+  "datasets==5.2.0",
+  "nvidia-ml-py>=12.560",
+]
+serve = ["vllm==0.35.0"]
+dev = ["pytest==9.2.0", "ruff==0.17.7"]
+
+[project.scripts]
+toolagent = "toolagent.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/toolagent"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py311"
+src = ["src", "tests", "scripts"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF"]
+ignore = ["E501", "E741", "RUF001", "RUF002", "RUF003"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+  "gpu: requires a CUDA GPU and the [train] extra",
+  "tokenizer: requires the [tokenize] extra and network/cached tokenizer files",
+]
+addopts = "-q -m 'not gpu'"

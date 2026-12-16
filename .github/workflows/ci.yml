@@ -1,0 +1,44 @@
+name: ci
+
+on:
+  push:
+    branches: [main, "feature/**"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+      - name: Install (CPU-only; no torch)
+        run: uv venv && uv pip install -e ".[dev]"
+      - name: Lint
+        run: uv run ruff check src tests scripts
+      - name: Format
+        run: uv run ruff format --check src tests scripts
+      - name: Unit + integration tests (GPU and network-tokenizer tests excluded)
+        run: uv run pytest -m "not gpu and not tokenizer" -q
+      - name: Validate application eval set is reproducible
+        run: |
+          uv run python scripts/data/build_internal_eval.py
+          git diff --exit-code data/eval/toolagent_internal.jsonl
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run build

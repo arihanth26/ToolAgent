@@ -1,0 +1,25 @@
+# data & model artifacts live outside git
+data/raw/
+data/processed/
+data/hf_cache/
+runs/
+outputs/
+*.safetensors
+*.bin
+*.pt
+*.gguf
+wandb/
+# python
+.venv/
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+# node
+frontend/node_modules/
+frontend/dist/
+# secrets
+.env
+*.pem
+.claude/settings.local.json
+.DS_Store
