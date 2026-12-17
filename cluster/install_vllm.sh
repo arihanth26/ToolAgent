@@ -1,10 +1,6 @@
 #!/bin/bash
-#SBATCH -J ta-vllm-install
-#SBATCH -c 4
-#SBATCH --mem=16G
-#SBATCH -t 01:00:00
 # Installs vLLM into $HOME (scratch is near its quota) and links it where serving_bench.sbatch looks for it.
-# CPU job; needs the training venv only for its Python interpreter.
+# Login-node script (needs internet); uses the training venv only for its Python interpreter.
 set -euo pipefail
 TA=${TA_ROOT:-$HOME/scratch/toolagent}
 V=$HOME/venv-vllm
