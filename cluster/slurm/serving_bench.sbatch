@@ -7,6 +7,7 @@
 # wait for health, run the concurrency sweep and the quality check, then stop the server. Repeats for fp8.
 # Args: <out_dir>
 source cluster/slurm/env.sh
+export PYTHONPATH="$REPO_DIR/src"   # the venv may hold an editable install of another checkout
 OUT=${1:?out dir}
 VENV_VLLM="$TA_ROOT/venv-vllm"
 [[ -x "$VENV_VLLM/bin/vllm" ]] || { echo "vLLM venv missing: see cluster/README_RUNBOOK.md (setup_vllm_env.sh)"; exit 3; }
@@ -25,9 +26,26 @@ run_config () {
     python scripts/evaluate/run_benchmark.py --policy openai --openai-base-url http://localhost:8001 --openai-model "$m" \
       --suites test --run-id "serving-$LABEL-$m" --out "$OUT/quality"
   done
+  if [[ $LABEL == bf16 ]]; then
+    for m in $(python -c "import json;print(' '.join(m['id'] for m in json.load(open('$OUT/models-$LABEL.json'))['data']))"); do
+      agent_load "$m" || echo "[serving] agent load test failed for $m"
+    done
+  fi
   kill $SPID; wait $SPID 2>/dev/null || true
 }
+agent_load () {
+  # whole workflows (model and tool calls) through the HTTP API, against the running vLLM server
+  TOOLAGENT_POLICY=openai TOOLAGENT_OPENAI_BASE_URL=http://localhost:8001 TOOLAGENT_OPENAI_MODEL="$1" \
+    python -m uvicorn toolagent.serving.api:app --port 8000 > "$OUT/api-$1.log" 2>&1 &
+  local APID=$! RC=0
+  for i in $(seq 1 60); do curl -sf localhost:8000/health >/dev/null && break; sleep 2; done
+  python scripts/benchmark/agent_load_test.py --api http://localhost:8000 --out "$OUT/agent_load-$1.json" || RC=1
+  kill $APID; wait $APID 2>/dev/null || true
+  return $RC
+}
 mkdir -p "$OUT"
+report () { python scripts/benchmark/report_serving.py --inputs "$OUT"/*/summary.json --out "$OUT/report"; }
 run_config bf16
-run_config fp8 --quantization fp8
-python scripts/benchmark/report_serving.py --inputs "$OUT"/*/summary.json --out "$OUT/report"
+report   # keep the bf16 results even if the quantized run fails or runs out of time
+run_config fp8 --quantization fp8 || echo "[serving] fp8 run failed; the report covers bf16 only"
+report
