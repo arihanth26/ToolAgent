@@ -56,13 +56,13 @@ def main() -> None:
     figs = {}
     with_test = ranked  # dev split only (held-out suites are sealed)
     if with_test:
-        figs["test_task_success.svg"] = bar_chart(
+        figs["dev_task_success.svg"] = bar_chart(
             [
                 (
                     r["job"][:22],
-                    r["benchmark"]["test"]["task_success"]["mean"],
-                    r["benchmark"]["test"]["task_success"]["lo"],
-                    r["benchmark"]["test"]["task_success"]["hi"],
+                    r["benchmark"]["dev"]["task_success"]["mean"],
+                    r["benchmark"]["dev"]["task_success"]["lo"],
+                    r["benchmark"]["dev"]["task_success"]["hi"],
                 )
                 for r in with_test[:12]
             ],
@@ -140,7 +140,7 @@ def main() -> None:
         ]
     L.append("")
     for name, title in (
-        ("test_task_success.svg", "Test-split task success"),
+        ("dev_task_success.svg", "Dev-split task success"),
         ("abstention.svg", "Correct abstention"),
         ("training_cost.svg", "Training cost"),
     ):

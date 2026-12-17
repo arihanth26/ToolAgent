@@ -112,6 +112,10 @@ def main() -> None:
         if status(run_dir / "summary.json") != "completed":
             print("[pipeline] training stopped before completion (walltime?); resubmit to resume")
             sys.exit(3)
+    if int(os.environ.get("RANK", "0")) != 0:
+        # multi-GPU jobs: evaluation and cleanup run once, on rank 0 (two ranks racing on rmtree crashed a DDP job)
+        print("[pipeline] non-zero rank: training done, leaving evaluation/cleanup to rank 0")
+        return
     adapter = run_dir / "adapter"
     q4 = ["--load-in-4bit"] if cfg.method == "qlora" else []
     if not args.no_eval:

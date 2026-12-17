@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 340" font-family="system-ui,sans-serif" font-size="12"><rect width="900" height="340" fill="#ffffff"/>
+<text x="64" y="20" font-size="14" font-weight="600">Strict task success, dev split (95% CI)</text>
+<line x1="64" x2="880" y1="270.0" y2="270.0" stroke="#ddd"/>
+<text x="58" y="274.0" text-anchor="end" fill="#555">0%</text>
+<line x1="64" x2="880" y1="223.2" y2="223.2" stroke="#ddd"/>
+<text x="58" y="227.2" text-anchor="end" fill="#555">20%</text>
+<line x1="64" x2="880" y1="176.4" y2="176.4" stroke="#ddd"/>
+<text x="58" y="180.4" text-anchor="end" fill="#555">40%</text>
+<line x1="64" x2="880" y1="129.6" y2="129.6" stroke="#ddd"/>
+<text x="58" y="133.6" text-anchor="end" fill="#555">60%</text>
+<line x1="64" x2="880" y1="82.8" y2="82.8" stroke="#ddd"/>
+<text x="58" y="86.8" text-anchor="end" fill="#555">80%</text>
+<line x1="64" x2="880" y1="36.0" y2="36.0" stroke="#ddd"/>
+<text x="58" y="40.0" text-anchor="end" fill="#555">100%</text>
+<text transform="translate(14 153.0) rotate(-90)" text-anchor="middle">task success</text>
+<rect x="80.3" y="74.0" width="49.0" height="196.0" fill="#3366cc" opacity="0.85"/>
+<line x1="104.8" x2="104.8" y1="89.3" y2="58.8" stroke="#222" stroke-width="1.5"/>
+<line x1="98.8" x2="110.8" y1="89.3" y2="89.3" stroke="#222" stroke-width="1.5"/>
+<line x1="98.8" x2="110.8" y1="58.8" y2="58.8" stroke="#222" stroke-width="1.5"/>
+<text x="104.8" y="52.8" text-anchor="middle" font-weight="600">83.7%</text>
+<text x="104.8" y="286" text-anchor="middle">lora-r16-gds-qwen2.5-0</text>
+<rect x="161.9" y="89.3" width="49.0" height="180.7" fill="#e07b00" opacity="0.85"/>
+<line x1="186.4" x2="186.4" y1="106.4" y2="72.2" stroke="#222" stroke-width="1.5"/>
+<line x1="180.4" x2="192.4" y1="106.4" y2="106.4" stroke="#222" stroke-width="1.5"/>
+<line x1="180.4" x2="192.4" y1="72.2" y2="72.2" stroke="#222" stroke-width="1.5"/>
+<text x="186.4" y="66.2" text-anchor="middle" font-weight="600">77.2%</text>
+<text x="186.4" y="286" text-anchor="middle">bench-base-policy-prom</text>
+<rect x="243.5" y="89.3" width="49.0" height="180.7" fill="#2a9d5c" opacity="0.85"/>
+<line x1="268.0" x2="268.0" y1="108.3" y2="72.2" stroke="#222" stroke-width="1.5"/>
+<line x1="262.0" x2="274.0" y1="108.3" y2="108.3" stroke="#222" stroke-width="1.5"/>
+<line x1="262.0" x2="274.0" y1="72.2" y2="72.2" stroke="#222" stroke-width="1.5"/>
+<text x="268.0" y="66.2" text-anchor="middle" font-weight="600">77.2%</text>
+<text x="268.0" y="286" text-anchor="middle">bench-sft-lora-p100</text>
+<rect x="325.1" y="89.3" width="49.0" height="180.7" fill="#b8338a" opacity="0.85"/>
+<line x1="349.6" x2="349.6" y1="106.4" y2="72.2" stroke="#222" stroke-width="1.5"/>
+<line x1="343.6" x2="355.6" y1="106.4" y2="106.4" stroke="#222" stroke-width="1.5"/>
+<line x1="343.6" x2="355.6" y1="72.2" y2="72.2" stroke="#222" stroke-width="1.5"/>
+<text x="349.6" y="66.2" text-anchor="middle" font-weight="600">77.2%</text>
+<text x="349.6" y="286" text-anchor="middle">glaive-lora-r16-p010</text>
+<rect x="406.7" y="91.2" width="49.0" height="178.8" fill="#7a5cc4" opacity="0.85"/>
+<line x1="431.2" x2="431.2" y1="110.2" y2="74.0" stroke="#222" stroke-width="1.5"/>
+<line x1="425.2" x2="437.2" y1="110.2" y2="110.2" stroke="#222" stroke-width="1.5"/>
+<line x1="425.2" x2="437.2" y1="74.0" y2="74.0" stroke="#222" stroke-width="1.5"/>
+<text x="431.2" y="68.0" text-anchor="middle" font-weight="600">76.4%</text>
+<text x="431.2" y="286" text-anchor="middle">bench-sft-lora-p050</text>
+<rect x="488.3" y="93.1" width="49.0" height="176.9" fill="#888888" opacity="0.85"/>
+<line x1="512.8" x2="512.8" y1="110.2" y2="75.9" stroke="#222" stroke-width="1.5"/>
+<line x1="506.8" x2="518.8" y1="110.2" y2="110.2" stroke="#222" stroke-width="1.5"/>
+<line x1="506.8" x2="518.8" y1="75.9" y2="75.9" stroke="#222" stroke-width="1.5"/>
+<text x="512.8" y="69.9" text-anchor="middle" font-weight="600">75.6%</text>
+<text x="512.8" y="286" text-anchor="middle">bench-base</text>
+<rect x="569.9" y="93.1" width="49.0" height="176.9" fill="#3366cc" opacity="0.85"/>
+<line x1="594.4" x2="594.4" y1="110.2" y2="75.9" stroke="#222" stroke-width="1.5"/>
+<line x1="588.4" x2="600.4" y1="110.2" y2="110.2" stroke="#222" stroke-width="1.5"/>
+<line x1="588.4" x2="600.4" y1="75.9" y2="75.9" stroke="#222" stroke-width="1.5"/>
+<text x="594.4" y="69.9" text-anchor="middle" font-weight="600">75.6%</text>
+<text x="594.4" y="286" text-anchor="middle">bench-sft-qlora-p100</text>
+<rect x="651.5" y="96.9" width="49.0" height="173.1" fill="#e07b00" opacity="0.85"/>
+<line x1="676.0" x2="676.0" y1="115.9" y2="79.8" stroke="#222" stroke-width="1.5"/>
+<line x1="670.0" x2="682.0" y1="115.9" y2="115.9" stroke="#222" stroke-width="1.5"/>
+<line x1="670.0" x2="682.0" y1="79.8" y2="79.8" stroke="#222" stroke-width="1.5"/>
+<text x="676.0" y="73.8" text-anchor="middle" font-weight="600">74.0%</text>
+<text x="676.0" y="286" text-anchor="middle">glaive-lora-r16-p025</text>
+<rect x="733.1" y="98.8" width="49.0" height="171.2" fill="#2a9d5c" opacity="0.85"/>
+<line x1="757.6" x2="757.6" y1="117.8" y2="79.8" stroke="#222" stroke-width="1.5"/>
+<line x1="751.6" x2="763.6" y1="117.8" y2="117.8" stroke="#222" stroke-width="1.5"/>
+<line x1="751.6" x2="763.6" y1="79.8" y2="79.8" stroke="#222" stroke-width="1.5"/>
+<text x="757.6" y="73.8" text-anchor="middle" font-weight="600">73.2%</text>
+<text x="757.6" y="286" text-anchor="middle">glaive-lora-r32-p050</text>
+<rect x="814.7" y="193.9" width="49.0" height="76.1" fill="#b8338a" opacity="0.85"/>
+<line x1="839.2" x2="839.2" y1="211.0" y2="173.0" stroke="#222" stroke-width="1.5"/>
+<line x1="833.2" x2="845.2" y1="211.0" y2="211.0" stroke="#222" stroke-width="1.5"/>
+<line x1="833.2" x2="845.2" y1="173.0" y2="173.0" stroke="#222" stroke-width="1.5"/>
+<text x="839.2" y="167.0" text-anchor="middle" font-weight="600">32.5%</text>
+<text x="839.2" y="286" text-anchor="middle">bench-qwen2.5-0.5b-bas</text>
+</svg>
