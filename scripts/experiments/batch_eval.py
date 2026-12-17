@@ -68,6 +68,8 @@ def main() -> None:
             failed.append(e["run_id"])
     if failed:
         sys.exit(f"failed: {failed}")
+    Path(a.out).mkdir(parents=True, exist_ok=True)
+    (Path(a.out) / f"shard{a.shard}.done").write_text("ok\n")  # queue completion marker
 
 
 if __name__ == "__main__":

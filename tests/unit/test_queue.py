@@ -166,6 +166,8 @@ def test_queue_entry_scripts_parse_their_arguments():
         "scripts/benchmark/hf_generation_benchmark.py",
         "scripts/experiments/wave_status.py",
         "scripts/experiments/batch_eval.py",
+        "scripts/experiments/wave2_job.py",
+        "scripts/experiments/promote.py",
         "scripts/data/merge_preferences.py",
         "scripts/data/mine_onpolicy_negatives.py",
         "scripts/experiments/sft_pipeline.py",
@@ -174,3 +176,9 @@ def test_queue_entry_scripts_parse_their_arguments():
             [sys.executable, str(REPO_ROOT / script), "--help"], capture_output=True, text=True, cwd=REPO_ROOT
         )
         assert r.returncode == 0, (script, r.stderr[-500:])
+
+
+def test_wave2_manifest_valid():
+    q = Queue(**yaml.safe_load((REPO_ROOT / "cluster/waves/wave2.yaml").read_text()))
+    assert validate(q, ALLOC, REPO_ROOT) == []
+    assert all(j.done_when for j in q.jobs)

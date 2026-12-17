@@ -43,10 +43,10 @@ def family(name: str) -> str:
     return next((f for k, f in FAMILY if k in name), "baseline")
 
 
-def load(runs_dir: Path, bench: str, suites: list[str]) -> dict[str, dict] | None:
+def load(dirs: dict[str, Path], bench: str, suites: list[str]) -> dict[str, dict] | None:
     rows = {}
     for s in suites:
-        p = runs_dir / bench / s / "scored.jsonl"
+        p = dirs[s] / bench / s / "scored.jsonl"
         if not p.exists():
             return None
         for r in iter_jsonl(p):
@@ -63,12 +63,26 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--runs-dir", default="reports/runs")
     ap.add_argument("--suites", nargs="+", default=["dev"])
+    ap.add_argument("--suite-dirs", nargs="*", default=[], help="suite=dir overrides (cluster layout)")
     ap.add_argument("--glaive", default="reports/runs/glaive", help="dir with <run>/glaive_test/metrics.json")
+    ap.add_argument("--glaive-root", default=None)
+    ap.add_argument("--wave-queue", default="cluster/waves/wave1.yaml")
     ap.add_argument("--out", default="reports/experiments/promotion_wave1.json")
+    ap.add_argument("--selection-out", default=None)
     a = ap.parse_args()
-    rd = REPO_ROOT / a.runs_dir
-    runs = {p.name: load(rd, p.name, a.suites) for p in sorted(rd.iterdir()) if p.name.startswith("bench-")}
+    dirs = {s: REPO_ROOT / a.runs_dir for s in ("dev", "dev2")}
+    for kv in a.suite_dirs:
+        k, v = kv.split("=", 1)
+        dirs[k] = Path(v)
+    if a.suite_dirs:
+        a.suites = [k.split("=", 1)[0] for k in a.suite_dirs]
+    names = sorted(
+        {p.name for d in dirs.values() if d.exists() for p in d.iterdir() if p.name.startswith("bench-")}
+    )
+    runs = {n: load(dirs, n, a.suites) for n in names}
     runs = {k: v for k, v in runs.items() if v}
+    if a.glaive_root:
+        a.glaive = a.glaive_root
     base, pp = runs.get("bench-base"), runs.get("bench-base-policy-prompt")
     if base is None:
         raise SystemExit("bench-base results are required")
@@ -87,7 +101,12 @@ def main() -> None:
     rows = []
     for name, r in runs.items():
         gl = None
-        gp = REPO_ROOT / a.glaive / name.removeprefix("bench-") / "glaive_test" / "metrics.json"
+        gp = (
+            Path(a.glaive if Path(a.glaive).is_absolute() else REPO_ROOT / a.glaive)
+            / name.removeprefix("bench-")
+            / "glaive_test"
+            / "metrics.json"
+        )
         if gp.exists():
             gl = read_json(gp).get("exact_match")
         pc = (
@@ -139,7 +158,53 @@ def main() -> None:
         "promoted": [e["run"] for e in rows if e["promoted"]],
         "best_per_family": best_per_family,
     }
-    Path(REPO_ROOT / a.out).write_text(json.dumps(out, indent=1, default=str))
+    Path(REPO_ROOT / a.out if not Path(a.out).is_absolute() else a.out).write_text(
+        json.dumps(out, indent=1, default=str)
+    )
+    if a.selection_out:
+        import yaml
+
+        q = yaml.safe_load((REPO_ROOT / a.wave_queue).read_text())
+        configs = {}
+        for j in q["jobs"]:
+            if j.get("config"):
+                c = yaml.safe_load((REPO_ROOT / j["config"]).read_text())
+                configs[c["run_name"]] = {
+                    "path": j["config"],
+                    "model": c["model"],
+                    "max_steps": c["train"].get("max_steps", -1),
+                }
+        trained = [
+            e
+            for e in rows
+            if e["run"].removeprefix("bench-") in configs
+            and configs[e["run"].removeprefix("bench-")]["max_steps"] in (-1, None)
+        ]
+        four = [e for e in trained if "qwen3_4b" in configs[e["run"].removeprefix("bench-")]["model"]]
+        small = [e for e in trained if "qwen2_5_0_5b" in configs[e["run"].removeprefix("bench-")]["model"]]
+        promoted4 = [e for e in four if e["promoted"]]
+        pick = (promoted4 or four)[0]["run"].removeprefix("bench-")
+        uniq_cfgs, seen = [], set()
+        for e in four:  # ranked distinct configurations (seed replicates collapse onto their base config)
+            rn = e["run"].removeprefix("bench-")
+            base = rn.rsplit("-s4", 1)[0]
+            if base not in seen:
+                seen.add(base)
+                uniq_cfgs.append(configs.get(base, configs[rn])["path"])
+        sel = {
+            "selected_4b": pick,
+            "selection_basis": "promoted"
+            if promoted4
+            else "best dev task success (no configuration met the promotion rule)",
+            "selected_0.5b": small[0]["run"].removeprefix("bench-") if small else None,
+            "ranked_4b_configs": uniq_cfgs,
+            "configs": {k: v["path"] for k, v in configs.items()},
+            "suites": a.suites,
+        }
+        Path(a.selection_out).write_text(json.dumps(sel, indent=1))
+        print(
+            "selection:", json.dumps({k: sel[k] for k in ("selected_4b", "selection_basis", "selected_0.5b")})
+        )
     print(
         json.dumps(
             {k: out[k] for k in ("reference", "seed_sd", "threshold", "promoted", "best_per_family")},

@@ -1,0 +1,34 @@
+# Wave 2 targeted SFT (single factor vs w1-lora-r16-generic-domain-safety: training mixture).
+data:
+  mixture: gds_targeted
+  max_eval_examples: 400
+  max_seq_len: 3072
+description: 'Wave 2 targeted SFT: anchor recipe on gds_targeted (clarification families
+  J1/L1 upweighted ~2.3x) - tests whether more clarification data fixes the guessing
+  failure without hurting tool calls'
+experiment: wave2_targeted_sft
+lora:
+  r: 16
+  alpha: 32
+  dropout: 0.05
+method: lora
+model: configs/models/qwen3_4b_instruct_2507.yaml
+output_root: runs/sft
+run_name: w2-lora-r16-gds-targeted
+train:
+  bf16: true
+  eval_steps: 100
+  gradient_accumulation_steps: 4
+  gradient_checkpointing: true
+  group_by_length: true
+  learning_rate: 0.0002
+  logging_steps: 10
+  lr_scheduler_type: cosine
+  num_train_epochs: 1
+  optim: adamw_torch_fused
+  per_device_eval_batch_size: 8
+  per_device_train_batch_size: 8
+  save_steps: 100
+  save_total_limit: 1
+  seed: 42
+  warmup_ratio: 0.03

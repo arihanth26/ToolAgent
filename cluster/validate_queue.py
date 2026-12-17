@@ -126,8 +126,13 @@ def main() -> None:
         if planned and args.command == "submit" and args.yes:
             print(line + f"  SKIPPED: planned dependency {planned} was not submitted in this invocation")
             continue
+        spec = []
         if deps:
-            cmd.insert(1, f"--dependency=afterok:{':'.join(deps)}")
+            spec.append(f"afterok:{':'.join(deps)}")
+        if job.after_any:
+            spec.append(f"afterany:{':'.join(map(str, job.after_any))}")
+        if spec:
+            cmd.insert(1, f"--dependency={','.join(spec)}")
         after = deps + [f"<{x}>" for x in planned]
         print(line + ("" if not after else f" (after {', '.join(after)})"))
         print("    " + " ".join(cmd))

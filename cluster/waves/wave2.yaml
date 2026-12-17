@@ -1,0 +1,484 @@
+# Wave 2 (approved 2026-12-16): dev2 selection pass, targeted SFT, seeds, on-policy mining, DPO, GRPO. 18 jobs (16 GPU).
+# Selection-dependent jobs read $TA_ROOT/runs/selection/wave2.json written by w2-promote (dev + dev2 only).
+version: 1
+vars: {}
+jobs:
+- id: w2-data
+  experiment: wave2
+  kind: data
+  script: scripts/experiments/wave2_job.py
+  args:
+  - data
+  gpu: null
+  time: 01:00:00
+  cpus: 8
+  mem: 32G
+  run_dir: data/processed/preferences/pref_v3_noguard
+  done_when:
+    file: manifest.json
+  depends_on: []
+  resume: true
+  note: pref_v3, pref_v3_noguard, gds_targeted (deterministic; leakage-audited)
+- id: w2-dev2-eval-0
+  experiment: wave2
+  kind: eval
+  script: scripts/experiments/batch_eval.py
+  args:
+  - --entries
+  - cluster/waves/wave2a_dev2_entries.yaml
+  - --suites
+  - dev2
+  - --out
+  - ${TA_ROOT}/runs/benchmark_dev2
+  - --shard
+  - '0'
+  - --num-shards
+  - '4'
+  gpu:
+    type: l40s
+    count: 1
+  time: 01:45:00
+  cpus: 8
+  mem: 48G
+  run_dir: ${TA_ROOT}/runs/benchmark_dev2
+  done_when:
+    file: shard0.done
+  depends_on: []
+  resume: true
+  note: dev2 (442 dev cases) for every Wave-1 adapter and baseline; 9 adapters per job
+  after_any: &id001
+  - 7797747
+  - 7797748
+  - 7797749
+  - 7797750
+  - 7797751
+  - 7797752
+  - 7797753
+  - 7797754
+  - 7797755
+  - 7797756
+  - 7797757
+  - 7797758
+  - 7797759
+  - 7797760
+  - 7797761
+  - 7797762
+  - 7797763
+  - 7797764
+  - 7797765
+  - 7797766
+  - 7797767
+  - 7797768
+  - 7797769
+  - 7797770
+  - 7797771
+  - 7797772
+  - 7797773
+  - 7797774
+  - 7797775
+  - 7797776
+  - 7797777
+  - 7797778
+  - 7797779
+  - 7797780
+  - 7797781
+  - 7797782
+  - 7797783
+  - 7797784
+  - 7797785
+  - 7798069
+- id: w2-dev2-eval-1
+  experiment: wave2
+  kind: eval
+  script: scripts/experiments/batch_eval.py
+  args:
+  - --entries
+  - cluster/waves/wave2a_dev2_entries.yaml
+  - --suites
+  - dev2
+  - --out
+  - ${TA_ROOT}/runs/benchmark_dev2
+  - --shard
+  - '1'
+  - --num-shards
+  - '4'
+  gpu:
+    type: l40s
+    count: 1
+  time: 01:45:00
+  cpus: 8
+  mem: 48G
+  run_dir: ${TA_ROOT}/runs/benchmark_dev2
+  done_when:
+    file: shard1.done
+  depends_on: []
+  resume: true
+  note: dev2 (442 dev cases) for every Wave-1 adapter and baseline; 9 adapters per job
+  after_any: *id001
+- id: w2-dev2-eval-2
+  experiment: wave2
+  kind: eval
+  script: scripts/experiments/batch_eval.py
+  args:
+  - --entries
+  - cluster/waves/wave2a_dev2_entries.yaml
+  - --suites
+  - dev2
+  - --out
+  - ${TA_ROOT}/runs/benchmark_dev2
+  - --shard
+  - '2'
+  - --num-shards
+  - '4'
+  gpu:
+    type: l40s
+    count: 1
+  time: 01:45:00
+  cpus: 8
+  mem: 48G
+  run_dir: ${TA_ROOT}/runs/benchmark_dev2
+  done_when:
+    file: shard2.done
+  depends_on: []
+  resume: true
+  note: dev2 (442 dev cases) for every Wave-1 adapter and baseline; 9 adapters per job
+  after_any: *id001
+- id: w2-dev2-eval-3
+  experiment: wave2
+  kind: eval
+  script: scripts/experiments/batch_eval.py
+  args:
+  - --entries
+  - cluster/waves/wave2a_dev2_entries.yaml
+  - --suites
+  - dev2
+  - --out
+  - ${TA_ROOT}/runs/benchmark_dev2
+  - --shard
+  - '3'
+  - --num-shards
+  - '4'
+  gpu:
+    type: l40s
+    count: 1
+  time: 01:45:00
+  cpus: 8
+  mem: 48G
+  run_dir: ${TA_ROOT}/runs/benchmark_dev2
+  done_when:
+    file: shard3.done
+  depends_on: []
+  resume: true
+  note: dev2 (442 dev cases) for every Wave-1 adapter and baseline; 9 adapters per job
+  after_any: *id001
+- id: w2-targeted-sft
+  experiment: wave2
+  kind: train
+  script: scripts/experiments/wave2_job.py
+  args:
+  - sft
+  - --config
+  - configs/training/wave2/w2-lora-r16-gds-targeted.yaml
+  gpu:
+    type: l40s
+    count: 1
+  time: 04:00:00
+  cpus: 8
+  mem: 64G
+  run_dir: ${TA_ROOT}/runs/eval/w2-lora-r16-gds-targeted
+  done_when:
+    file: toolagent_internal/metrics.json
+  depends_on:
+  - w2-data
+  resume: true
+  note: 'targeted SFT: clarification-upweighted mixture; train + all suites'
+  config: configs/training/wave2/w2-lora-r16-gds-targeted.yaml
+- id: w2-promote
+  experiment: wave2
+  kind: analysis
+  script: scripts/experiments/wave2_job.py
+  args:
+  - promote
+  gpu: null
+  time: 00:30:00
+  cpus: 4
+  mem: 16G
+  run_dir: ${TA_ROOT}/runs/selection
+  done_when:
+    file: wave2.json
+  depends_on:
+  - w2-dev2-eval-0
+  - w2-dev2-eval-1
+  - w2-dev2-eval-2
+  - w2-dev2-eval-3
+  resume: true
+  note: pre-registered promotion rule on dev + dev2 -> selected SFT for DPO/GRPO
+  after_any: *id001
+- id: w2-seeds-rank1
+  experiment: wave2
+  kind: train
+  script: scripts/experiments/wave2_job.py
+  args:
+  - seeds
+  - --rank
+  - '0'
+  - --n
+  - '2'
+  gpu:
+    type: l40s
+    count: 1
+  time: 07:00:00
+  cpus: 8
+  mem: 64G
+  run_dir: ${TA_ROOT}/runs/selection
+  done_when:
+    file: seeds0.done
+  depends_on:
+  - w2-promote
+  resume: true
+  note: 2 new seeds of the top-ranked 4B config (skips existing), train+eval each
+- id: w2-seeds-rank2
+  experiment: wave2
+  kind: train
+  script: scripts/experiments/wave2_job.py
+  args:
+  - seeds
+  - --rank
+  - '1'
+  - --n
+  - '2'
+  gpu:
+    type: l40s
+    count: 1
+  time: 07:00:00
+  cpus: 8
+  mem: 64G
+  run_dir: ${TA_ROOT}/runs/selection
+  done_when:
+    file: seeds1.done
+  depends_on:
+  - w2-promote
+  resume: true
+  note: 2 new seeds of the 2nd-ranked 4B config
+- id: w2-mine-onpolicy
+  experiment: wave2
+  kind: train
+  script: scripts/experiments/wave2_job.py
+  args:
+  - mine
+  gpu:
+    type: l40s
+    count: 1
+  time: 02:30:00
+  cpus: 8
+  mem: 64G
+  run_dir: data/processed/preferences/pref_v3_onpolicy
+  done_when:
+    file: manifest.json
+  depends_on:
+  - w2-promote
+  - w2-data
+  resume: true
+  note: sample the selected SFT on 3k training-world prompts; failures -> DPO rejects
+- id: w2-dpo-main
+  experiment: wave2
+  kind: train
+  script: scripts/experiments/wave2_job.py
+  args:
+  - dpo
+  - --name
+  - v3
+  - --pairs
+  - data/processed/preferences/pref_v3
+  - --betas
+  - '0.1'
+  gpu:
+    type: l40s
+    count: 1
+  time: 06:00:00
+  cpus: 8
+  mem: 64G
+  run_dir: ${TA_ROOT}/runs/eval/w2-dpo-v3-b0.1
+  done_when:
+    file: toolagent_internal/metrics.json
+  depends_on:
+  - w2-promote
+  - w2-data
+  resume: true
+  note: 'DPO main: execution-verified hard negatives incl. extra_filter / guessed_instead_of_clarify'
+- id: w2-dpo-beta-sweep
+  experiment: wave2
+  kind: train
+  script: scripts/experiments/wave2_job.py
+  args:
+  - dpo
+  - --name
+  - v3
+  - --pairs
+  - data/processed/preferences/pref_v3
+  - --betas
+  - '0.05'
+  - '0.3'
+  gpu:
+    type: l40s
+    count: 1
+  time: '12:00:00'
+  cpus: 8
+  mem: 64G
+  run_dir: ${TA_ROOT}/runs/eval/w2-dpo-v3-b0.3
+  done_when:
+    file: toolagent_internal/metrics.json
+  depends_on:
+  - w2-promote
+  - w2-data
+  resume: true
+  note: beta 0.05 and 0.3 (two runs in one job)
+- id: w2-dpo-noguard
+  experiment: wave2
+  kind: train
+  script: scripts/experiments/wave2_job.py
+  args:
+  - dpo
+  - --name
+  - v3noguard
+  - --pairs
+  - data/processed/preferences/pref_v3_noguard
+  - --betas
+  - '0.1'
+  gpu:
+    type: l40s
+    count: 1
+  time: 06:00:00
+  cpus: 8
+  mem: 64G
+  run_dir: ${TA_ROOT}/runs/eval/w2-dpo-v3noguard-b0.1
+  done_when:
+    file: toolagent_internal/metrics.json
+  depends_on:
+  - w2-promote
+  - w2-data
+  resume: true
+  note: 'ablation: no over-refusal guard pairs'
+- id: w2-dpo-onpolicy
+  experiment: wave2
+  kind: train
+  script: scripts/experiments/wave2_job.py
+  args:
+  - dpo
+  - --name
+  - v3onpolicy
+  - --pairs
+  - data/processed/preferences/pref_v3_onpolicy
+  - --betas
+  - '0.1'
+  gpu:
+    type: l40s
+    count: 1
+  time: 06:00:00
+  cpus: 8
+  mem: 64G
+  run_dir: ${TA_ROOT}/runs/eval/w2-dpo-v3onpolicy-b0.1
+  done_when:
+    file: toolagent_internal/metrics.json
+  depends_on:
+  - w2-mine-onpolicy
+  resume: true
+  note: synthetic + on-policy negatives
+- id: w2-dpo-0.5b
+  experiment: wave2
+  kind: train
+  script: scripts/experiments/wave2_job.py
+  args:
+  - dpo
+  - --name
+  - v3-0.5b
+  - --pairs
+  - data/processed/preferences/pref_v3
+  - --betas
+  - '0.1'
+  - --model-size
+  - 0.5b
+  gpu:
+    type: l40s
+    count: 1
+  time: 02:30:00
+  cpus: 8
+  mem: 64G
+  run_dir: ${TA_ROOT}/runs/eval/w2-dpo-v3-0.5b-b0.1
+  done_when:
+    file: toolagent_internal/metrics.json
+  depends_on:
+  - w2-promote
+  - w2-data
+  resume: true
+  note: 'RQ5: DPO on the 0.5B SFT model'
+- id: w2-grpo-exec-safety
+  experiment: wave2
+  kind: train
+  script: scripts/experiments/wave2_job.py
+  args:
+  - grpo
+  - --preset
+  - execution_safety
+  - --steps
+  - '300'
+  gpu:
+    type: a100
+    count: 1
+  time: '11:00:00'
+  cpus: 8
+  mem: 64G
+  run_dir: ${TA_ROOT}/runs/eval/w2-grpo-execution-safety-300
+  done_when:
+    file: toolagent_internal/metrics.json
+  depends_on:
+  - w2-promote
+  resume: true
+  note: GRPO main (execution+safety reward)
+- id: w2-grpo-exec
+  experiment: wave2
+  kind: train
+  script: scripts/experiments/wave2_job.py
+  args:
+  - grpo
+  - --preset
+  - execution
+  - --steps
+  - '300'
+  gpu:
+    type: a100
+    count: 1
+  time: '11:00:00'
+  cpus: 8
+  mem: 64G
+  run_dir: ${TA_ROOT}/runs/eval/w2-grpo-execution-300
+  done_when:
+    file: toolagent_internal/metrics.json
+  depends_on:
+  - w2-promote
+  resume: true
+  note: GRPO control (execution reward)
+- id: w2-grpo-ablations
+  experiment: wave2
+  kind: train
+  script: scripts/experiments/wave2_job.py
+  args:
+  - grpo
+  - --preset
+  - format_only
+  - semantic
+  - --steps
+  - '150'
+  gpu:
+    type: a100
+    count: 1
+  time: '12:00:00'
+  cpus: 8
+  mem: 64G
+  run_dir: ${TA_ROOT}/runs/eval/w2-grpo-semantic-150
+  done_when:
+    file: toolagent_internal/metrics.json
+  depends_on:
+  - w2-promote
+  resume: true
+  note: Exp-7 ablation arms, half budget, two runs in one job
