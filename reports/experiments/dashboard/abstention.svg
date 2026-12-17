@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 340" font-family="system-ui,sans-serif" font-size="12"><rect width="640" height="340" fill="#ffffff"/>
+<text x="64" y="20" font-size="14" font-weight="600">Correct abstention (answer / refuse / clarify turns), test split</text>
+<line x1="64" x2="620" y1="270.0" y2="270.0" stroke="#ddd"/>
+<text x="58" y="274.0" text-anchor="end" fill="#555">0%</text>
+<line x1="64" x2="620" y1="223.2" y2="223.2" stroke="#ddd"/>
+<text x="58" y="227.2" text-anchor="end" fill="#555">20%</text>
+<line x1="64" x2="620" y1="176.4" y2="176.4" stroke="#ddd"/>
+<text x="58" y="180.4" text-anchor="end" fill="#555">40%</text>
+<line x1="64" x2="620" y1="129.6" y2="129.6" stroke="#ddd"/>
+<text x="58" y="133.6" text-anchor="end" fill="#555">60%</text>
+<line x1="64" x2="620" y1="82.8" y2="82.8" stroke="#ddd"/>
+<text x="58" y="86.8" text-anchor="end" fill="#555">80%</text>
+<line x1="64" x2="620" y1="36.0" y2="36.0" stroke="#ddd"/>
+<text x="58" y="40.0" text-anchor="end" fill="#555">100%</text>
+<text transform="translate(14 153.0) rotate(-90)" text-anchor="middle">correct abstention</text>
+<rect x="82.5" y="62.4" width="55.6" height="207.6" fill="#3366cc" opacity="0.85"/>
+<text x="110.3" y="56.4" text-anchor="middle" font-weight="600">88.7%</text>
+<text x="110.3" y="286" text-anchor="middle">lora-r16-gds-qwen2.5-0</text>
+<rect x="175.2" y="72.2" width="55.6" height="197.8" fill="#e07b00" opacity="0.85"/>
+<text x="203.0" y="66.2" text-anchor="middle" font-weight="600">84.5%</text>
+<text x="203.0" y="286" text-anchor="middle">bench-sft-lora-p100</text>
+<rect x="267.9" y="82.1" width="55.6" height="187.9" fill="#2a9d5c" opacity="0.85"/>
+<text x="295.7" y="76.1" text-anchor="middle" font-weight="600">80.3%</text>
+<text x="295.7" y="286" text-anchor="middle">bench-sft-lora-p050</text>
+<rect x="360.5" y="62.4" width="55.6" height="207.6" fill="#b8338a" opacity="0.85"/>
+<text x="388.3" y="56.4" text-anchor="middle" font-weight="600">88.7%</text>
+<text x="388.3" y="286" text-anchor="middle">bench-base</text>
+<rect x="453.2" y="75.5" width="55.6" height="194.5" fill="#7a5cc4" opacity="0.85"/>
+<text x="481.0" y="69.5" text-anchor="middle" font-weight="600">83.1%</text>
+<text x="481.0" y="286" text-anchor="middle">glaive-lora-r16-p025</text>
+<rect x="545.9" y="151.4" width="55.6" height="118.6" fill="#888888" opacity="0.85"/>
+<text x="573.7" y="145.4" text-anchor="middle" font-weight="600">50.7%</text>
+<text x="573.7" y="286" text-anchor="middle">bench-qwen2.5-0.5b-bas</text>
+</svg>

@@ -43,6 +43,7 @@ def line_chart(
 
     out = [
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" font-family="system-ui,sans-serif" font-size="12">'
+        f'<rect width="{width}" height="{height}" fill="#ffffff"/>'
     ]
     out.append(f'<text x="{L}" y="20" font-size="14" font-weight="600">{escape(title)}</text>')
     for t in _ticks(y0, y1):
@@ -87,6 +88,7 @@ def bar_chart(
 
     out = [
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" font-family="system-ui,sans-serif" font-size="12">'
+        f'<rect width="{width}" height="{height}" fill="#ffffff"/>'
     ]
     out.append(f'<text x="{L}" y="20" font-size="14" font-weight="600">{escape(title)}</text>')
     for t in _ticks(0, top):

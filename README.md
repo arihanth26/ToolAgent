@@ -14,6 +14,9 @@ calls rather than imitating them.
 > - GPU results exist only for the baseline, generic SFT and the LoRA/QLoRA efficiency comparison. Everything else is marked
 >   *pending*, and **nothing is projected**.
 >
+> **Live experiment dashboard:** [`reports/experiments/DASHBOARD.md`](reports/experiments/DASHBOARD.md) (rendered by GitHub; committed
+> snapshots, no cluster access needed) · interactive site: https://arihanth26.github.io/ToolAgent/#experiments
+>
 > Further reading:
 > - one-page summary: [`reports/EXECUTIVE_SUMMARY.md`](reports/EXECUTIVE_SUMMARY.md)
 > - technical report: [`reports/TECHNICAL_REPORT.md`](reports/TECHNICAL_REPORT.md)
