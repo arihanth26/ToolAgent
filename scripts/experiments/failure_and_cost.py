@@ -43,7 +43,7 @@ def final_models(res: Results) -> dict[str, str]:
 
 def calls(c: list | None) -> str:
     if not c:
-        return "no tool call"
+        return "replied in text, no tool call"
     out = []
     for x in c:
         fn = x.get("function", x)
@@ -99,7 +99,8 @@ def failure_report(res: Results, models: dict[str, str]) -> str:
     L += [
         "## Example traces",
         "",
-        "Up to two cases for each of the three largest categories of each model.",
+        "Up to two cases for each of the three largest categories of each model. The wording of text replies is not in",
+        "this export.",
         "",
     ]
     for label in ("Selected SFT", "SFT + DPO", "SFT + GRPO"):

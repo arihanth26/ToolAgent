@@ -2,8 +2,9 @@
 
     python scripts/experiments/package_results.py --ta-root ~/scratch/toolagent --out results.tar.gz
 
-Read-only with respect to the runs. No weights, prompts-and-outputs or checkpoints are included. Every adapter is
-checked on the spot: the safetensors file must be exactly as long as its header says.
+Read-only with respect to the runs. Model replies to the synthetic benchmark are included so they can be re-scored.
+No weights, prompts or checkpoints are included. Every adapter is checked on the spot: the safetensors file must be
+exactly as long as its header says.
 """
 
 from __future__ import annotations
