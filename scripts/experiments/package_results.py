@@ -12,6 +12,7 @@ import argparse
 import io
 import json
 import os
+import shutil
 import struct
 import subprocess
 import tarfile
@@ -56,9 +57,10 @@ def main() -> None:
     ta = Path(a.ta_root).expanduser()
     files, adapters = collect(ta)
     fmt = "JobID,JobName,State,ExitCode,Submit,Start,End,ElapsedRaw,TimelimitRaw,AllocTRES,MaxRSS"
-    sacct = subprocess.run(
-        ["sacct", "-X", "-P", "-S", a.since, f"--format={fmt}"], capture_output=True, text=True, check=False
-    ).stdout
+    sacct = ""
+    if shutil.which("sacct"):
+        cmd = ["sacct", "-X", "-P", "-S", a.since, f"--format={fmt}"]
+        sacct = subprocess.run(cmd, capture_output=True, text=True, check=False).stdout
     extra = {"adapters.json": json.dumps(adapters, indent=1), "sacct.psv": sacct}
     with tarfile.open(a.out, "w:gz") as tar:
         for f in files:
