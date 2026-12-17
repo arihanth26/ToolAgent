@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Comparison } from "./components/Comparison";
 import { InferenceDash, TrainingDash } from "./components/Dashboards";
+import { Experiments } from "./components/Experiments";
 import { Findings, Reproduce } from "./components/Findings";
 import { Overview } from "./components/Overview";
 import { Playground } from "./components/Playground";
@@ -12,6 +13,7 @@ const SECTIONS = {
   comparison: "Model comparison",
   training: "Training",
   inference: "Inference",
+  experiments: "Experiments",
   findings: "Research findings",
   reproduce: "Reproduce",
 } as const;
@@ -79,6 +81,7 @@ export default function App() {
             {section === "comparison" && <Comparison demo={demo} dash={dash} />}
             {section === "training" && <TrainingDash dash={dash} />}
             {section === "inference" && <InferenceDash dash={dash} />}
+            {section === "experiments" && <Experiments />}
             {section === "findings" && <Findings dash={dash} />}
             {section === "reproduce" && <Reproduce />}
           </>
