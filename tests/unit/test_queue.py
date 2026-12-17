@@ -149,3 +149,24 @@ def test_wave1_manifest_valid_and_configs_load():
             names.add(c.run_name)
             if c.data.mixture:
                 assert c.data.max_seq_len >= 3072, "domain/safety examples reach ~2.45k tokens"
+
+
+def test_queue_entry_scripts_parse_their_arguments():
+    """Every script a queue job runs must at least build its CLI (catches argparse errors before GPU time)."""
+    import subprocess
+    import sys
+
+    for script in (
+        "scripts/evaluate/run_benchmark.py",
+        "scripts/experiments/sft_pipeline.py",
+        "scripts/evaluate/run_eval.py",
+        "scripts/train/train_sft.py",
+        "scripts/train/train_dpo.py",
+        "scripts/train/train_grpo.py",
+        "scripts/benchmark/hf_generation_benchmark.py",
+        "scripts/experiments/wave_status.py",
+    ):
+        r = subprocess.run(
+            [sys.executable, str(REPO_ROOT / script), "--help"], capture_output=True, text=True, cwd=REPO_ROOT
+        )
+        assert r.returncode == 0, (script, r.stderr[-500:])

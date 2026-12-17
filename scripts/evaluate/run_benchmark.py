@@ -72,12 +72,6 @@ def main() -> None:
         default="default",
         help="policy = prompting baseline",
     )
-    ap.add_argument(
-        "--system-prompt",
-        choices=["default", "policy"],
-        default="default",
-        help="policy = prompting baseline",
-    )
     ap.add_argument("--gpu-hourly-usd", type=float, default=None, help="explicit cost assumption (optional)")
     args = ap.parse_args()
 
