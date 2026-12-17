@@ -37,7 +37,7 @@ experiments:
     artifacts: [reports/runs/bench-*, reports/experiments/ANALYSIS.md]
     queue_jobs: [bench-base, bench-sft-generic-p050, select-sft, dpo-beta0.05, dpo-beta0.1, dpo-beta0.3, bench-dpo-beta0.1, grpo-execution-safety]
     status: in_progress
-    result_summary: "Sealed: base 73.5, selected SFT 91.3, DPO 91.9, GRPO 94.1. Pending: on-policy DPO and base re-score."
+    result_summary: "Sealed: base 73.5, selected SFT 91.3, DPO 91.9, GRPO 94.1. Pending: on-policy DPO. 54 keyword-graded cases overlap training targets, see reports/evaluation/AUDIT.md."
     final_results: [reports/experiments/final/RESULTS.md, reports/experiments/final/COMPARISONS.md, reports/experiments/final/registry.csv]
     readiness: completed_verified
     runs:
@@ -128,7 +128,7 @@ experiments:
     artifacts: [reports/runs/sft-lora-r16-qwen3-4b-ddp1gpu, reports/runs/sft-lora-r16-qwen3-4b-ddp2gpu]
     queue_jobs: [ddp-1gpu, ddp-2gpu]
     status: in_progress
-    result_summary: "1.94x on 2 x L40S (planned A40). Corrected rerun pending."
+    result_summary: "1.94x on 2 x L40S (planned A40). Rerun 7812441 after the crash fix: 1.93x."
     final_results: [reports/experiments/final/RESULTS.md, reports/experiments/final/COMPARISONS.md, reports/experiments/final/registry.csv]
     readiness: completed_verified
   - id: exp6_inference

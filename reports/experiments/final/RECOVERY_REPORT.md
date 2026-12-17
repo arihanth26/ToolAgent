@@ -7,7 +7,7 @@ recovered only when its outputs were checked, not because its log had no errors.
 
 | Job | What it was | Cause (evidence) | Fix | State |
 |---|---|---|---|---|
-| 7797748 | 2-GPU DDP LoRA SFT | Training finished all 200 steps. Both ranks then removed the same checkpoint directory and one crashed (`ChildFailedError`). A cleanup race, not resources, initialization, communication or training. | Ranks above 0 return before cleanup (`b496e02`, `8d896b8`). Rerun as 7812441 after a 2-GPU smoke test (7812440, completed). The original adapter and metrics are valid and were kept. | Smoke passed. Rerun **running**. |
+| 7797748 | 2-GPU DDP LoRA SFT | Training finished all 200 steps. Both ranks then removed the same checkpoint directory and one crashed (`ChildFailedError`). A cleanup race, not resources, initialization, communication or training. | Ranks above 0 return before cleanup (`b496e02`, `8d896b8`). Rerun as 7812441 after a 2-GPU smoke test (7812440, completed). The original adapter and metrics are valid and were kept. | **Recovered.** Rerun completed (exit 0) and checked. |
 | 7797749 | Glaive eval of the 10% data run | The command line passed `--system-prompt` twice. | Resubmitted as 7798069 before this recovery. | Recovered (completed). |
 | 7799417 | Seed replicates, second half | Hit its time limit (exit 143). Seed 44 of the 20k mixture had finished training (625 steps) but only `dev` was evaluated. | Resumable evaluation: finished suites are kept, only missing ones run. No retraining. Job 7812439. | **Recovered.** |
 | 7799418 | On-policy negative mining | CUDA out of memory: 16 prompts x 4 candidates = 64 sequences; 41.79 of 44.47 GiB in use when a 5.08 GiB allocation failed in the MLP forward. The link to batch size is inferred from that parallelism. | `--batch-size` option (default 4 prompts, 4 candidates each), halving on OOM, batch sizes and peak memory recorded in the manifest (`8d896b8`). Same examples, seed and sampling settings. New run id `onpolicy-r2` (7812437). | **Running**, no OOM so far. |
@@ -31,6 +31,20 @@ That is 443 / 471 = 94.1% on the sealed suites. The three seeds of the 20k run a
 
 Seeds 45 and 46 were never part of the design (two extra seeds were 43 and 44), so none are missing.
 
+## 2-GPU rerun check (job 7812441, completed, 33 min 11 s, exit 0)
+
+Two L40S GPUs on one node, 10,000 training examples, global batch 32, 200 steps.
+
+| | 1 GPU (7797747) | 2 GPUs, rerun (7812441) |
+|---|---:|---:|
+| Training time | 3,683.9 s | 1,909.3 s |
+| Mean step | 18.04 s | 9.33 s |
+| Validation loss at step 200 | 0.3224 | 0.3122 |
+
+Speed-up 1.93x (96.5% efficiency), matching the first 2-GPU run's 1,900.7 s. The adapter file is the same size as
+the single-GPU adapters (132,187,888 bytes). The token throughput in `summary.json` counts rank 0 only, so the
+aggregate for 2 GPUs is twice the logged 2,383 tokens/s. Communication overhead was not measured separately.
+
 ## Jobs that were healthy and left alone
 
 | Job | What it is | State |
@@ -44,6 +58,7 @@ No job was cancelled or restarted, and no finished artifact was overwritten.
 
 - 51 adapters passed a safetensors header and size check, 0 failed.
 - Scored files are matched to the frozen benchmark by case id and hash before they enter any table.
-- `bench-base` and `bench-base-policy-prompt` were scored by the older evaluator (execution-v2). Their saved
-  predictions need re-scoring with execution-v2.1; this is pending the final packaging and flagged in the tables.
+- `bench-base` and `bench-base-policy-prompt` were scored by the older evaluator (execution-v2). Their saved replies
+  were re-scored with execution-v2.1 on the cluster: no case changed in any suite. The re-scored rows are in
+  `recovery/rescored/` on scratch; the generated tables drop the flag at the final packaging.
 - Wave-1 run metadata records a dirty git tree (untracked generated configs).

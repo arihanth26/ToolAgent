@@ -174,7 +174,15 @@ Sealed suites pooled (471 cases). Deltas are paired, with cluster-bootstrap 95% 
 | SFT + GRPO | 94.1% (91.3 to 96.5) | +2.8, better | 93.6% |
 | SFT + on-policy DPO | **[PENDING]** | | |
 
-The two base rows were scored with the previous evaluator and will be re-scored from saved predictions **[PENDING]**.
+The two base runs were originally scored with the previous evaluator. Re-scoring their saved replies with the current
+one changed no case.
+
+**The grading rule reaches into the training data.** 54 sealed cases are graded by looking for given words in a text
+reply, and the domain data generator writes its target replies with exactly those words. No case was copied, but
+domain-trained models were taught the format the grader rewards. Without those cases the scores are: base 77.2%,
+generic SFT 78.4%, Domain SFT 90.6%, selected SFT 94.2%, SFT + DPO 93.5%, SFT + GRPO 97.4%. Domain SFT's lead over
+base falls from 18.3 to 13.4 points; GRPO's lead over the selected SFT holds (+3.1). The same cases contain a grader
+defect that fails correct answers from base and generic-data models. Details: [audit](evaluation/AUDIT.md).
 
 **Out of distribution.** On renamed tool schemas: base 66%, SFT 84%, DPO 82%, GRPO 90%.
 
@@ -214,8 +222,8 @@ On L40S GPUs with a fixed global batch of 32 for 200 steps, 2-GPU DDP trained in
 GPU: a 1.94x speed-up, about 97% efficiency, with per-GPU memory unchanged (17.9 GiB) and validation loss within
 noise (0.3116 against 0.3224). Communication overhead was not measured separately.
 
-That 2-GPU job crashed after training, in a checkpoint cleanup race between ranks. The fix passed a 2-GPU smoke
-test and a corrected rerun is **[PENDING]**.
+That 2-GPU job crashed after training, in a checkpoint cleanup race between ranks. After the fix and a smoke test, the
+rerun completed cleanly: 1,909 s (1.93x), validation loss 0.3122.
 
 FSDP and DeepSpeed are not used: the bf16 model and LoRA states fit on one GPU.
 

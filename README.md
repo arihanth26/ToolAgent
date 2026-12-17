@@ -9,10 +9,10 @@ questions over engineering data. Everything runs in a sandbox, so the agent exec
 calls rather than imitating them.
 
 > **Status (2026-12-17): main experiments measured.** Engineering readiness is **≈92%** and verified scientific
-> completion is **≈90%** of the planned experimental program (two separate measures; see
+> completion is **≈92%** of the planned experimental program (two separate measures; see
 > [`docs/progress/PROGRESS.md`](docs/progress/PROGRESS.md)).
 > - Base, SFT, SFT+DPO and SFT+GRPO are compared on 471 sealed cases under a protocol committed beforehand.
-> - Still pending: on-policy DPO, a corrected 2-GPU rerun, the semantic-reward GRPO ablation and the vLLM sweep.
+> - Still pending: on-policy DPO, the semantic-reward GRPO ablation and the vLLM sweep.
 >
 > **Live experiment dashboard:** [`reports/experiments/DASHBOARD.md`](reports/experiments/DASHBOARD.md) (rendered by GitHub; committed
 > snapshots, no cluster access needed) · interactive site: https://arihanth26.github.io/ToolAgent/#experiments
@@ -140,12 +140,15 @@ compared on 471 sealed cases (test, safety, workflow, out-of-distribution).
 - GRPO beats the SFT it started from. It is **not** reliably better than DPO head to head (+2.1, -0.2 to +4.8).
 - The 20k-example SFT runs score higher still (95.5, 95.5, 94.1%), but development results did not pick them, so
   they are reported and not promoted.
-- The base row uses the previous evaluator and will be re-scored from saved predictions.
+- The base runs were re-scored with the current evaluator: no case changed.
+- **Read the comparison with base with care.** 54 of the 471 cases are graded on keywords, and the domain training
+  targets are written with those same keywords. Without those cases: base 77.2%, Domain SFT 90.6%, selected SFT
+  94.2%, SFT + GRPO 97.4%. See the [benchmark audit](reports/evaluation/AUDIT.md).
 - Single seed for DPO and GRPO.
 
 | Efficiency (measured) | Value |
 |---|---|
-| 1 vs 2 GPUs (DDP, L40S, 200 steps) | 3,684 s vs 1,901 s: 1.94x speed-up |
+| 1 vs 2 GPUs (DDP, L40S, 200 steps) | 3,684 s vs 1,901 s: 1.94x speed-up (rerun: 1,909 s, 1.93x) |
 | LoRA vs QLoRA (five 10k configurations) | QLoRA 0.6 to 2.1 points lower, 33 to 43% slower, lower peak memory in one pair only |
 | LoRA rank 8 to 64 | 91.9 to 92.6% sealed task success |
 | HF decode, batch 1: base / unmerged LoRA / merged LoRA | 23.6 / 11.7 / 23.2 tok/s |
@@ -214,11 +217,11 @@ needed to regenerate it.
 
 | # | Experiment | State |
 |---|---|---|
-| 1 | Base vs SFT vs SFT+DPO vs SFT+GRPO | measured; base re-score pending |
+| 1 | Base vs SFT vs SFT+DPO vs SFT+GRPO | measured |
 | 2 | LoRA vs QLoRA | measured |
 | 3 | LoRA rank 8/16/32/64 | measured |
 | 4 | Data scaling 10/25/50/100% | measured |
-| 5 | 1 vs 2 GPUs (DDP) | measured; corrected rerun pending |
+| 5 | 1 vs 2 GPUs (DDP) | measured and rerun after the crash fix |
 | 6 | Inference: HF, vLLM, quantization | HF measured; vLLM not run |
 | 7 | GRPO reward ablation | 3 of 4 presets evaluated; semantic pending |
 | 8 | Generic vs domain vs domain+safety SFT | measured |

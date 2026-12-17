@@ -31,25 +31,25 @@ Scripts, configs and queued jobs count for nothing.
 |---|---:|---|---:|
 | Benchmark construction and validation (offline, reproducible) | 10 | built, validated, frozen | 10 |
 | Evaluator validity study (v1 false positives, Phase-1 re-score) | 5 | done | 5 |
-| Exp 1: base / SFT / DPO / GRPO | 20 | all evaluated on 471 sealed cases; base rows still to be re-scored with execution-v2.1 | 19 |
+| Exp 1: base / SFT / DPO / GRPO | 20 | all evaluated on 471 sealed cases; base replies re-scored with execution-v2.1, no case changed | 20 |
 | Exp 2: LoRA vs QLoRA | 8 | full-epoch runs and five paired configurations evaluated | 8 |
 | Exp 3: rank ablation | 6 | r8 / r16 / r32 (Glaive) and r8 to r64 (mixture) evaluated | 6 |
 | Exp 4: data scaling | 6 | 10 / 25 / 50 / 100% evaluated | 6 |
-| Exp 5: 1 vs 2 GPUs | 6 | both trained and measured; corrected 2-GPU rerun not yet verified; communication overhead not measured | 5 |
+| Exp 5: 1 vs 2 GPUs | 6 | both trained and measured; corrected 2-GPU rerun verified (7812441); communication overhead not measured | 6 |
 | Exp 6: inference | 8 | HF base / unmerged / merged at batch 1, 4, 16; vLLM sweep not run | 4 |
 | Exp 7: GRPO reward ablation | 10 | three of four presets evaluated, ablations at 150 steps instead of 300 | 7 |
 | Exp 8: domain adaptation | 12 | mixtures trained, evaluated, three seeds on key configurations | 12 |
 | Agent workflow evaluation | 4 | workflow suite evaluated for every candidate | 4 |
 | Uncommitted reserve (RQ5 small-model study) | 5 | 0.5B base, SFT and DPO evaluated; no write-up of cost against quality | 4 |
-| **Total** | **100** | | **90** |
+| **Total** | **100** | | **92** |
 
-**≈ 90% verified scientific completion.** This measures how much of the planned experimental program has been run and
+**≈ 92% verified scientific completion.** This measures how much of the planned experimental program has been run and
 evaluated. It does not measure the strength of the conclusions: most ablations have one seed, the benchmark is
-synthetic and near saturation, and no independent human has reviewed it. On-policy DPO was added later and is not part
+synthetic and near saturation, 54 sealed cases share their grading keywords with the domain training targets
+([audit](../../reports/evaluation/AUDIT.md)), and no independent human has reviewed it. On-policy DPO was added later and is not part
 of the weighted program.
 
-To reach 100: re-score base (1), verify the 2-GPU rerun (1), vLLM sweep (4), semantic GRPO preset and 300-step
-ablations (3), small-model write-up (1).
+To reach 100: vLLM sweep (4), semantic GRPO preset and 300-step ablations (3), small-model write-up (1).
 
 
 Weighted milestone accounting for the Phase-1 (≈40%) target. A deliverable counts only when its
@@ -82,6 +82,7 @@ acceptance check passes. *Measured* numbers live in `reports/`; nothing here is 
 | Demo | Frontend foundation with real recorded results | ✔ | `frontend/`, `frontend/public/data/demo.json` |
 
 ## Log
+- **2026-12-17 (later):** 2-GPU rerun verified; base replies re-scored; mechanical benchmark audit.
 - **2026-12-17:** Wave 1 and Wave 2 ran on PACE. Recovered: seed-44 evaluation, 2-GPU DDP (rerun running), on-policy
   mining (rerun running), on-policy DPO (resubmitted). Final analysis under a committed protocol. Details in
   `reports/experiments/final/`.

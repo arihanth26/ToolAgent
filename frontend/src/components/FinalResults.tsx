@@ -28,7 +28,7 @@ export function FinalResults() {
     <div className="panel">
       <h2>Final evaluation (sealed suites: test, safety, workflow, OOD)</h2>
       <p className="muted small">
-        Models were selected on the dev splits only. Differences are paired against the selected SFT model, with 95% cluster-bootstrap intervals and Holm-corrected McNemar p.
+        Models were selected on the dev splits only. Differences are paired against the selected SFT model, with 95% cluster-bootstrap intervals and Holm-corrected McNemar p. 54 cases are graded on keywords that the domain training targets also use; without them Base scores 77.2% and the selected SFT 94.2% (see the benchmark audit).
         {d.missing_candidates.length > 0 ? ` Pending: ${d.missing_candidates.join(", ")}.` : ""}
         {flagged.length > 0 ? ` To be re-scored with the current evaluator: ${flagged.join(", ")}.` : ""}
       </p>

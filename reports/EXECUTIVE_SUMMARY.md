@@ -40,8 +40,9 @@ whether the task was actually completed, safely, as checked by running the agent
   reliably different from each other.
 - An unmerged LoRA adapter halves decode speed; merging restores it. 2-GPU training reached about 97% efficiency.
 
-**Caveats.** The benchmark is synthetic and near saturation, DPO and GRPO have one seed each, and the base row still
-needs re-scoring with the current evaluator.
+**Caveats.** The benchmark is synthetic and near saturation, and DPO and GRPO have one seed each. 54 of the 471 cases
+are graded on keywords that the domain training targets also use; without them the scores are base 77.2%, generic
+78.4%, domain + safety 94.2% and + GRPO 97.4% ([audit](evaluation/AUDIT.md)).
 
-**Status.** About 90% of the planned experimental program is verified. Pending: on-policy DPO, a corrected 2-GPU
-rerun, the semantic-reward ablation, the vLLM serving sweep and an independent human review of the benchmark.
+**Status.** About 92% of the planned experimental program is verified. Pending: on-policy DPO, the semantic-reward
+ablation, the vLLM serving sweep and an independent human review of the benchmark.

@@ -4,7 +4,8 @@ Measured values only. Quality and safety tables are in [`RESULTS.md`](RESULTS.md
 
 ## DPO vs GRPO
 
-Both start from the same SFT adapter (`w1-lora-r16-gds-s35`). Each row is one seed.
+Both start from the same SFT adapter (`w1-lora-r16-gds-s35`). Each row is one seed. Some sealed cases are graded on
+keywords that the domain training targets also use; see the [benchmark audit](../../evaluation/AUDIT.md).
 
 | | SFT + DPO | SFT + GRPO |
 |---|---|---|
