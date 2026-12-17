@@ -24,6 +24,28 @@ from toolagent.evaluation.benchmark_eval import score_output
 from toolagent.models.config import load_model_config
 
 
+def generate_with_backoff(generate, prompts: list[str], batch_size: int, on_oom=None):
+    """Yield (start, chunk, texts) over ``prompts``, halving the batch size after a CUDA out-of-memory error.
+
+    ``generate(chunk)`` returns ``len(chunk) * samples`` decoded strings. A failed chunk is retried at the smaller
+    size, so every prompt is processed exactly once and in order. An OOM with a single prompt is re-raised.
+    """
+    i, bs = 0, batch_size
+    while i < len(prompts):
+        chunk = prompts[i : i + bs]
+        try:
+            texts = generate(chunk)
+        except Exception as e:
+            if type(e).__name__ != "OutOfMemoryError" or bs == 1:
+                raise
+            bs = max(1, bs // 2)
+            if on_oom:
+                on_oom(bs)
+            continue
+        yield i, chunk, texts
+        i += len(chunk)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", default="configs/models/qwen3_4b_instruct_2507.yaml")
@@ -35,6 +57,12 @@ def main() -> None:
     ap.add_argument("--temperature", type=float, default=0.8)
     ap.add_argument("--max-per-type", type=float, default=0.25)
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument(
+        "--batch-size",
+        type=int,
+        default=4,
+        help="prompts per generate() call (GPU holds batch-size x samples sequences); halved on OOM",
+    )
     a = ap.parse_args()
     seed_everything(a.seed)
     items = decision_cases(list(range(0, 64)), DOMAIN_FAMILIES | SAFETY_FAMILIES, seed=a.seed)
@@ -51,9 +79,9 @@ def main() -> None:
     prompts = [g.build_prompt(c.messages, [t.to_openai() for t in c.tools]) for c, _ in items]
     tok = g.tok
     pairs, stats = [], Counter()
-    bs = 16
-    for i in range(0, len(prompts), bs):
-        chunk = prompts[i : i + bs]
+    sizes = [a.batch_size]
+
+    def generate(chunk: list[str]) -> list[str]:
         enc = tok(chunk, return_tensors="pt", padding=True, add_special_tokens=False).to(g.model.device)
         with torch.no_grad():
             out = g.model.generate(
@@ -66,8 +94,17 @@ def main() -> None:
                 eos_token_id=g.eos_ids,
                 pad_token_id=tok.pad_token_id,
             )
-        texts = tok.batch_decode(out[:, enc["input_ids"].shape[1] :], skip_special_tokens=True)
-        for j, (case, chosen) in enumerate(items[i : i + bs]):
+        return tok.batch_decode(out[:, enc["input_ids"].shape[1] :], skip_special_tokens=True)
+
+    def on_oom(new_size: int) -> None:
+        sizes.append(new_size)
+        torch.cuda.empty_cache()
+        print(f"[mine] CUDA out of memory: retrying with batch size {new_size}", flush=True)
+
+    if torch.cuda.is_available():
+        torch.cuda.reset_peak_memory_stats()
+    for i, chunk, texts in generate_with_backoff(generate, prompts, a.batch_size, on_oom):
+        for j, (case, chosen) in enumerate(items[i : i + len(chunk)]):
             seen = set()
             for t in texts[j * a.samples : (j + 1) * a.samples]:
                 t = t.strip()
@@ -124,6 +161,12 @@ def main() -> None:
                 "n_prompts": len(items),
                 "samples": a.samples,
                 "temperature": a.temperature,
+                "seed": a.seed,
+                "batch_size_requested": a.batch_size,
+                "batch_size_final": sizes[-1],
+                "peak_gpu_memory_gib": round(torch.cuda.max_memory_allocated() / 2**30, 3)
+                if torch.cuda.is_available()
+                else None,
                 "stats": dict(stats),
                 "n_train": len(kept) - n_val,
                 "n_validation": n_val,

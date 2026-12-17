@@ -1,0 +1,77 @@
+# Wave-2 recovery (2026-12-17). Replaces 7799418 (mining, CUDA OOM at batch 16), 7799422 (afterok on it, so it can
+# never start), finishes the replicate evaluation cut off by 7799417's walltime, and checks the DDP rank fix.
+# The completed 2-GPU training of 7797748 is kept as is; it is not rerun.
+version: 1
+vars: {}
+jobs:
+- id: w2r-mine-onpolicy
+  experiment: wave2_recovery
+  kind: data
+  script: scripts/experiments/wave2_job.py
+  args: [mine, --mine-run, onpolicy-r2, --mine-batch-size, '4']
+  gpu: {type: l40s, count: 1}
+  time: 04:00:00
+  cpus: 8
+  mem: 64G
+  run_dir: data/processed/preferences/pref_v3_onpolicy
+  done_when: {file: manifest.json}
+  resume: true
+  note: same 3000 prompts, 4 samples, temperature and seed as 7799418; 4 prompts per generate call instead of 16
+- id: w2r-dpo-onpolicy
+  experiment: wave2_recovery
+  kind: train
+  script: scripts/experiments/wave2_job.py
+  args: [dpo, --name, v3onpolicy, --pairs, data/processed/preferences/pref_v3_onpolicy, --betas, '0.1']
+  gpu: {type: l40s, count: 1}
+  time: 06:00:00
+  cpus: 8
+  mem: 64G
+  run_dir: ${TA_ROOT}/runs/eval/w2-dpo-v3onpolicy-b0.1
+  done_when: {file: toolagent_internal/metrics.json}
+  depends_on: [w2r-mine-onpolicy]
+  resume: true
+  note: replacement for 7799422
+- id: w2r-seeds-s44-eval
+  experiment: wave2_recovery
+  kind: eval
+  script: scripts/experiments/wave2_job.py
+  args: [seeds, --rank, '1', --n, '2', --keep-checkpoints]
+  gpu: {type: l40s, count: 1}
+  time: 01:30:00
+  cpus: 8
+  mem: 64G
+  run_dir: ${TA_ROOT}/runs/selection
+  done_when: {file: seeds1.done}
+  resume: true
+  note: seeds 43 and 44 are trained; only seed 44's missing suites and Glaive evaluation run
+- id: w2r-ddp2-smoke
+  experiment: wave2_recovery
+  kind: train
+  script: scripts/experiments/sft_pipeline.py
+  args: [--config, configs/training/recovery/w2r-ddp2-smoke.yaml, --no-eval]
+  config: configs/training/recovery/w2r-ddp2-smoke.yaml
+  gpu: {type: l40s, count: 2}
+  nproc: 2
+  time: 00:20:00
+  cpus: 16
+  mem: 128G
+  run_dir: ${TA_ROOT}/runs/smoke/w2r-ddp2-smoke
+  done_when: {file: summary.json, status: completed}
+  resume: true
+  note: 4-step two-GPU check of the rank-0 cleanup fix (same model and data as 7797748)
+- id: w2r-ddp2gpu-gds
+  experiment: wave2_recovery
+  kind: train
+  script: scripts/experiments/sft_pipeline.py
+  args: [--config, configs/training/recovery/w2r-ddp2gpu-gds.yaml, --no-eval]
+  config: configs/training/recovery/w2r-ddp2gpu-gds.yaml
+  gpu: {type: l40s, count: 2}
+  nproc: 2
+  time: 01:15:00
+  cpus: 16
+  mem: 128G
+  run_dir: ${TA_ROOT}/runs/sft/w2r-ddp2gpu-gds
+  done_when: {file: summary.json, status: completed}
+  resume: true
+  depends_on: [w2r-ddp2-smoke]
+  note: corrected 2-GPU experiment, identical to 7797748 under a new run id

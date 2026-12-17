@@ -1,0 +1,33 @@
+# Recovery rerun of w1-ddp2gpu-gds (2 GPUs, global batch 32, 200 steps)
+data:
+  mixture: generic_domain_safety
+  max_eval_examples: 400
+  max_seq_len: 3072
+description: Recovery rerun of w1-ddp2gpu-gds (2 GPUs, global batch 32, 200 steps)
+experiment: wave2_recovery
+lora:
+  r: 16
+  alpha: 32
+  dropout: 0.05
+method: lora
+model: configs/models/qwen3_4b_instruct_2507.yaml
+output_root: runs/sft
+run_name: w2r-ddp2gpu-gds
+train:
+  bf16: true
+  eval_steps: 1000
+  gradient_accumulation_steps: 2
+  gradient_checkpointing: true
+  group_by_length: true
+  learning_rate: 0.0002
+  logging_steps: 10
+  lr_scheduler_type: cosine
+  num_train_epochs: 1
+  optim: adamw_torch_fused
+  per_device_eval_batch_size: 8
+  per_device_train_batch_size: 8
+  save_steps: 1000
+  save_total_limit: 1
+  seed: 42
+  warmup_ratio: 0.03
+  max_steps: 200

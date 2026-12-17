@@ -67,6 +67,7 @@ def evaluate(run_name: str, adapter: Path, model: str, q4: bool) -> None:
                 RUNS / "benchmark",
                 "--adapter",
                 adapter,
+                "--resume",
                 *extra,
             ]
         )
@@ -109,14 +110,23 @@ def stage_sft(config: str) -> None:
     retain(run_dir)
 
 
+def replicate_seeds(base_name: str, wave1_runs: set[str], n: int) -> list[int]:
+    """The ``n`` replicate seeds this stage owns: the first ones not already covered by a Wave-1 run.
+
+    Deliberately independent of which run directories exist, so a resubmission after a walltime stop finishes the
+    same seeds (training and each evaluation skip what is complete) rather than starting new ones.
+    """
+    return [s for s in (43, 44, 45, 46, 47) if f"{base_name}-s{s}" not in wave1_runs][:n]
+
+
 def stage_seeds(rank: int, n: int) -> None:
     sel = selection()
     src = sel["ranked_4b_configs"][rank]
     cfg = yaml.safe_load((REPO / src).read_text())
     base_name = cfg["run_name"].rsplit("-s4", 1)[0]
-    existing = {p.name for p in (RUNS / "sft").glob(f"{base_name}*")}
-    seeds = [s for s in (43, 44, 45, 46, 47) if f"{base_name}-s{s}" not in existing][:n]
-    for s in seeds:
+    wave1 = {p.stem.removeprefix("w1-") for p in (REPO / "configs/training/wave1").glob("*.yaml")}
+    wave1_runs = {f"w1-{name}" for name in wave1}
+    for s in replicate_seeds(base_name, wave1_runs, n):
         c = dict(cfg)
         c["run_name"] = f"{base_name}-s{s}"
         c["train"] = {**cfg["train"], "seed": s}
@@ -205,9 +215,9 @@ def stage_grpo(preset: str, steps: int) -> None:
     retain(run_dir)
 
 
-def stage_mine() -> None:
+def stage_mine(run_name: str, batch_size: int) -> None:
     _run, sft_adapter, model, q4 = selected("4b")
-    out = REPO / "data/processed/preferences" / "onpolicy"
+    out = REPO / "data/processed/preferences" / run_name
     if not (out / "manifest.json").exists():
         sh(
             [
@@ -222,6 +232,8 @@ def stage_mine() -> None:
                 "3000",
                 "--samples",
                 "4",
+                "--batch-size",
+                str(batch_size),
                 *(["--load-in-4bit"] if q4 else []),
             ]
         )
@@ -288,8 +300,13 @@ def main() -> None:
     ap.add_argument("--model-size", default="4b", choices=["4b", "0.5b"])
     ap.add_argument("--max-pairs", type=int, default=4000)
     ap.add_argument("--preset", nargs="+")
+    ap.add_argument("--mine-run", default="onpolicy-r2", help="output directory name of the mining run")
+    ap.add_argument("--mine-batch-size", type=int, default=4)
     ap.add_argument("--steps", type=int, default=300)
+    ap.add_argument("--keep-checkpoints", action="store_true", help="never prune checkpoints (recovery runs)")
     a = ap.parse_args()
+    if a.keep_checkpoints:
+        os.environ["TA_DISK_BUDGET_GB"] = "inf"
     if a.stage == "data":
         stage_data()
     elif a.stage == "promote":
@@ -300,7 +317,7 @@ def main() -> None:
         stage_seeds(a.rank, a.n)
         (RUNS / "selection" / f"seeds{a.rank}.done").write_text("ok\n")  # queue completion marker
     elif a.stage == "mine":
-        stage_mine()
+        stage_mine(a.mine_run, a.mine_batch_size)
     elif a.stage == "dpo":
         for b in a.betas or [a.beta]:  # several betas = several DPO runs combined in one job (sequential)
             stage_dpo(f"{a.name}-b{b}", a.pairs, b, a.model_size, a.max_pairs)

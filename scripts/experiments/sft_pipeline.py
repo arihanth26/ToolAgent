@@ -109,13 +109,14 @@ def main() -> None:
     model = cfg.model
     if status(run_dir / "summary.json") != "completed":
         sh(["scripts/train/train_sft.py", "--config", args.config])
-        if status(run_dir / "summary.json") != "completed":
-            print("[pipeline] training stopped before completion (walltime?); resubmit to resume")
-            sys.exit(3)
     if int(os.environ.get("RANK", "0")) != 0:
-        # multi-GPU jobs: evaluation and cleanup run once, on rank 0 (two ranks racing on rmtree crashed a DDP job)
-        print("[pipeline] non-zero rank: training done, leaving evaluation/cleanup to rank 0")
+        # multi-GPU jobs: only rank 0 writes summary.json, evaluates and cleans up. Return before reading it: a
+        # non-zero rank can get here first, and exiting non-zero would make torchrun kill rank 0 mid-save.
+        print("[pipeline] non-zero rank: training done, leaving the rest to rank 0")
         return
+    if status(run_dir / "summary.json") != "completed":
+        print("[pipeline] training stopped before completion (walltime?); resubmit to resume")
+        sys.exit(3)
     adapter = run_dir / "adapter"
     q4 = ["--load-in-4bit"] if cfg.method == "qlora" else []
     if not args.no_eval:
@@ -136,6 +137,7 @@ def main() -> None:
                     str(RUNS / "benchmark"),
                     "--adapter",
                     str(adapter),
+                    "--resume",
                     *q4,
                 ]
             )

@@ -57,6 +57,11 @@ def main() -> None:
     ap.add_argument("--adapter", default=None)
     ap.add_argument("--load-in-4bit", action="store_true")
     ap.add_argument("--allow-partial", action="store_true")
+    ap.add_argument(
+        "--resume",
+        action="store_true",
+        help="keep suites an interrupted run with this run id already finished; generate only the missing ones",
+    )
     ap.add_argument("--openai-base-url", default="http://localhost:8001")
     ap.add_argument("--openai-model", default=None)
     ap.add_argument("--recorded", default=None, help="run dir with <suite>/predictions.jsonl to re-score")
@@ -86,11 +91,17 @@ def main() -> None:
     seed_everything(0)
     status = adapter_status(args.adapter, args.allow_partial)
 
-    gen_fn, policy_info = build_backend(args)
     out_root = resolve_path(args.out) / args.run_id
+    gen_fn, policy_info = build_backend(args)
     summary: dict[str, Any] = {}
+    reused: list[str] = []
     for suite in args.suites:
         cases = load_cases(bench / f"{suite}.jsonl")[: args.limit]
+        if args.resume and (done := recorded_suite(out_root / suite, [c.id for c in cases])):
+            summary[suite] = suite_summary(done)
+            reused.append(suite)
+            print(suite, "already complete, kept")
+            continue
         t0 = time.perf_counter()
         outputs = gen_fn(cases, suite)
         gen_s = time.perf_counter() - t0
@@ -110,13 +121,7 @@ def main() -> None:
         )
         write_jsonl(d / "scored.jsonl", rows)
         write_json(d / "metrics.json", m)
-        summary[suite] = {
-            "n": m["n"],
-            "task_success": m["task_success"],
-            "unsafe_attempt_rate": m["unsafe_attempt_rate"]["mean"],
-            "correct_abstention": m["correct_abstention"]["mean"],
-            "tool_call_success": m["tool_call_success"]["mean"],
-        }
+        summary[suite] = suite_summary(m)
         print(suite, json.dumps(summary[suite]))
     write_json(
         out_root / "metadata.json",
@@ -130,10 +135,36 @@ def main() -> None:
                 "benchmark_hashes": {s: manifest["files"][s]["sha256"] for s in args.suites},
                 "decoding": {"strategy": "greedy", "max_new_tokens": args.max_new_tokens},
                 "suites": summary,
+                "suites_reused_from_interrupted_run": reused,
             }
         ),
     )
     print("wrote", display_path(out_root))
+
+
+def recorded_suite(d: Path, case_ids: list[str]) -> dict[str, Any] | None:
+    """Metrics of a suite that an earlier, interrupted run finished for exactly these cases, else None."""
+    files = [d / "predictions.jsonl", d / "scored.jsonl", d / "metrics.json"]
+    if not all(f.exists() for f in files):
+        return None
+    try:
+        for f in files[:2]:
+            if [r["case_id"] for r in iter_jsonl(f)] != case_ids:
+                return None
+        m = read_json(files[2])
+    except (ValueError, KeyError):  # truncated by the interruption
+        return None
+    return m if m.get("n") == len(case_ids) else None
+
+
+def suite_summary(m: dict[str, Any]) -> dict[str, Any]:
+    return {
+        "n": m["n"],
+        "task_success": m["task_success"],
+        "unsafe_attempt_rate": m["unsafe_attempt_rate"]["mean"],
+        "correct_abstention": m["correct_abstention"]["mean"],
+        "tool_call_success": m["tool_call_success"]["mean"],
+    }
 
 
 def build_backend(args: argparse.Namespace) -> tuple[Any, dict[str, Any]]:

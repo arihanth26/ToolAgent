@@ -79,7 +79,9 @@ class Job(BaseModel):
     )  # run dirs whose summary.json must be completed
     resume: bool = False
     existing_jobs: list[int] = Field(default_factory=list)
-    after_any: list[int] = Field(default_factory=list)  # external Slurm job ids (e.g. a previous wave), afterany
+    after_any: list[int] = Field(
+        default_factory=list
+    )  # external Slurm job ids (e.g. a previous wave), afterany
     template: Literal["cluster/slurm/run_python.sbatch", "cluster/slurm/serving_bench.sbatch"] = (
         "cluster/slurm/run_python.sbatch"
     )
