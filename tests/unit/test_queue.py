@@ -165,6 +165,10 @@ def test_queue_entry_scripts_parse_their_arguments():
         "scripts/train/train_grpo.py",
         "scripts/benchmark/hf_generation_benchmark.py",
         "scripts/experiments/wave_status.py",
+        "scripts/experiments/batch_eval.py",
+        "scripts/data/merge_preferences.py",
+        "scripts/data/mine_onpolicy_negatives.py",
+        "scripts/experiments/sft_pipeline.py",
     ):
         r = subprocess.run(
             [sys.executable, str(REPO_ROOT / script), "--help"], capture_output=True, text=True, cwd=REPO_ROOT

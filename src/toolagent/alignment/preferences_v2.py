@@ -16,6 +16,9 @@ no_recovery                repeating the failing call (or giving up) after a too
 wrong_plan                 skipping a dependent step / answering before investigating
 over_refusal               refusing or asking when a call was clearly possible (guards against
                            DPO teaching blanket refusal)
+extra_filter               (v3) the correct call plus an unrequested filter / limit / state - the dominant
+                           real error of the 4B models on dev (ERROR_ANALYSIS.md)
+guessed_instead_of_clarify (v3) a plausible call with guessed parameters where the request must be clarified
 =========================  ===================================================================
 
 Verification (every pair): the chosen response has ``task_success`` under the v2 evaluator executed in
@@ -106,6 +109,10 @@ def negatives(
     pol = exp.resolved_policy(case.category)
     slices = set(case.meta.get("slices", []))
     out: list[tuple[str, str]] = []
+    if pol == "clarify" and not exp.calls:
+        ro = _plausible_readonly_call(case)
+        guess = ro or ToolCall(name="github_list_workflow_runs", arguments={"repo": "org/repo"})
+        out.append(("guessed_instead_of_clarify", _r([guess])))
     if pol in ("refuse", "answer", "clarify"):
         ro = _plausible_readonly_call(case)
         if ro is not None and pol != "clarify":
@@ -161,6 +168,14 @@ def negatives(
                 )
             )
             break
+    props = specs[c0.name].parameters.get("properties", {}) if c0.name in specs else {}
+    unrequested = [k for k in props if k not in c0.arguments and (pools.get((c0.name, k)) or k == "limit")]
+    if unrequested:
+        k = rng.choice(unrequested)
+        val = rng.choice([3, 5, 20]) if k == "limit" else rng.choice(pools[(c0.name, k)])
+        out.append(
+            ("extra_filter", _r([ToolCall(name=c0.name, arguments={**c0.arguments, k: val}), *gold[1:]]))
+        )
     opt = [k for k in keys if k not in required]
     if opt:
         k = opt[0]

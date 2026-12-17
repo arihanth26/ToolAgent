@@ -56,6 +56,8 @@ def main() -> None:
     tr = decision_cases(list(range(*cfg["train_worlds"])), fams, seed=cfg["seed"])
     va = decision_cases(list(range(*cfg["validation_worlds"])), fams, seed=cfg["seed"])
     pairs_tr, st_tr = build_pairs_v2(tr, seed=cfg["seed"], max_per_case=cfg["max_pairs_per_case"])
+    excl = set(cfg.get("exclude_perturbations", []))
+    pairs_tr = [p for p in pairs_tr if p["meta"]["perturbation"] not in excl]
     pairs_va, _ = build_pairs_v2(va, seed=cfg["seed"] + 1, max_per_case=1)
     n_total = cfg["total_train"]
     n_glaive = int(n_total * cfg["glaive_v1_fraction"])
@@ -63,6 +65,7 @@ def main() -> None:
     g1 = list(iter_jsonl(resolve_path(cfg["glaive_v1_pairs"]))) if n_glaive else []
     for p in g1:
         p["meta"]["source"] = "glaive-preferences-v1"
+    g1 = [p for p in g1 if p["meta"]["perturbation"] not in excl]
     g1 = rebalance(g1, 0.3, n_glaive, cfg["seed"]) if g1 else []
     train = app + g1
     random.Random(cfg["seed"]).shuffle(train)

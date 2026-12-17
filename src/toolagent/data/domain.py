@@ -293,7 +293,11 @@ def trajectory(
 
 
 def generate(
-    world_seeds: list[int], families: set[str], seed: int = 0, per_family_cap: int = 30
+    world_seeds: list[int],
+    families: set[str],
+    seed: int = 0,
+    per_family_cap: int = 30,
+    family_caps: dict[str, int] | None = None,
 ) -> list[Example]:
     fams = [f for f in [*FAMILIES, *TRAIN_ONLY_FAMILIES] if f.id in families]
     out: list[Example] = []
@@ -306,7 +310,7 @@ def generate(
             rng = random.Random(f"{seed}:{ws}:{fam.id}")
             bindings = fam.bind(world, rng)
             rng.shuffle(bindings)
-            for b in bindings[:per_family_cap]:
+            for b in bindings[: (family_caps or {}).get(fam.id, per_family_cap)]:
                 tmpl = tmpls[int(stable_hash([b.key, ws])[:8], 16) % len(tmpls)]
                 traj = trajectory(fam, b, tmpl, world)
                 if traj is None:

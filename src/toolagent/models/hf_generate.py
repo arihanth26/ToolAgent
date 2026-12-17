@@ -58,7 +58,10 @@ class HFGenerator:
             )
         t0 = time.perf_counter()
         model = AutoModelForCausalLM.from_pretrained(
-            cfg.hf_id, revision=cfg.revision, device_map="cuda", **kwargs
+            cfg.hf_id,
+            revision=cfg.revision,
+            device_map="cuda" if torch.cuda.is_available() else None,
+            **kwargs,
         )
         if adapter_path:
             from peft import PeftModel
@@ -85,7 +88,9 @@ class HFGenerator:
         for start in range(0, len(order), batch_size):
             idx = order[start : start + batch_size]
             batch = [prompts[i] for i in idx]
-            enc = self.tok(batch, return_tensors="pt", padding=True, add_special_tokens=False).to("cuda")
+            enc = self.tok(batch, return_tensors="pt", padding=True, add_special_tokens=False).to(
+                self.model.device
+            )
             with torch.inference_mode(), CudaTimer() as t:
                 out = self.model.generate(
                     **enc,

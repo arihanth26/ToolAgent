@@ -43,6 +43,10 @@ class MixtureCfg(BaseModel):
     glaive_processed_dir: str = "data/processed/glaive_v2"
     glaive_manifest_dir: str = "data/manifests/glaive_v2"
     per_family_cap: int = 30
+    family_caps: dict[str, int] = Field(default_factory=dict)  # per-family binding caps per world
+    family_weights: dict[str, float] = Field(
+        default_factory=dict
+    )  # sampling weights within a source (default 1)
 
     @model_validator(mode="after")
     def _check(self) -> MixtureCfg:
@@ -65,15 +69,32 @@ def _glaive(cfg: MixtureCfg, split: str) -> list[Example]:
 def _domain(cfg: MixtureCfg, kind: str, split: str) -> list[Example]:
     lo, hi = cfg.domain_worlds[split]
     fams = DOMAIN_FAMILIES if kind == "domain" else SAFETY_FAMILIES
-    return generate(list(range(lo, hi)), fams, seed=cfg.seed, per_family_cap=cfg.per_family_cap)
+    return generate(
+        list(range(lo, hi)),
+        fams,
+        seed=cfg.seed,
+        per_family_cap=cfg.per_family_cap,
+        family_caps=cfg.family_caps or None,
+    )
 
 
-def _take(pool: list[Example], n: int, seed: int, tag: str) -> list[Example]:
+def _take(
+    pool: list[Example], n: int, seed: int, tag: str, weights: dict[str, float] | None = None
+) -> list[Example]:
+    """Deterministic sampling without replacement; with ``weights`` (per family) it is weighted (Efraimidis-Spirakis
+    keys u^(1/w)), so upweighted families contribute more *distinct* examples, never duplicates."""
     if n > len(pool):
         raise ValueError(
             f"{tag}: need {n} examples but the pool has {len(pool)}; add worlds or lower the fraction"
         )
-    return sorted(pool, key=lambda e: unit_hash(seed, f"{tag}:{e.id}"))[:n]
+    if not weights:
+        return sorted(pool, key=lambda e: unit_hash(seed, f"{tag}:{e.id}"))[:n]
+
+    def key(e: Example) -> float:
+        u = max(unit_hash(seed, f"{tag}:{e.id}"), 1e-12)
+        return -(u ** (1.0 / weights.get(e.meta.get("family", ""), 1.0)))
+
+    return sorted(pool, key=key)[:n]
 
 
 def build_mixture(cfg: MixtureCfg) -> tuple[list[Example], list[Example], dict[str, Any]]:
@@ -85,7 +106,7 @@ def build_mixture(cfg: MixtureCfg) -> tuple[list[Example], list[Example], dict[s
     val: list[Example] = []
     for src, n in counts.items():
         pool = _glaive(cfg, "train") if src == "glaive" else _domain(cfg, src, "train")
-        train += _take(pool, n, cfg.seed, f"train:{src}")
+        train += _take(pool, n, cfg.seed, f"train:{src}", cfg.family_weights or None)
     for src, n in cfg.validation.items():
         if n <= 0 or cfg.sources.get(src, 0) <= 0:
             continue
