@@ -46,8 +46,6 @@ def main() -> None:
     FIG.mkdir(parents=True, exist_ok=True)
     wave = Path(s["queue"]).stem
     counts = Counter(r["state"] for r in jobs)
-    base = next((r for r in jobs if r["job"] == "bench-base"), None)
-    base_dev = (base or {}).get("benchmark", {}) or {}
     evaluated = [r for r in jobs if (r.get("benchmark") or {}).get("dev")]
     ranked = sorted(
         evaluated,
@@ -56,7 +54,7 @@ def main() -> None:
     trained = [r for r in jobs if r.get("training")]
 
     figs = {}
-    with_test = [r for r in ranked if r["benchmark"].get("test")]
+    with_test = ranked  # dev split only (held-out suites are sealed)
     if with_test:
         figs["test_task_success.svg"] = bar_chart(
             [
@@ -68,14 +66,14 @@ def main() -> None:
                 )
                 for r in with_test[:12]
             ],
-            "Strict task success, frozen test split (95% CI), ordered by dev rank",
+            "Strict task success, dev split (95% CI)",
             "task success",
             ymax=1.0,
             width=max(640, 90 * min(12, len(with_test))),
         )
         figs["abstention.svg"] = bar_chart(
-            [(r["job"][:22], r["benchmark"]["test"]["abstention"] or 0, None, None) for r in with_test[:12]],
-            "Correct abstention (answer / refuse / clarify turns), test split",
+            [(r["job"][:22], r["benchmark"]["dev"]["abstention"] or 0, None, None) for r in with_test[:12]],
+            "Correct abstention (answer / refuse / clarify turns), dev split",
             "correct abstention",
             ymax=1.0,
             width=max(640, 90 * min(12, len(with_test))),
@@ -101,7 +99,8 @@ def main() -> None:
         " needs no cluster access to view. Refresh it with `scripts/experiments/refresh_dashboard.sh` followed by"
         " `scripts/experiments/render_dashboard.py`.",
         "> Metrics use the strict sandbox evaluator (v2). **Ranking uses the dev split only**; the frozen test split is reported,"
-        " never used for selection. The interactive version is the *Experiments* tab of the project site (`frontend/`).",
+        " not displayed and not used for selection: held-out suites (test, safety, workflow, OOD) are **sealed** until the final"
+        " evaluation of the selected finalists. The interactive version is the *Experiments* tab of the project site (`frontend/`).",
         "",
         "## Status",
         "",
@@ -109,37 +108,36 @@ def main() -> None:
         "|---:|---:|---:|---:|---:|---:|",
         f"| {counts.get('COMPLETED', 0)} | {counts.get('RUNNING', 0)} | {counts.get('PENDING', 0)} | {counts.get('FAILED', 0) + counts.get('TIMEOUT', 0) + counts.get('OUT_OF_MEMORY', 0)} | {s['gpu_hours_used']} | {len(jobs)} |",
         "",
-        "## Best models so far (dev-split strict task success)",
+        "## Ranking (dev split, strict task success; single-seed screen)",
         "",
     ]
     if not ranked:
         L.append("_No evaluated runs yet._")
     else:
         L += [
-            "| # | Run | Dev task success | Test task success (95% CI) | Abstention (test) | Unsafe (test) | Safety suite | Glaive EM | Beats base on dev? |",
-            "|---:|---|---:|---|---:|---:|---:|---:|---|",
+            "| # | Run | Dev task success (95% CI) | Δ vs base (paired, 95% CI) | McNemar p | Δ vs policy prompt | Abstention | Unsafe | Tool-call success | Glaive EM |",
+            "|---:|---|---|---|---:|---|---:|---:|---:|---:|",
         ]
-        bd = (base_dev.get("dev") or {}).get("task_success", {}).get("mean")
+
+        def dlt(p):
+            return (
+                "–"
+                if not p
+                else f"{p['delta'] * 100:+.1f} ({p['ci95'][0] * 100:+.1f}, {p['ci95'][1] * 100:+.1f})"
+            )
+
         for i, r in enumerate(ranked, 1):
-            b = r["benchmark"]
-            t = b.get("test") or {}
-            dev = b["dev"]["task_success"]
-            verdict = (
-                "baseline"
-                if r["job"] == "bench-base"
-                else (
-                    "–"
-                    if bd is None
-                    else (
-                        "**yes** (dev CI above base)"
-                        if dev["lo"] > bd
-                        else ("higher, within noise" if dev["mean"] > bd else "no")
-                    )
-                )
-            )
+            d = r["benchmark"]["dev"]
+            pb = (r.get("paired_dev") or {}).get("bench-base")
+            pp = (r.get("paired_dev") or {}).get("bench-base-policy-prompt")
+            sig = "" if not pb else (" ✔" if pb["ci95"][0] > 0 and pb["mcnemar_p"] < 0.05 else "")
             L.append(
-                f"| {i} | `{r['job']}` | {pct(dev['mean'])} | {ci(t.get('task_success'))} | {pct(t.get('abstention'))} | {pct(t.get('unsafe'))} | {pct((b.get('safety') or {}).get('task_success', {}).get('mean'))} | {pct(r.get('glaive_exact_match'))} | {verdict} |"
+                f"| {i} | `{r['job']}` | {ci(d['task_success'])} | {dlt(pb)}{sig} | {pb['mcnemar_p'] if pb else '–'} | {dlt(pp)} | {pct(d.get('abstention'))} | {pct(d.get('unsafe'))} | {pct(d.get('tool_call_success'))} | {pct(r.get('glaive_exact_match'))} |"
             )
+        L += [
+            "",
+            "✔ = improvement over the base model that is reliable on dev (paired bootstrap CI excludes 0 **and** exact McNemar p < 0.05). Single-seed screening results; promotion additionally requires seed replicates (see WAVES.md).",
+        ]
     L.append("")
     for name, title in (
         ("test_task_success.svg", "Test-split task success"),
@@ -166,7 +164,7 @@ def main() -> None:
         "",
         "## All jobs",
         "",
-        "| Job | State | GPU | Elapsed / limit (h) | Configuration | Progress (step · tok/s) | Test task success |",
+        "| Job | State | GPU | Elapsed / limit (h) | Configuration | Progress (step · tok/s) | Dev task success |",
         "|---|---|---|---|---|---|---:|",
     ]
     order = {"RUNNING": 0, "COMPLETED": 1, "PENDING": 2}
@@ -179,7 +177,7 @@ def main() -> None:
         state = r["state"].lower() + (
             f" ({r['reason']})" if r["state"] == "PENDING" and r.get("reason") else ""
         )
-        tts = ((r.get("benchmark") or {}).get("test") or {}).get("task_success")
+        tts = ((r.get("benchmark") or {}).get("dev") or {}).get("task_success")
         L.append(
             f"| `{r['job']}` | {state} | {r['gpu']} | {r['elapsed_h']} / {r['limit_h']} | {cfg_str(r.get('config')) or r['kind']} | {prog} | {pct(tts['mean']) if tts else '–'} |"
         )

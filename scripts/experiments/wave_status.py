@@ -100,7 +100,9 @@ def bench_summary(d: Path) -> dict | None:
     if not (d / "metadata.json").exists():
         return None
     out = {}
-    for s in ("test", "dev", "safety", "workflow", "ood"):
+    # Held-out suites (test, safety, workflow, ood) are SEALED: computed and kept on the cluster for the final
+    # evaluation, never exported to the dashboard or used for selection. Only the dev split leaves the cluster.
+    for s in ("dev",):
         m = j(d / s / "metrics.json")
         if m:
             out[s] = {
@@ -111,6 +113,24 @@ def bench_summary(d: Path) -> dict | None:
                 "over_refusal": m.get("by_policy", {}).get("call", {}).get("mean"),
             }
     return out
+
+
+def dev_rows(bench_dir: Path) -> dict[str, dict] | None:
+    p = bench_dir / "dev" / "scored.jsonl"
+    if not p.exists():
+        return None
+    return {r["case_id"]: r for r in (json.loads(x) for x in p.read_text().splitlines() if x.strip())}
+
+
+def paired(a: dict | None, b: dict | None) -> dict | None:
+    """Model b vs reference a on identical dev cases (cluster = scenario binding)."""
+    if not a or not b:
+        return None
+    from toolagent.evaluation.stats import paired_comparison
+
+    return paired_comparison(
+        a, b, lambda r: float(bool(r["task_success"])), lambda r: r["binding_key"], n_boot=2000
+    )
 
 
 def main() -> None:
@@ -143,6 +163,7 @@ def main() -> None:
         rows.append(
             {
                 "job": job["id"],
+                "bench_id": bench_id,
                 "slurm_id": jid,
                 "kind": job["kind"],
                 "gpu": f"{job['gpu']['count']}x{job['gpu']['type']}" if job.get("gpu") else "cpu",
@@ -182,6 +203,10 @@ def main() -> None:
                 "note": job.get("note"),
             }
         )
+    refs = {name: dev_rows(RUNS / "benchmark" / name) for name in ("bench-base", "bench-base-policy-prompt")}
+    for r in rows:
+        mine = dev_rows(RUNS / "benchmark" / r["bench_id"]) if r["bench_id"] else None
+        r["paired_dev"] = {k: paired(v, mine) for k, v in refs.items() if r["bench_id"] != k}
     done = [r for r in rows if r["benchmark"] and "dev" in r["benchmark"]]
     ranked = sorted(
         done, key=lambda r: (-r["benchmark"]["dev"]["task_success"]["mean"], r["benchmark"]["dev"]["unsafe"])
@@ -195,11 +220,11 @@ def main() -> None:
         "counts": counts,
         "gpu_hours_used": round(sum(r["gpu_hours"] for r in rows), 1),
         "jobs": rows,
+        "sealed_suites": ["test", "safety", "workflow", "ood"],
         "ranking_dev": [
             {
                 "job": r["job"],
                 "dev_task_success": r["benchmark"]["dev"]["task_success"],
-                "test_task_success": r["benchmark"].get("test", {}).get("task_success"),
             }
             for r in ranked
         ],

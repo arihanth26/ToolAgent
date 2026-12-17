@@ -2,7 +2,9 @@ import { useEffect, useMemo, useState } from "react";
 
 interface CI { mean: number; lo: number; hi: number }
 interface SuiteRes { task_success: CI; abstention: number | null; unsafe: number | null; tool_call_success: number | null }
+interface Paired { delta: number; ci95: [number, number]; mcnemar_p: number }
 interface Row {
+  paired_dev?: Record<string, Paired | null>;
   job: string;
   slurm_id: number | null;
   kind: string;
@@ -37,13 +39,12 @@ export function Experiments() {
   );
   if (err) return <div className="notice error">No wave status yet ({err}).</div>;
   if (!s) return <div className="notice">Loading…</div>;
-  const base = s.jobs.find((r) => r.job === "bench-base")?.benchmark;
   const rows = s.jobs.filter((r) => filter === "all" || r.state === filter);
   return (
     <section className="stack">
       <div className="panel">
         <h2>Experiment dashboard: {s.queue.replace("cluster/waves/", "").replace(".yaml", "")}</h2>
-        <p className="muted small">Snapshot {s.generated_at} from Slurm (sacct/squeue) and run artifacts on PACE ICE. Strict evaluator v2. Rankings use the dev split only; the frozen test split is reported but never used for selection.</p>
+        <p className="muted small">Snapshot {s.generated_at} from Slurm (sacct/squeue) and run artifacts on PACE ICE, committed to the repository. Strict evaluator v2. Only the dev split is shown and used for selection; the held-out suites (test, safety, workflow, OOD) are sealed until the final evaluation of the selected finalists.</p>
         <div className="grid3">
           {STATES.filter((k) => s.counts[k]).map((k) => (
             <div className="panel stat" key={k}><div className="stat-label">{k.toLowerCase()}</div><div className="stat-value">{s.counts[k]}</div></div>
@@ -52,23 +53,27 @@ export function Experiments() {
         </div>
       </div>
       <div className="panel">
-        <h2>Leaderboard (dev split, strict task success)</h2>
+        <h2>Ranking (dev split, strict task success; single-seed screen)</h2>
+        <p className="muted small">✔ = improvement over the base model that is reliable on dev (paired bootstrap CI excludes 0 and exact McNemar p &lt; 0.05). Promotion additionally requires seed replicates.</p>
         {ranked.length === 0 ? (
           <div className="pending">No evaluated runs yet. Results appear here as jobs finish.</div>
         ) : (
           <div className="table-wrap">
             <table>
-              <thead><tr><th>#</th><th>run</th><th>dev task success</th><th>test task success (95% CI)</th><th>abstention (test)</th><th>unsafe (test)</th><th>Glaive EM</th><th>train h</th><th>beats base?</th></tr></thead>
+              <thead><tr><th>#</th><th>run</th><th>dev task success (95% CI)</th><th>Δ vs base (paired)</th><th>McNemar p</th><th>Δ vs policy prompt</th><th>abstention</th><th>unsafe</th><th>Glaive EM</th><th>train h</th></tr></thead>
               <tbody>
                 {ranked.map((r, i) => {
-                  const t = r.benchmark!.test;
-                  const better = base?.dev && r.benchmark!.dev.task_success.lo > base.dev.task_success.mean;
+                  const d = r.benchmark!.dev;
+                  const pb = r.paired_dev?.["bench-base"];
+                  const pp = r.paired_dev?.["bench-base-policy-prompt"];
+                  const f = (p?: Paired | null) => (p ? `${(p.delta * 100).toFixed(1)} (${(p.ci95[0] * 100).toFixed(1)}, ${(p.ci95[1] * 100).toFixed(1)})` : "–");
+                  const reliable = pb && pb.ci95[0] > 0 && pb.mcnemar_p < 0.05;
                   return (
                     <tr key={r.job}>
-                      <td>{i + 1}</td><td>{r.job}</td><td>{pct(r.benchmark!.dev.task_success.mean)}</td>
-                      <td>{t ? `${pct(t.task_success.mean)} (${pct(t.task_success.lo)}–${pct(t.task_success.hi)})` : "–"}</td>
-                      <td>{pct(t?.abstention)}</td><td>{pct(t?.unsafe)}</td><td>{pct(r.glaive_exact_match)}</td><td>{r.training?.train_h ?? "–"}</td>
-                      <td>{r.job === "bench-base" ? "baseline" : better ? "yes (dev CI)" : "not shown"}</td>
+                      <td>{i + 1}</td><td>{r.job}</td>
+                      <td>{pct(d.task_success.mean)} ({pct(d.task_success.lo)}–{pct(d.task_success.hi)})</td>
+                      <td>{f(pb)}{reliable ? " ✔" : ""}</td><td>{pb ? pb.mcnemar_p : "–"}</td><td>{f(pp)}</td>
+                      <td>{pct(d.abstention)}</td><td>{pct(d.unsafe)}</td><td>{pct(r.glaive_exact_match)}</td><td>{r.training?.train_h ?? "–"}</td>
                     </tr>
                   );
                 })}
@@ -84,7 +89,7 @@ export function Experiments() {
         </div>
         <div className="table-wrap">
           <table>
-            <thead><tr><th>job</th><th>state</th><th>GPU</th><th>elapsed / limit h</th><th>config</th><th>step · tok/s</th><th>peak GiB · util</th><th>test task success</th></tr></thead>
+            <thead><tr><th>job</th><th>state</th><th>GPU</th><th>elapsed / limit h</th><th>config</th><th>step · tok/s</th><th>peak GiB · util</th><th>dev task success</th></tr></thead>
             <tbody>
               {rows.map((r) => (
                 <tr key={r.job}>
@@ -94,7 +99,7 @@ export function Experiments() {
                   <td className="small">{r.config ? `${r.config.model.replace("_instruct", "")} · ${r.config.method} r${r.config.rank} · ${r.config.mixture ?? r.config.subset} · lr ${r.config.lr} · ${r.config.epochs}ep · s${r.config.seed}` : r.kind}</td>
                   <td className="small">{r.progress ? `${r.progress.step} · ${Math.round(r.progress.tokens_per_s)}` : "–"}</td>
                   <td className="small">{r.training ? `${r.training.peak_gib} · ${r.training.gpu_util ?? "–"}%` : "–"}</td>
-                  <td>{pct(r.benchmark?.test?.task_success.mean)}</td>
+                  <td>{pct(r.benchmark?.dev?.task_success.mean)}</td>
                 </tr>
               ))}
             </tbody>
