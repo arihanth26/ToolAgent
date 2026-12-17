@@ -37,6 +37,28 @@ def status(p: Path) -> str | None:
     return json.loads(p.read_text()).get("status") if p.exists() else None
 
 
+def dir_gb(p: Path) -> float:
+    return sum(f.stat().st_size for f in p.rglob("*") if f.is_file()) / 2**30 if p.exists() else 0.0
+
+
+def retain_checkpoint(run_dir: Path) -> None:
+    """Keep the last checkpoint (optimizer state, for continued training) while the project's runs/ stays under
+    TA_DISK_BUDGET_GB (default 15); otherwise delete it. The final adapter (= trained weights), config, summary and
+    metrics are always kept. Non-finalist checkpoints are pruned after promotion (scripts/experiments/prune_checkpoints.py)."""
+    ck = run_dir / "checkpoints"
+    if not ck.exists():
+        return
+    budget = float(os.environ.get("TA_DISK_BUDGET_GB", "15"))
+    used = dir_gb(RUNS)
+    if used <= budget:
+        print(f"[pipeline] kept {ck} (runs/ = {used:.1f} GB <= budget {budget} GB)")
+        return
+    shutil.rmtree(ck)
+    print(
+        f"[pipeline] removed {ck}: runs/ = {used:.1f} GB > budget {budget} GB (adapter, config and metrics kept)"
+    )
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--config", default=None)
@@ -133,10 +155,7 @@ def main() -> None:
                     *q4,
                 ]
             )
-    ck = run_dir / "checkpoints"
-    if ck.exists():
-        shutil.rmtree(ck)
-        print(f"[pipeline] removed {ck} (adapter and metrics kept)")
+    retain_checkpoint(run_dir)
     print(f"[pipeline] {cfg.run_name} done")
 
 
