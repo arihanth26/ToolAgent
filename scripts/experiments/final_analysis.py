@@ -19,7 +19,7 @@ from toolagent.common.io import REPO_ROOT, iter_jsonl, read_json, sha256_file, w
 from toolagent.evaluation.benchmark_eval import business_metrics, score_output, suite_metrics
 from toolagent.evaluation.execution import EVALUATOR_VERSION
 from toolagent.evaluation.runner import load_cases
-from toolagent.evaluation.stats import mcnemar_exact, paired_comparison
+from toolagent.evaluation.stats import cluster_bootstrap_ci, mcnemar_exact, paired_comparison
 
 SELECT = ["dev", "dev2"]
 SEALED = ["test", "safety", "workflow", "ood"]
@@ -47,6 +47,58 @@ SEED_GROUPS = {
     "lora-r16-gds20k": ["w1-lora-r16-gds20k", "-s43", "-s44"],
     "lora-r16-generic-domain-safety": ["w1-lora-r16-generic-domain-safety", "-s43", "-s44"],
     "qlora-r16-generic-domain-safety": ["w1-qlora-r16-generic-domain-safety", "-s43"],
+}
+_L = "w1-lora-r16-"
+# run name -> benchmark directory, for the runs whose benchmark id differs from "bench-<run>"
+BENCH_ALIAS = {
+    "sft-lora-r16-qwen3-4b-p050-a100": "bench-sft-lora-r16-p050",
+    "sft-lora-r16-qwen3-4b-p100": "bench-sft-lora-r16-p100",
+    "sft-qlora-r16-qwen3-4b-p100": "bench-sft-qlora-r16-p100",
+}
+STUDIES = {
+    "Generic data scaling (Glaive 10/25/50/100%)": [
+        "w1-glaive-lora-r16-p010",
+        "w1-glaive-lora-r16-p025",
+        "sft-lora-r16-qwen3-4b-p050-a100",
+        "sft-lora-r16-qwen3-4b-p100",
+    ],
+    "LoRA rank on Glaive 50%": [
+        "w1-glaive-lora-r8-p050",
+        "sft-lora-r16-qwen3-4b-p050-a100",
+        "w1-glaive-lora-r32-p050",
+    ],
+    "Full Glaive: LoRA vs QLoRA": ["sft-lora-r16-qwen3-4b-p100", "sft-qlora-r16-qwen3-4b-p100"],
+    "Schedule and target modules (generic+domain+safety)": [
+        f"{_L}generic-domain-safety",
+        f"{_L}gds-lr1e-4",
+        f"{_L}gds-lr4e-4",
+        f"{_L}gds-2ep",
+        f"{_L}gds-attn",
+    ],
+    "Data mixture (LoRA r16, 10k)": [
+        f"{_L}{m}"
+        for m in (
+            "generic-only",
+            "domain-only",
+            "generic-domain",
+            "domain-safety",
+            "generic-domain-safety",
+            "gds-s10",
+            "gds-s35",
+        )
+    ],
+    "Training examples (generic+domain+safety)": [f"{_L}gds5k", f"{_L}generic-domain-safety", f"{_L}gds20k"],
+    "LoRA rank (generic+domain+safety)": [
+        "w1-lora-r8-gds",
+        f"{_L}generic-domain-safety",
+        "w1-lora-r32-gds",
+        "w1-lora-r64-gds",
+    ],
+    "LoRA vs QLoRA": [
+        f"w1-{m}-{c}"
+        for c in ("r16-generic-only", "r16-generic-domain", "r16-generic-domain-safety", "r32-gds", "r64-gds")
+        for m in ("lora", "qlora")
+    ],
 }
 T975 = {2: 12.706, 3: 4.303, 4: 3.182, 5: 2.776}
 
@@ -241,6 +293,31 @@ def seeds(res: Results) -> dict[str, dict]:
     return out
 
 
+def studies(res: Results, reg: list[dict]) -> dict[str, list[dict]]:
+    """Single-seed factor studies, descriptive only: nothing here is selected on the sealed suites."""
+    by_name = {r["run"]: r for r in reg}
+    out = {}
+    for title, runs in STUDIES.items():
+        rows = []
+        for name in runs:
+            bench = BENCH_ALIAS.get(name, f"bench-{name}")
+            sel, sealed = res.pooled(bench, SELECT), res.pooled(bench, SEALED)
+            r = by_name.get(name, {})
+            rows.append(
+                {
+                    "run": name,
+                    "selection": round(sum(map(ok, sel.values())) / len(sel), 4) if sel else None,
+                    "sealed": cluster_bootstrap_ci(list(sealed.values()), ok, binding) if sealed else None,
+                    "glaive_exact_match": r.get("glaive_exact_match"),
+                    "train_h": r.get("train_h"),
+                    "gpu_total_gib": r.get("gpu_total_gib"),
+                    "peak_gib": r.get("peak_gib"),
+                }
+            )
+        out[title] = rows
+    return out
+
+
 def registry(res: Results) -> list[dict]:
     out = []
     for kind in ("sft", "dpo", "grpo"):
@@ -408,6 +485,36 @@ def markdown(o: dict) -> str:
         L.append(
             f"| `{run}` | {pct(m['task_success']['mean'])} | {pts(m['vs_sft'])} | {m['unsafe_attempts']}/{m['n']} |"
         )
+    if d := o["grpo_vs_dpo"]:
+        L += [
+            "",
+            "## DPO vs GRPO, paired on the sealed suites",
+            "",
+            f"GRPO minus DPO: {100 * d['delta']:+.1f} points [{100 * d['ci95'][0]:+.1f}, {100 * d['ci95'][1]:+.1f}], "
+            f"McNemar p={d['mcnemar_p']:.3f} (uncorrected, one comparison). Verdict for GRPO: {d['verdict']}. "
+            f"GRPO alone was right on {d['b_only_correct']} cases, DPO alone on {d['a_only_correct']}.",
+        ]
+    L += [
+        "",
+        "## Factor studies (one seed each, descriptive)",
+        "",
+        "Training hours are only comparable between rows run on the same GPU (total memory identifies it).",
+    ]
+    for title, rows in o["studies"].items():
+        L += [
+            "",
+            f"### {title}",
+            "",
+            "| Run | dev + dev2 | Sealed (95% CI) | Glaive EM | Train h | GPU GiB | Peak GiB |",
+            "|---|---:|---|---:|---:|---:|---:|",
+        ]
+        for r in rows:
+            s = r["sealed"]
+            L.append(
+                f"| `{r['run']}` | {pct(r['selection'])} | "
+                + (f"{pct(s['mean'])} ({pct(s['lo'])}–{pct(s['hi'])})" if s else "–")
+                + f" | {pct(r['glaive_exact_match'])} | {r['train_h']} | {r['gpu_total_gib']} | {r['peak_gib']} |"
+            )
     L += [
         "",
         "## Ablations (reported, never candidates; sealed suites)",
@@ -440,9 +547,8 @@ def main() -> None:
     everything = SELECT + SEALED
     others = {r.removeprefix("bench-"): r for r in DPO_POOL + GRPO_POOL if r not in (dpo, grpo)}
     others |= {
-        f"{k} seed replicate {s}": f"bench-{k}{s}"
-        for k in ["w1-lora-r16-gds20k"]
-        for s in ("", "-s43", "-s44")
+        f"w1-lora-r16-gds20k (seed {seed})": f"bench-w1-lora-r16-gds20k{suffix}"
+        for seed, suffix in ((42, ""), (43, "-s43"), (44, "-s44"))
     }
     others = {k: v for k, v in others.items() if res.pooled(v, SEALED) is not None}
     o: dict[str, Any] = {
@@ -458,6 +564,7 @@ def main() -> None:
         "per_suite": {k: {s: describe(res, v, [s]) for s in SEALED} for k, v in cands.items()},
         "vs_sft": compare(res, cands, SFT),
         "vs_base": compare(res, cands, "bench-base"),
+        "grpo_vs_dpo": compare(res, {"SFT + GRPO": grpo}, dpo).get("SFT + GRPO") if dpo and grpo else None,
         "glaive": {k: res.glaive(v) for k, v in cands.items()},
         "eval_gpu": {k: res.gpu(v) for k, v in cands.items()},
         "seeds": seeds(res),
@@ -474,6 +581,7 @@ def main() -> None:
     sacct = (res.root / "sacct.psv").read_text().splitlines()
     if sacct:
         write_csv(out / "jobs.csv", list(csv.DictReader(sacct, delimiter="|")))
+    o["studies"] = studies(res, reg)
     write_json(out / "final.json", o)
     write_json(Path(a.dashboard), o | {"registry": reg})
     (out / "RESULTS.md").write_text(markdown(o))

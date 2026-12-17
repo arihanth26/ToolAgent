@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { FinalResults } from "./FinalResults";
 
 interface CI { mean: number; lo: number; hi: number }
 interface SuiteRes { task_success: CI; abstention: number | null; unsafe: number | null; tool_call_success: number | null }
@@ -42,9 +43,10 @@ export function Experiments() {
   const rows = s.jobs.filter((r) => filter === "all" || r.state === filter);
   return (
     <section className="stack">
+      <FinalResults />
       <div className="panel">
         <h2>Experiment dashboard: {s.queue.replace("cluster/waves/", "").replace(".yaml", "")}</h2>
-        <p className="muted small">Snapshot {s.generated_at} from Slurm (sacct/squeue) and run artifacts on PACE ICE, committed to the repository. Strict evaluator v2. Only the dev split is shown and used for selection; the held-out suites (test, safety, workflow, OOD) are sealed until the final evaluation of the selected finalists.</p>
+        <p className="muted small">Snapshot {s.generated_at} from Slurm (sacct/squeue) and run artifacts on PACE ICE, committed to the repository. Strict evaluator v2. This screening snapshot shows the dev split only, which was used for selection; held-out results are in the final evaluation table above.</p>
         <div className="grid3">
           {STATES.filter((k) => s.counts[k]).map((k) => (
             <div className="panel stat" key={k}><div className="stat-label">{k.toLowerCase()}</div><div className="stat-value">{s.counts[k]}</div></div>

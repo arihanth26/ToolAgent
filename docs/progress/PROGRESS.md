@@ -1,6 +1,6 @@
 # Progress tracker
 
-## Phase 2 (2026-12-16): two independent measures
+## Phase 2 (updated 2026-12-17): two independent measures
 
 **A. Engineering readiness.** Implementation, tests, configs, offline validation, documentation, deployment readiness.
 Status values: *verified* (completed and verified), *cpu-tested* (implemented and CPU-tested, awaiting GPU validation),
@@ -14,15 +14,15 @@ Status values: *verified* (completed and verified), *cpu-tested* (implemented an
 | Domain/safety SFT data, 4 mixtures, leakage audits | 8 | verified | 8 | `data/processed/mixtures/*/manifest.json`, `tests/unit/test_domain_data.py` |
 | Preference data v2 (hard negatives, execution-verified) | 5 | verified | 5 | `data/processed/preferences/pref_v2/manifest.json` |
 | SFT pipeline (LoRA/QLoRA, mixtures, per-turn masking) | 8 | verified (GPU in Phase 1, CPU in Phase 2) | 8 | Phase-1 runs, `tests/integration/test_training_cpu.py` |
-| DPO pipeline | 7 | cpu-tested | 6 | reference == SFT check (loss ln 2), drop-in adapter |
-| GRPO pipeline + reward presets | 8 | cpu-tested (no GPU memory/throughput data; vLLM rollouts untested) | 6 | CPU run through TRL, 24 reward-hacking tests, reward analysis |
-| DDP (Experiment 5) | 4 | cpu-tested (gloo; bit-identical to grad accumulation) | 3 | `test_ddp_matches_single_process_gradient_accumulation` |
+| DPO pipeline | 7 | verified (GPU) | 7 | five runs, `reports/experiments/final/registry.csv` |
+| GRPO pipeline + reward presets | 8 | verified (GPU; vLLM rollouts untested) | 7 | four runs, peak 28 GiB, reward saturation logged |
+| DDP (Experiment 5) | 4 | verified (2-GPU run and smoke test) | 4 | jobs 7797747, 7797748, 7812440 |
 | Serving: vLLM launcher, gateway, load tester, HF bench, reports | 8 | partial (mock-backend tested; vLLM never launched; vLLM venv not created) | 5 | `tests/integration/test_serving.py` |
 | Production agent and API (authorization, approvals, traces, 8 workflows) | 7 | verified | 7 | `tests/integration/test_workflows.py` |
 | Portfolio site (7 sections, in-browser sandbox) | 7 | partial (builds and is visually checked; Pages deploys only from `main`) | 6 | `frontend/`, screenshots in the PR |
-| Cluster queue, runbook, collection | 5 | partial (validated offline; not yet exercised on PACE because of the outage) | 4 | `cluster/`, `tests/unit/test_queue.py` |
+| Cluster queue, runbook, collection | 5 | verified (exercised on PACE, with recovery) | 5 | `cluster/waves/`, `reports/experiments/final/JOB_STATUS.md` |
 | Reports and documentation | 6 | verified | 6 | `reports/TECHNICAL_REPORT.md`, `docs/audits/PHASE2_AUDIT.md` |
-| **Total** | **100** | | **91** | **≈ 90% engineering readiness** |
+| **Total** | **100** | | **95** | **≈ 95% engineering readiness** |
 
 **B. Verified scientific completion.** Only completed GPU runs, evaluated checkpoints and reproducible offline findings count.
 Scripts, configs and queued jobs count for nothing.
@@ -31,20 +31,25 @@ Scripts, configs and queued jobs count for nothing.
 |---|---:|---|---:|
 | Benchmark construction and validation (offline, reproducible) | 10 | built, validated, frozen | 10 |
 | Evaluator validity study (v1 false positives, Phase-1 re-score) | 5 | done | 5 |
-| Exp 1: base / SFT / DPO / GRPO | 20 | base + generic SFT on Glaive and the 60-case suite; Phase-2 benchmark runs, DPO and GRPO pending | 8 |
-| Exp 2: LoRA vs QLoRA | 8 | matched-step loss, throughput and memory; full-epoch quality pending | 4 |
-| Exp 3: rank ablation | 6 | r16 only | 2 |
-| Exp 4: data scaling | 6 | 50% only | 2 |
-| Exp 5: 1 vs 2 GPUs | 6 | CPU equivalence of the gradient path only | 1 |
-| Exp 6: inference | 8 | batch-1 HF latency, base vs unmerged adapter | 2 |
-| Exp 7: GRPO reward ablation | 10 | offline reward analysis (CPU) only | 3 |
-| Exp 8: domain adaptation | 12 | mixtures built and audited; no training yet | 1 |
-| Agent workflow evaluation | 4 | Phase-1 model-backed runs (5 workflows, base and SFT) | 2 |
-| Uncommitted reserve (RQ5 small-model study) | 5 | not started | 0 |
-| **Total** | **100** | | **40** |
+| Exp 1: base / SFT / DPO / GRPO | 20 | all evaluated on 471 sealed cases; base rows still to be re-scored with execution-v2.1 | 19 |
+| Exp 2: LoRA vs QLoRA | 8 | full-epoch runs and five paired configurations evaluated | 8 |
+| Exp 3: rank ablation | 6 | r8 / r16 / r32 (Glaive) and r8 to r64 (mixture) evaluated | 6 |
+| Exp 4: data scaling | 6 | 10 / 25 / 50 / 100% evaluated | 6 |
+| Exp 5: 1 vs 2 GPUs | 6 | both trained and measured; corrected 2-GPU rerun not yet verified; communication overhead not measured | 5 |
+| Exp 6: inference | 8 | HF base / unmerged / merged at batch 1, 4, 16; vLLM sweep not run | 4 |
+| Exp 7: GRPO reward ablation | 10 | three of four presets evaluated, ablations at 150 steps instead of 300 | 7 |
+| Exp 8: domain adaptation | 12 | mixtures trained, evaluated, three seeds on key configurations | 12 |
+| Agent workflow evaluation | 4 | workflow suite evaluated for every candidate | 4 |
+| Uncommitted reserve (RQ5 small-model study) | 5 | 0.5B base, SFT and DPO evaluated; no write-up of cost against quality | 4 |
+| **Total** | **100** | | **90** |
 
-**≈ 40% verified scientific completion.** Phase 1's 39% was the share of the *project* milestone. This is the share of the
-*experimental program*, so the two are not the same measure.
+**≈ 90% verified scientific completion.** This measures how much of the planned experimental program has been run and
+evaluated. It does not measure the strength of the conclusions: most ablations have one seed, the benchmark is
+synthetic and near saturation, and no independent human has reviewed it. On-policy DPO was added later and is not part
+of the weighted program.
+
+To reach 100: re-score base (1), verify the 2-GPU rerun (1), vLLM sweep (4), semantic GRPO preset and 300-step
+ablations (3), small-model write-up (1).
 
 
 Weighted milestone accounting for the Phase-1 (≈40%) target. A deliverable counts only when its
@@ -77,6 +82,9 @@ acceptance check passes. *Measured* numbers live in `reports/`; nothing here is 
 | Demo | Frontend foundation with real recorded results | ✔ | `frontend/`, `frontend/public/data/demo.json` |
 
 ## Log
+- **2026-12-17:** Wave 1 and Wave 2 ran on PACE. Recovered: seed-44 evaluation, 2-GPU DDP (rerun running), on-policy
+  mining (rerun running), on-policy DPO (resubmitted). Final analysis under a committed protocol. Details in
+  `reports/experiments/final/`.
 - **2026-12-16 (Phase 2, offline; PACE down for emergency maintenance all day):** audit; evaluator v2; 594-case benchmark;
   domain and safety data; mixtures; preferences v2; DPO and GRPO pipelines verified on CPU; DDP gloo equivalence; serving
   stack; production agent; experiment queue; portfolio site; reports. Jobs 7790577–80 remained queued and unverifiable

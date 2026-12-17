@@ -37,14 +37,16 @@ experiments:
     artifacts: [reports/runs/bench-*, reports/experiments/ANALYSIS.md]
     queue_jobs: [bench-base, bench-sft-generic-p050, select-sft, dpo-beta0.05, dpo-beta0.1, dpo-beta0.3, bench-dpo-beta0.1, grpo-execution-safety]
     status: in_progress
-    readiness: implemented_cpu_tested_awaiting_gpu
+    result_summary: "Sealed: base 73.5, selected SFT 91.3, DPO 91.9, GRPO 94.1. Pending: on-policy DPO and base re-score."
+    final_results: [reports/experiments/final/RESULTS.md, reports/experiments/final/COMPARISONS.md, reports/experiments/final/registry.csv]
+    readiness: completed_verified
     runs:
       - {id: base, config: null, status: completed, results: reports/baseline/baseline-qwen3-4b-2507, slurm_job: 7788756, gpu: A40}
       - {id: sft-lora-r16-p050-a100, config: configs/training/sft_lora_qwen3_4b_p050.yaml, status: completed, slurm_job: 7789605, gpu: A100,
          results: reports/experiments/exp1_base_vs_sft, note: "50% subset; run on A100 to finish before a cluster maintenance window"}
-      - {id: sft-lora-r16-p100, config: configs/training/sft_lora_qwen3_4b.yaml, status: in_progress, slurm_job: "7788757 -> resume 7790577, eval 7790579", gpu: A40}
-      - {id: sft-dpo, config: configs/training/dpo_qwen3_4b_beta0.1.yaml, status: planned, note: "beta sweep 0.05/0.1/0.3"}
-      - {id: sft-grpo, config: configs/training/grpo_qwen3_4b_execution_safety.yaml, status: planned}
+      - {id: sft-lora-r16-p100, config: configs/training/sft_lora_qwen3_4b.yaml, status: completed, slurm_job: "7788757 -> resume 7790577, eval 7790579", gpu: A40, results: reports/experiments/final/registry.csv}
+      - {id: sft-dpo, config: configs/training/dpo_qwen3_4b_beta0.1.yaml, status: completed, note: "beta sweep 0.05/0.1/0.3", results: reports/experiments/final/registry.csv}
+      - {id: sft-grpo, config: configs/training/grpo_qwen3_4b_execution_safety.yaml, status: completed, results: reports/experiments/final/registry.csv}
   - id: exp2_lora_vs_qlora
     title: LoRA vs QLoRA
     question: Quality, peak memory, throughput and wall-clock trade-off of 4-bit NF4 base weights
@@ -58,15 +60,17 @@ experiments:
     acceptance: full-epoch runs completed and evaluated on identical cases
     artifacts: [reports/sft/sft-lora-r16-qwen3-4b-p100, reports/sft/sft-qlora-r16-qwen3-4b-p100]
     queue_jobs: [sft-lora-p100, sft-qlora-p100, eval-lora-p100, eval-qlora-p100, bench-sft-lora-p100, bench-sft-qlora-p100]
-    status: in_progress
-    readiness: completed_verified   # pipeline verified in Phase 1 (smoke + matched-step partial runs); full-epoch results pending
+    status: completed
+    result_summary: "QLoRA 0.6 to 2.1 points below LoRA over five configurations."
+    final_results: [reports/experiments/final/RESULTS.md, reports/experiments/final/COMPARISONS.md, reports/experiments/final/registry.csv]
+    readiness: completed_verified
     runs:
       - {id: smoke-lora-0.5b, config: configs/training/sft_lora_smoke.yaml, status: completed, results: reports/sft/smoke-lora-qwen2.5-0.5b, slurm_job: 7788698, gpu: A40}
       - {id: smoke-qlora-0.5b, config: configs/training/sft_qlora_smoke.yaml, status: completed, results: reports/sft/smoke-qlora-qwen2.5-0.5b, slurm_job: 7788699, gpu: A40}
-      - {id: sft-lora-r16-p100, config: configs/training/sft_lora_qwen3_4b.yaml, status: in_progress, slurm_job: "7788757 -> resume 7790577, eval 7790579", gpu: A40,
-         partial_results: reports/sft/sft-lora-r16-qwen3-4b-p100/partial}
-      - {id: sft-qlora-r16-p100, config: configs/training/sft_qlora_qwen3_4b.yaml, status: in_progress, slurm_job: "7788758 -> resume 7790578, eval 7790580", gpu: A40,
-         partial_results: reports/sft/sft-qlora-r16-qwen3-4b-p100/partial}
+      - {id: sft-lora-r16-p100, config: configs/training/sft_lora_qwen3_4b.yaml, status: completed, slurm_job: "7788757 -> resume 7790577, eval 7790579", gpu: A40,
+         partial_results: reports/sft/sft-lora-r16-qwen3-4b-p100/partial, results: reports/experiments/final/registry.csv}
+      - {id: sft-qlora-r16-p100, config: configs/training/sft_qlora_qwen3_4b.yaml, status: completed, slurm_job: "7788758 -> resume 7790578, eval 7790580", gpu: A40,
+         partial_results: reports/sft/sft-qlora-r16-qwen3-4b-p100/partial, results: reports/experiments/final/registry.csv}
   - id: exp3_lora_rank
     title: LoRA rank ablation (r = 8, 16, 32)
     question: Does adapter capacity matter for tool calling at this data scale?
@@ -80,12 +84,14 @@ experiments:
     acceptance: three ranks trained and evaluated on identical cases
     artifacts: [reports/runs/sft-lora-r8-qwen3-4b-p050, reports/runs/sft-lora-r32-qwen3-4b-p050]
     queue_jobs: [sft-rank8, sft-rank32, bench-rank8, bench-rank32, glaive-rank8, glaive-rank32]
-    status: in_progress
-    readiness: implemented_cpu_tested_awaiting_gpu
+    status: completed
+    result_summary: "r8 to r64 score 91.9 to 92.6 on the mixture."
+    final_results: [reports/experiments/final/RESULTS.md, reports/experiments/final/COMPARISONS.md, reports/experiments/final/registry.csv]
+    readiness: completed_verified
     runs:
       - {id: r16-p050, config: configs/training/sft_lora_qwen3_4b_p050.yaml, status: completed, results: reports/sft/sft-lora-r16-qwen3-4b-p050-a100, slurm_job: 7789605, gpu: A100}
-      - {id: r8-p050, config: configs/training/sft_lora_qwen3_4b_p050_r8.yaml, status: planned}
-      - {id: r32-p050, config: configs/training/sft_lora_qwen3_4b_p050_r32.yaml, status: planned}
+      - {id: r8-p050, config: configs/training/sft_lora_qwen3_4b_p050_r8.yaml, status: completed, results: reports/experiments/final/registry.csv}
+      - {id: r32-p050, config: configs/training/sft_lora_qwen3_4b_p050_r32.yaml, status: completed, results: reports/experiments/final/registry.csv}
   - id: exp4_data_scaling
     title: Dataset scaling (10%, 25%, 50%, 100% nested subsets)
     question: How do held-out convention match and application success scale with generic SFT data?
@@ -99,13 +105,15 @@ experiments:
     acceptance: four fractions trained and evaluated
     artifacts: [reports/runs/sft-lora-r16-qwen3-4b-p010, reports/runs/sft-lora-r16-qwen3-4b-p025]
     queue_jobs: [sft-p010, sft-p025, bench-p010, bench-p025, glaive-p010, glaive-p025]
-    status: in_progress
-    readiness: implemented_cpu_tested_awaiting_gpu
+    status: completed
+    result_summary: "10 to 100% Glaive gives 73.2 to 75.4 application success."
+    final_results: [reports/experiments/final/RESULTS.md, reports/experiments/final/COMPARISONS.md, reports/experiments/final/registry.csv]
+    readiness: completed_verified
     runs:
       - {id: sft-lora-r16-p050-a100, config: configs/training/sft_lora_qwen3_4b_p050.yaml, status: completed, slurm_job: 7789605, gpu: A100,
          results: reports/sft/sft-lora-r16-qwen3-4b-p050-a100}
-      - {id: p010, config: configs/training/sft_lora_qwen3_4b_p010.yaml, status: planned}
-      - {id: p025, config: configs/training/sft_lora_qwen3_4b_p025.yaml, status: planned}
+      - {id: p010, config: configs/training/sft_lora_qwen3_4b_p010.yaml, status: completed, results: reports/experiments/final/registry.csv}
+      - {id: p025, config: configs/training/sft_lora_qwen3_4b_p025.yaml, status: completed, results: reports/experiments/final/registry.csv}
   - id: exp5_distributed
     title: Single-GPU vs multi-GPU (DDP)
     question: What scaling efficiency does 2-GPU DDP reach for LoRA SFT of a 4B model?
@@ -119,8 +127,10 @@ experiments:
     acceptance: both runs complete; loss curves agree; efficiency reported with per-rank memory
     artifacts: [reports/runs/sft-lora-r16-qwen3-4b-ddp1gpu, reports/runs/sft-lora-r16-qwen3-4b-ddp2gpu]
     queue_jobs: [ddp-1gpu, ddp-2gpu]
-    status: planned
-    readiness: implemented_cpu_tested_awaiting_gpu
+    status: in_progress
+    result_summary: "1.94x on 2 x L40S (planned A40). Corrected rerun pending."
+    final_results: [reports/experiments/final/RESULTS.md, reports/experiments/final/COMPARISONS.md, reports/experiments/final/registry.csv]
+    readiness: completed_verified
   - id: exp6_inference
     title: Inference optimization (HF vs vLLM, quantized, multi-LoRA serving)
     question: What latency/throughput do HF generation, vLLM bf16 and vLLM fp8 reach for base and multi-LoRA serving, and does quantization cost quality?
@@ -134,8 +144,10 @@ experiments:
     acceptance: sweep completed for bf16 and fp8; HF prefill/decode split for base, unmerged and merged LoRA
     artifacts: [reports/serving]
     queue_jobs: [hf-generation-bench, vllm-serving-bench]
-    status: planned
-    readiness: implemented_cpu_tested_awaiting_gpu
+    status: in_progress
+    result_summary: "HF split measured; vLLM not run."
+    final_results: [reports/experiments/final/RESULTS.md, reports/experiments/final/COMPARISONS.md, reports/experiments/final/registry.csv]
+    readiness: partially_implemented
   - id: exp7_grpo_reward_ablation
     title: GRPO reward ablation (format-only vs argument-correctness vs execution-based; + execution+safety extension)
     question: Does structured-output validity translate into real task success, or invite reward hacking?
@@ -150,8 +162,10 @@ experiments:
     offline_evidence: reports/alignment/reward_analysis.json (CPU reward analysis on 37k generated candidates)
     artifacts: [reports/runs/grpo-qwen3-4b-*]
     queue_jobs: [grpo-format-only, grpo-semantic, grpo-execution, grpo-execution-safety]
-    status: planned
-    readiness: implemented_cpu_tested_awaiting_gpu
+    status: in_progress
+    result_summary: "execution 94.1, execution_safety 93.8, format_only (150 steps) 91.1; semantic pending."
+    final_results: [reports/experiments/final/RESULTS.md, reports/experiments/final/COMPARISONS.md, reports/experiments/final/registry.csv]
+    readiness: completed_verified
   - id: exp8_domain_adaptation
     title: Generic SFT vs domain-adapted SFT vs domain-adapted + safety-focused SFT
     question: Can targeted domain data fix the application regression caused by generic SFT without losing general function-calling ability?
@@ -165,5 +179,7 @@ experiments:
     acceptance: four mixtures trained and evaluated on identical cases
     artifacts: [reports/runs/sft-lora-r16-qwen3-4b-mix-*]
     queue_jobs: [sft-mix-generic-only, sft-mix-domain-only, sft-mix-generic-domain, sft-mix-generic-domain-safety]
-    status: planned
-    readiness: implemented_cpu_tested_awaiting_gpu
+    status: completed
+    result_summary: "generic 73.7, domain 91.7, generic+domain 91.7, generic+domain+safety 92.6."
+    final_results: [reports/experiments/final/RESULTS.md, reports/experiments/final/COMPARISONS.md, reports/experiments/final/registry.csv]
+    readiness: completed_verified

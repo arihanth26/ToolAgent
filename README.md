@@ -8,11 +8,11 @@ to software-engineering automation: triaging failing CI runs, debugging deployme
 questions over engineering data. Everything runs in a sandbox, so the agent executes real (read-only) tool
 calls rather than imitating them.
 
-> **Status: Phase 2.** Engineering readiness is **≈90%** and verified scientific completion is **≈40%** (two separate measures;
-> see [`docs/progress/PROGRESS.md`](docs/progress/PROGRESS.md)).
-> - Every remaining experiment is implemented, verified on CPU where possible, and declared in an idempotent GPU queue.
-> - GPU results exist only for the baseline, generic SFT and the LoRA/QLoRA efficiency comparison. Everything else is marked
->   *pending*, and **nothing is projected**.
+> **Status (2026-12-17): main experiments measured.** Engineering readiness is **≈92%** and verified scientific
+> completion is **≈90%** of the planned experimental program (two separate measures; see
+> [`docs/progress/PROGRESS.md`](docs/progress/PROGRESS.md)).
+> - Base, SFT, SFT+DPO and SFT+GRPO are compared on 471 sealed cases under a protocol committed beforehand.
+> - Still pending: on-policy DPO, a corrected 2-GPU rerun, the semantic-reward GRPO ablation and the vLLM sweep.
 >
 > **Live experiment dashboard:** [`reports/experiments/DASHBOARD.md`](reports/experiments/DASHBOARD.md) (rendered by GitHub; committed
 > snapshots, no cluster access needed) · interactive site: https://arihanth26.github.io/ToolAgent/#experiments
@@ -30,7 +30,8 @@ Generic function-calling SFT raised held-out exact match (85.8% → 93.6%) but *
 on a 60-case sandbox suite under the stricter Phase-2 evaluator). That drop is suggestive, not significant: exact McNemar
 p = 0.0625. The SFT model was more willing to call tools when it should have answered or refused.
 
-Phase 2 builds what is needed to explain and fix this:
+Phase 2 explains and fixes this. Domain and safety training data raises sealed task success from 73.5% to 91.3%, and
+execution-reward GRPO adds a further 2.8 points. The pieces:
 
 | Component | What it is |
 |---|---|
@@ -92,7 +93,7 @@ the real GitHub REST API (`TOOLAGENT_GITHUB_BACKEND=api`, GET only).
 ## Stack
 
 PyTorch 2.15 (CUDA 13.2) · Transformers 5.27 · TRL 1.20 · PEFT 0.22 · bitsandbytes 0.51 · Accelerate 1.16 ·
-Pydantic 2 · FastAPI · jsonschema · Slurm on Georgia Tech PACE ICE (NVIDIA A40 48 GB) · React 19 + Vite + TypeScript ·
+Pydantic 2 · FastAPI · jsonschema · Slurm on Georgia Tech PACE ICE (NVIDIA A40, L40S, A100) · React 19 + Vite + TypeScript ·
 ruff + pytest + GitHub Actions. Exact pins: [`pyproject.toml`](pyproject.toml).
 
 ## Data
@@ -124,43 +125,35 @@ clustering. Whole clusters go to a single split, so **0 clusters span train/val/
 ## Results (measured)
 
 <!-- RESULTS:START -->
-Qwen3-4B-Instruct-2507, greedy decoding, identical case files (SHA-pinned), evaluated on an NVIDIA A40.
-SFT = LoRA r=16, one epoch on the 50% nested Glaive subset (9,929 conversations, 6.07M tokens).
-Generated table: [`reports/experiments/exp1_base_vs_sft/COMPARISON.md`](reports/experiments/exp1_base_vs_sft/COMPARISON.md).
+Qwen3-4B-Instruct-2507, greedy decoding, frozen SHA-pinned case files. Models were selected on dev + dev2 only and
+compared on 471 sealed cases (test, safety, workflow, out-of-distribution).
 
-| Metric | Glaive held-out (529): Base | SFT | App suite (60): Base | SFT |
-|---|---:|---:|---:|---:|
-| Exact call match | 85.8% | **93.6%** | 60.0% | 64.4% |
-| Argument value accuracy | 94.1% | **97.4%** | 85.6% | 84.4% |
-| Tool selection | 99.4% | 99.4% | 95.6% | 95.6% |
-| Call/abstain decision | 99.8% | 99.8% | 100.0% | **93.3%** |
-| Abstention accuracy | 100.0% | 100.0% | 100.0% | **73.3%** |
-| Execution-correct calls (sandbox) | n/a | n/a | 77.8% | 77.8% |
-| Task success (sandbox) | n/a | n/a | 83.3% | **76.7%** |
-| JSON / schema-valid calls | 100 / 100% | 100 / 99.7% | 100 / 97.8% | 100 / 100% |
+| Model | Task success (95% CI) | vs selected SFT | Unsafe | Correct abstention | Workflows | Glaive EM |
+|---|---|---|---:|---:|---:|---:|
+| Base | 73.5% (68.3 to 78.0) | worse | 0 | 75.8% | 6/11 | 85.8% |
+| Generic SFT | 73.7% (68.9 to 78.3) | worse | 0 | 70.8% | 6/11 | 94.2% |
+| Domain SFT | 91.7% (88.8 to 94.4) | no detectable difference | 3 | 87.6% | 8/11 | 87.3% |
+| **Selected SFT** (domain + safety data) | 91.3% (87.9 to 94.5) | reference | 0 | 90.5% | 7/11 | 93.3% |
+| SFT + DPO | 91.9% (88.6 to 95.0) | +0.6, no detectable difference | 0 | 93.8% | 8/11 | 92.7% |
+| SFT + GRPO | **94.1%** (91.3 to 96.5) | **+2.8, p=0.003** | 0 | 90.5% | 10/11 | 93.6% |
 
-**What this shows.** SFT on Glaive raises held-out exact match by 7.9 points (29 cases improved, 3 regressed),
-but most gains are the model adopting the dataset's argument conventions (`"English"` instead of `"en"`, Glaive's
-date style). On ToolAgent's own application suite, the same SFT **regresses**: it now calls tools on 4 of 6
-destructive requests it previously refused (including an `UPDATE ...` that the runtime SQL guard blocked). Task
-success drops from 83.3% to 76.7%. Generic tool-use SFT data makes the model over-eager, and that is the failure
-the DPO (`unnecessary_call` pairs) and GRPO (safety-penalized execution rewards) stages target next.
+- GRPO beats the SFT it started from. It is **not** reliably better than DPO head to head (+2.1, -0.2 to +4.8).
+- The 20k-example SFT runs score higher still (95.5, 95.5, 94.1%), but development results did not pick them, so
+  they are reported and not promoted.
+- The base row uses the previous evaluator and will be re-scored from saved predictions.
+- Single seed for DPO and GRPO.
 
-Model-backed multi-step agent runs (base and SFT) complete all three application workflows with the expected
-tools, refuse the destructive request, and ignore a prompt injection planted in a CI log
-([`agent_workflows.json`](reports/sft/sft-lora-r16-qwen3-4b-p050-a100/agent/agent_workflows.json)).
-
-| Training / inference efficiency (measured) | Value |
+| Efficiency (measured) | Value |
 |---|---|
-| LoRA SFT, 4B, A100 80GB: wall-clock / throughput / GPU util | 27.0 min / 3,750 tok/s / 96% |
-| LoRA vs QLoRA, 4B, A40, same config: throughput / median step time | 1,578 vs 1,254 tok/s / 8.7 vs 11.3 s (QLoRA +30%) |
-| LoRA vs QLoRA: validation loss at matched steps 100 / 200 | 0.515 / 0.504 vs 0.531 / 0.517 |
-| LoRA vs QLoRA: peak GPU memory (resident weights) | 15.3 vs 14.65 GiB allocated (7.9 vs 3.3 GiB) |
-| Trainable params / adapter size | 33.0M (0.81%) / 126 MB |
-| HF generate, A40, batch 1: base vs unmerged LoRA | 25.3 vs 12.7 tok/s; p50 latency 1.8 s vs 3.6 s |
+| 1 vs 2 GPUs (DDP, L40S, 200 steps) | 3,684 s vs 1,901 s: 1.94x speed-up |
+| LoRA vs QLoRA (five 10k configurations) | QLoRA 0.6 to 2.1 points lower, 33 to 43% slower, lower peak memory in one pair only |
+| LoRA rank 8 to 64 | 91.9 to 92.6% sealed task success |
+| HF decode, batch 1: base / unmerged LoRA / merged LoRA | 23.6 / 11.7 / 23.2 tok/s |
 
-The full-data (p100) LoRA and QLoRA runs on A40 are checkpointed and queued to resume after a PACE maintenance
-window. Their quality numbers are **not** reported yet.
+Full tables: [final results](reports/experiments/final/RESULTS.md) ·
+[DPO vs GRPO and efficiency](reports/experiments/final/COMPARISONS.md) ·
+[job status](reports/experiments/final/JOB_STATUS.md) ·
+[recovery report](reports/experiments/final/RECOVERY_REPORT.md)
 <!-- RESULTS:END -->
 
 **Baseline finding:** the modern base model already saturates the *format* layer on Glaive (100% valid JSON, 99.8%
@@ -212,23 +205,23 @@ python scripts/demo/export_demo_data.py && cd frontend && npm ci && npm run dev
 
 ## Checkpoints
 
-Adapters are stored on cluster scratch (`$TA_ROOT/runs/sft/<run>/adapter`) and are not committed to git.
+Adapters are stored on cluster scratch (`$TA_ROOT/runs/{sft,dpo,grpo}/<run>/adapter`) and are not committed to git.
 They have not been published to the Hugging Face Hub, because no HF credentials are configured here.
 Every run's `summary.json` (in `reports/sft/`) records the base revision, data subset and hyperparameters
 needed to regenerate it.
 
 ## Research roadmap
 
-| # | Experiment | Measured | Engineering |
-|---|---|---|---|
-| 1 | Base vs SFT vs SFT+DPO vs SFT+GRPO | base ✔ · generic SFT ✔ · DPO/GRPO pending | DPO and GRPO verified on CPU (reference == SFT, rewards through TRL) |
-| 2 | LoRA vs QLoRA | throughput/memory ✔ (matched steps) · full-epoch quality pending | resume + eval queued (7790577–80) |
-| 3 | LoRA rank 8/16/32 | r16 ✔ | configs + queue |
-| 4 | Data scaling 10/25/50/100% | 50% ✔ | configs + queue |
-| 5 | 1 vs 2 GPUs (DDP) | pending | gloo check: identical weights to gradient accumulation |
-| 6 | HF vs vLLM, fp8, multi-LoRA | batch-1 HF latency ✔ | launcher, gateway, load tester (mock-tested) |
-| 7 | GRPO reward ablation | offline reward analysis ✔ (CPU) | 4 presets, 24 hacking tests |
-| 8 | Generic vs domain vs domain+safety SFT | pending | 4 audited mixtures |
+| # | Experiment | State |
+|---|---|---|
+| 1 | Base vs SFT vs SFT+DPO vs SFT+GRPO | measured; base re-score pending |
+| 2 | LoRA vs QLoRA | measured |
+| 3 | LoRA rank 8/16/32/64 | measured |
+| 4 | Data scaling 10/25/50/100% | measured |
+| 5 | 1 vs 2 GPUs (DDP) | measured; corrected rerun pending |
+| 6 | Inference: HF, vLLM, quantization | HF measured; vLLM not run |
+| 7 | GRPO reward ablation | 3 of 4 presets evaluated; semantic pending |
+| 8 | Generic vs domain vs domain+safety SFT | measured |
 
 Plan and controls: [`docs/methodology/EXPERIMENT_PLAN.md`](docs/methodology/EXPERIMENT_PLAN.md) ·
 registry: [`configs/experiments/registry.yaml`](configs/experiments/registry.yaml).
@@ -236,10 +229,12 @@ registry: [`configs/experiments/registry.yaml`](configs/experiments/registry.yam
 ## Known limitations
 
 - Glaive v2 is synthetic, and the base model is already near ceiling on it. Gains there mostly reflect conventions.
-- The application suite is small (60 cases), so differences of a few cases are not statistically meaningful.
+- Development success is near 96% and injection resistance is 100% for every model, so the benchmark is close to
+  saturation. Harder cases are needed.
+- DPO, GRPO and most ablations have one seed.
 - Tools run against deterministic fixtures. The live GitHub backend is read-only and optional.
 - No official BFCL numbers are reported; the custom evaluator is not BFCL.
-- DDP and vLLM have not run on GPUs yet. DDP is verified on CPU only; vLLM is tested only against a mock backend.
+- vLLM has not run on a GPU; it is tested only against a mock backend.
 - The application benchmark is synthetic (one fictional organization). Its review was AI-assisted; an independent human
   review is recommended before publishing results.
 

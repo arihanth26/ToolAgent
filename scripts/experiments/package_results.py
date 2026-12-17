@@ -26,6 +26,8 @@ KEEP = {
     "summary.json",
     "run_meta.json",
     "manifest.json",
+    "hf_generation.json",
+    "serving.json",
 }
 
 

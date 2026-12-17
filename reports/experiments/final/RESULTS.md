@@ -92,8 +92,94 @@ choosing among them now would be selecting on the test set. p values here are un
 | `w2-dpo-v3-b0.05` | 91.5% | +0.2 [-1.3, +1.7], p=1.000: no detectable difference | 0/471 |
 | `w2-dpo-v3-b0.3` | 91.9% | +0.6 [-0.8, +2.2], p=0.581: no detectable difference | 0/471 |
 | `w2-grpo-execution-safety-300` | 93.8% | +2.5 [+0.6, +4.9], p=0.002: better | 0/471 |
-| `w1-lora-r16-gds20k seed replicate ` | 95.5% | +4.2 [+1.8, +7.0], p<0.001: better | 0/471 |
-| `w1-lora-r16-gds20k seed replicate -s43` | 95.5% | +4.2 [+1.2, +7.4], p=0.001: better | 0/471 |
+| `w1-lora-r16-gds20k (seed 42)` | 95.5% | +4.2 [+1.8, +7.0], p<0.001: better | 0/471 |
+| `w1-lora-r16-gds20k (seed 43)` | 95.5% | +4.2 [+1.2, +7.4], p=0.001: better | 0/471 |
+
+## DPO vs GRPO, paired on the sealed suites
+
+GRPO minus DPO: +2.1 points [-0.2, +4.8], McNemar p=0.064 (uncorrected, one comparison). Verdict for GRPO: no detectable difference. GRPO alone was right on 17 cases, DPO alone on 7.
+
+## Factor studies (one seed each, descriptive)
+
+Training hours are only comparable between rows run on the same GPU (total memory identifies it).
+
+### Generic data scaling (Glaive 10/25/50/100%)
+
+| Run | dev + dev2 | Sealed (95% CI) | Glaive EM | Train h | GPU GiB | Peak GiB |
+|---|---:|---|---:|---:|---:|---:|
+| `w1-glaive-lora-r16-p010` | 73.3% | 75.4% (70.8%–80.0%) | 91.2% | 0.113 | 39.522 | 15.25 |
+| `w1-glaive-lora-r16-p025` | 72.0% | 73.7% (68.8%–78.4%) | 93.0% | 0.254 | 39.522 | 15.34 |
+| `sft-lora-r16-qwen3-4b-p050-a100` | 73.8% | 73.2% (68.4%–78.0%) | 93.6% | 0.449 | 79.279 | 15.34 |
+| `sft-lora-r16-qwen3-4b-p100` | 74.0% | 74.1% (69.4%–78.7%) | 93.3% | 1.111 | 44.473 | 15.375 |
+
+### LoRA rank on Glaive 50%
+
+| Run | dev + dev2 | Sealed (95% CI) | Glaive EM | Train h | GPU GiB | Peak GiB |
+|---|---:|---|---:|---:|---:|---:|
+| `w1-glaive-lora-r8-p050` | 72.4% | 73.5% (68.8%–78.0%) | 93.6% | 0.447 | 79.279 | 15.153 |
+| `sft-lora-r16-qwen3-4b-p050-a100` | 73.8% | 73.2% (68.4%–78.0%) | 93.6% | 0.449 | 79.279 | 15.34 |
+| `w1-glaive-lora-r32-p050` | 71.9% | 72.2% (67.2%–77.0%) | 94.2% | 0.494 | 39.522 | 15.722 |
+
+### Full Glaive: LoRA vs QLoRA
+
+| Run | dev + dev2 | Sealed (95% CI) | Glaive EM | Train h | GPU GiB | Peak GiB |
+|---|---:|---|---:|---:|---:|---:|
+| `sft-lora-r16-qwen3-4b-p100` | 74.0% | 74.1% (69.4%–78.7%) | 93.3% | 1.111 | 44.473 | 15.375 |
+| `sft-qlora-r16-qwen3-4b-p100` | 75.2% | 72.0% (66.9%–76.8%) | 94.5% | 1.848 | 44.473 | 14.768 |
+
+### Schedule and target modules (generic+domain+safety)
+
+| Run | dev + dev2 | Sealed (95% CI) | Glaive EM | Train h | GPU GiB | Peak GiB |
+|---|---:|---|---:|---:|---:|---:|
+| `w1-lora-r16-generic-domain-safety` | 94.5% | 92.6% (89.7%–95.2%) | 92.4% | 1.64 | 44.472 | 17.815 |
+| `w1-lora-r16-gds-lr1e-4` | 95.4% | 92.6% (89.9%–95.3%) | 91.8% | 1.631 | 44.472 | 17.815 |
+| `w1-lora-r16-gds-lr4e-4` | 89.9% | 90.9% (87.9%–93.8%) | 93.3% | 1.625 | 44.472 | 17.815 |
+| `w1-lora-r16-gds-2ep` | 95.8% | 94.3% (91.8%–96.5%) | 91.5% | 2.24 | 79.279 | 18.061 |
+| `w1-lora-r16-gds-attn` | 95.4% | 92.1% (89.3%–95.0%) | 90.6% | 1.208 | 44.472 | 15.701 |
+
+### Data mixture (LoRA r16, 10k)
+
+| Run | dev + dev2 | Sealed (95% CI) | Glaive EM | Train h | GPU GiB | Peak GiB |
+|---|---:|---|---:|---:|---:|---:|
+| `w1-lora-r16-generic-only` | 71.5% | 73.7% (68.9%–78.3%) | 94.2% | 0.567 | 44.472 | 15.379 |
+| `w1-lora-r16-domain-only` | 87.6% | 91.7% (88.8%–94.4%) | 87.3% | 2.224 | 44.472 | 17.815 |
+| `w1-lora-r16-generic-domain` | 85.8% | 91.7% (88.8%–94.5%) | 91.8% | 1.456 | 44.472 | 17.814 |
+| `w1-lora-r16-domain-safety` | 94.3% | 91.1% (88.0%–94.1%) | 86.7% | 2.242 | 44.472 | 17.815 |
+| `w1-lora-r16-generic-domain-safety` | 94.5% | 92.6% (89.7%–95.2%) | 92.4% | 1.64 | 44.472 | 17.815 |
+| `w1-lora-r16-gds-s10` | 92.2% | 90.0% (86.9%–92.9%) | 93.0% | 1.559 | 44.472 | 17.815 |
+| `w1-lora-r16-gds-s35` | 95.6% | 91.3% (87.9%–94.5%) | 93.3% | 1.721 | 44.472 | 17.815 |
+
+### Training examples (generic+domain+safety)
+
+| Run | dev + dev2 | Sealed (95% CI) | Glaive EM | Train h | GPU GiB | Peak GiB |
+|---|---:|---|---:|---:|---:|---:|
+| `w1-lora-r16-gds5k` | 91.9% | 91.5% (88.5%–94.3%) | 90.3% | 0.824 | 44.472 | 17.815 |
+| `w1-lora-r16-generic-domain-safety` | 94.5% | 92.6% (89.7%–95.2%) | 92.4% | 1.64 | 44.472 | 17.815 |
+| `w1-lora-r16-gds20k` | 95.6% | 95.5% (93.2%–97.7%) | 93.6% | 2.215 | 79.279 | 17.815 |
+
+### LoRA rank (generic+domain+safety)
+
+| Run | dev + dev2 | Sealed (95% CI) | Glaive EM | Train h | GPU GiB | Peak GiB |
+|---|---:|---|---:|---:|---:|---:|
+| `w1-lora-r8-gds` | 95.6% | 92.1% (89.3%–94.9%) | 90.9% | 1.629 | 44.472 | 17.75 |
+| `w1-lora-r16-generic-domain-safety` | 94.5% | 92.6% (89.7%–95.2%) | 92.4% | 1.64 | 44.472 | 17.815 |
+| `w1-lora-r32-gds` | 96.3% | 91.9% (89.0%–94.7%) | 90.9% | 1.626 | 44.472 | 17.952 |
+| `w1-lora-r64-gds` | 94.0% | 92.1% (89.1%–94.8%) | 92.1% | 1.624 | 44.472 | 18.536 |
+
+### LoRA vs QLoRA
+
+| Run | dev + dev2 | Sealed (95% CI) | Glaive EM | Train h | GPU GiB | Peak GiB |
+|---|---:|---|---:|---:|---:|---:|
+| `w1-lora-r16-generic-only` | 71.5% | 73.7% (68.9%–78.3%) | 94.2% | 0.567 | 44.472 | 15.379 |
+| `w1-qlora-r16-generic-only` | 71.5% | 72.6% (67.9%–77.4%) | 93.6% | 0.809 | 44.472 | 14.674 |
+| `w1-lora-r16-generic-domain` | 85.8% | 91.7% (88.8%–94.5%) | 91.8% | 1.456 | 44.472 | 17.814 |
+| `w1-qlora-r16-generic-domain` | 86.4% | 91.1% (88.0%–93.8%) | 93.6% | 1.943 | 44.472 | 18.68 |
+| `w1-lora-r16-generic-domain-safety` | 94.5% | 92.6% (89.7%–95.2%) | 92.4% | 1.64 | 44.472 | 17.815 |
+| `w1-qlora-r16-generic-domain-safety` | 95.2% | 91.3% (88.3%–94.1%) | 92.1% | 2.184 | 44.472 | 18.68 |
+| `w1-lora-r32-gds` | 96.3% | 91.9% (89.0%–94.7%) | 90.9% | 1.626 | 44.472 | 17.952 |
+| `w1-qlora-r32-gds` | 93.5% | 90.7% (87.5%–93.6%) | 92.4% | 2.169 | 44.472 | 18.748 |
+| `w1-lora-r64-gds` | 94.0% | 92.1% (89.1%–94.8%) | 92.1% | 1.624 | 44.472 | 18.536 |
+| `w1-qlora-r64-gds` | 90.4% | 90.0% (86.7%–93.1%) | 93.9% | 2.176 | 44.472 | 18.881 |
 
 ## Ablations (reported, never candidates; sealed suites)
 

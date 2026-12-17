@@ -1,0 +1,25 @@
+{
+  "source": "PACE ICE job 7797785, runs/serving/hf/hf_generation.json (A40, 128 new tokens); key fields copied from the file",
+  "decode_tokens_per_s_per_seq": {
+    "base": {
+      "1": 23.64,
+      "4": 22.02,
+      "16": 21.28
+    },
+    "lora_unmerged": {
+      "1": 11.72,
+      "4": 11.78,
+      "16": 11.61
+    },
+    "lora_merged": {
+      "1": 23.19,
+      "4": 21.53,
+      "16": 21.43
+    }
+  },
+  "peak_allocated_gib": {
+    "base": 13.435,
+    "lora_unmerged": 15.34,
+    "lora_merged": 15.109
+  }
+}
