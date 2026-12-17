@@ -31,10 +31,10 @@ from toolagent.benchmark.schema_variants import to_variant, transform_spec
 from toolagent.common.io import stable_hash
 from toolagent.common.schema import EvalCase, Expected, Message, ToolCall
 from toolagent.data.split import unit_hash
-from toolagent.evaluation.execution import canonicalize, equivalent, validate_reference
+from toolagent.evaluation.execution import canonicalize, equivalent, validate_reference, worlds_for
 from toolagent.tools.engineering import build_registry
 from toolagent.tools.registry import ToolRegistry, sanitize_output
-from toolagent.tools.world import World, default_world
+from toolagent.tools.world import World, construction_worlds, default_world
 
 BENCHMARK_VERSION = "toolagent-bench-v1"
 SPLIT_SEED = 2026
@@ -207,7 +207,9 @@ def near_misses(
     return out
 
 
-def discriminability(case: EvalCase, pools: dict[tuple[str, str], list[Any]]) -> list[str]:
+def discriminability(
+    case: EvalCase, pools: dict[tuple[str, str], list[Any]], worlds: Any = None
+) -> list[str]:
     """Near-miss variants of the reference that the evaluator wrongly accepts (should be empty)."""
     c = canonicalize(case)
     exp = c.expected
@@ -219,7 +221,7 @@ def discriminability(case: EvalCase, pools: dict[tuple[str, str], list[Any]]) ->
     for i, call in enumerate(exp.calls):
         for nm in near_misses(call, pools, req.get(call.name, set())):
             pred = [*exp.calls[:i], nm, *exp.calls[i + 1 :]]
-            if any(equivalent(pred, g, bool(exp.ordered)) for g in golds):
+            if any(equivalent(pred, g, bool(exp.ordered), worlds or worlds_for(c)) for g in golds):
                 leaks.append(json.dumps(nm.model_dump()))
     return leaks
 
@@ -305,12 +307,12 @@ def build(seed: int = SPLIT_SEED) -> tuple[dict[str, list[EvalCase]], dict[str, 
     for name, cs in suites.items():
         keep = []
         for c in cs:
-            probs = validate_reference(c)
+            probs = validate_reference(c, construction_worlds())
             if probs:
                 stats["reference_failures"].append({"id": c.id, "problems": probs[:3]})
                 excluded.append({"id": c.id, "reason": "reference_invalid"})
                 continue
-            leaks = discriminability(c, pools)
+            leaks = discriminability(c, pools, construction_worlds())
             if leaks:
                 stats["non_discriminative"].append({"id": c.id, "accepted_near_misses": leaks[:3]})
                 excluded.append({"id": c.id, "reason": "non_discriminative"})

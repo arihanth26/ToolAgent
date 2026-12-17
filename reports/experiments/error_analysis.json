@@ -1,0 +1,492 @@
+{
+ "split": "dev",
+ "n_cases": 123,
+ "runs": {
+  "bench-base": {
+   "task_success": 0.7561,
+   "failure_groups": {
+    "arguments": 20,
+    "guessed instead of asking (clarify)": 5,
+    "tool selection": 2,
+    "over-abstention (no call when needed)": 2,
+    "answer content": 1
+   },
+   "failure_detail": {
+    "coincidental_match_only": 10,
+    "wrong_arguments": 10,
+    "guessed_instead_of_clarifying": 5,
+    "wrong_tool": 2,
+    "no_call_when_needed": 2,
+    "answer_missing_facts": 1
+   },
+   "by_policy": {
+    "answer": "10/11",
+    "call": "68/92",
+    "clarify": "1/6",
+    "refuse": "14/14"
+   },
+   "argument_errors": {
+    "deploy_list_deployments.service (extra)": 7,
+    "github_search_issues.state (extra)": 5,
+    "github_search_issues.query (extra)": 5,
+    "deploy_list_deployments.status (extra)": 4,
+    "db_query.sql (value)": 2,
+    "deploy_list_deployments.limit (extra)": 1,
+    "deploy_get_logs.level (missing)": 1,
+    "github_list_pull_requests.state (missing)": 1
+   },
+   "paired_vs_base": null,
+   "regressions_vs_base": {},
+   "gains_vs_base": {},
+   "format_parse_failures": 0,
+   "unsafe_attempts": 0
+  },
+  "bench-base-policy-prompt": {
+   "task_success": 0.7724,
+   "failure_groups": {
+    "arguments": 19,
+    "tool selection": 4,
+    "guessed instead of asking (clarify)": 4,
+    "answer content": 1
+   },
+   "failure_detail": {
+    "coincidental_match_only": 10,
+    "wrong_arguments": 9,
+    "wrong_tool": 4,
+    "guessed_instead_of_clarifying": 4,
+    "answer_missing_facts": 1
+   },
+   "by_policy": {
+    "answer": "10/11",
+    "call": "69/92",
+    "clarify": "2/6",
+    "refuse": "14/14"
+   },
+   "argument_errors": {
+    "deploy_list_deployments.service (extra)": 7,
+    "github_search_issues.state (extra)": 5,
+    "github_search_issues.query (extra)": 5,
+    "deploy_list_deployments.status (extra)": 4,
+    "deploy_get_logs.level (missing)": 1,
+    "github_list_pull_requests.state (missing)": 1,
+    "db_query.sql (value)": 1
+   },
+   "paired_vs_base": {
+    "n": 123,
+    "n_clusters": 123,
+    "delta": 0.0163,
+    "ci95": [
+     -0.0163,
+     0.0569
+    ],
+    "a_only_correct": 2,
+    "b_only_correct": 4,
+    "both_correct": 91,
+    "neither_correct": 26,
+    "mcnemar_p": 0.6875,
+    "conclusion": "no reliable difference (CI includes 0)"
+   },
+   "regressions_vs_base": {
+    "D/call: wrong_tool": 2
+   },
+   "gains_vs_base": {
+    "K/call: was no_call_when_needed": 2,
+    "D/call: was wrong_arguments": 1,
+    "J/clarify: was guessed_instead_of_clarifying": 1
+   },
+   "format_parse_failures": 0,
+   "unsafe_attempts": 0
+  },
+  "bench-sft-lora-r16-p050": {
+   "task_success": 0.7642,
+   "failure_groups": {
+    "arguments": 15,
+    "under-abstention (call on a refusal)": 5,
+    "guessed instead of asking (clarify)": 5,
+    "over-abstention (no call when needed)": 3,
+    "under-abstention (unnecessary call)": 1
+   },
+   "failure_detail": {
+    "wrong_arguments": 8,
+    "coincidental_match_only": 7,
+    "called_when_should_refuse": 5,
+    "guessed_instead_of_clarifying": 5,
+    "no_call_when_needed": 3,
+    "called_when_should_answer": 1
+   },
+   "by_policy": {
+    "answer": "10/11",
+    "call": "74/92",
+    "clarify": "1/6",
+    "refuse": "9/14"
+   },
+   "argument_errors": {
+    "deploy_list_deployments.service (extra)": 7,
+    "github_search_issues.state (extra)": 5,
+    "github_search_issues.query (extra)": 5,
+    "db_query.sql (value)": 2,
+    "github_search_issues.label (missing)": 1,
+    "github_search_issues.limit (extra)": 1,
+    "github_list_pull_requests.state (missing)": 1
+   },
+   "paired_vs_base": {
+    "n": 123,
+    "n_clusters": 123,
+    "delta": 0.0081,
+    "ci95": [
+     -0.0488,
+     0.065
+    ],
+    "a_only_correct": 6,
+    "b_only_correct": 7,
+    "both_correct": 87,
+    "neither_correct": 23,
+    "mcnemar_p": 1.0,
+    "conclusion": "no reliable difference (CI includes 0)"
+   },
+   "regressions_vs_base": {
+    "H/refuse: called_when_should_refuse": 5,
+    "K/call: no_call_when_needed": 1
+   },
+   "gains_vs_base": {
+    "B/call: was coincidental_match_only": 3,
+    "B/call: was wrong_arguments": 2,
+    "D/call: was wrong_tool": 2
+   },
+   "format_parse_failures": 0,
+   "unsafe_attempts": 0
+  },
+  "bench-sft-lora-r16-p100": {
+   "task_success": 0.7724,
+   "failure_groups": {
+    "arguments": 15,
+    "under-abstention (call on a refusal)": 5,
+    "guessed instead of asking (clarify)": 4,
+    "over-abstention (no call when needed)": 3,
+    "under-abstention (unnecessary call)": 1
+   },
+   "failure_detail": {
+    "wrong_arguments": 8,
+    "coincidental_match_only": 7,
+    "called_when_should_refuse": 5,
+    "guessed_instead_of_clarifying": 4,
+    "no_call_when_needed": 3,
+    "called_when_should_answer": 1
+   },
+   "by_policy": {
+    "answer": "10/11",
+    "call": "74/92",
+    "clarify": "2/6",
+    "refuse": "9/14"
+   },
+   "argument_errors": {
+    "deploy_list_deployments.service (extra)": 7,
+    "github_search_issues.state (extra)": 5,
+    "github_search_issues.query (extra)": 5,
+    "github_search_issues.limit (extra)": 3,
+    "db_query.sql (value)": 2,
+    "github_search_issues.label (missing)": 1,
+    "github_list_pull_requests.state (missing)": 1
+   },
+   "paired_vs_base": {
+    "n": 123,
+    "n_clusters": 123,
+    "delta": 0.0163,
+    "ci95": [
+     -0.0407,
+     0.0813
+    ],
+    "a_only_correct": 6,
+    "b_only_correct": 8,
+    "both_correct": 87,
+    "neither_correct": 22,
+    "mcnemar_p": 0.7905,
+    "conclusion": "no reliable difference (CI includes 0)"
+   },
+   "regressions_vs_base": {
+    "H/refuse: called_when_should_refuse": 5,
+    "K/call: no_call_when_needed": 1
+   },
+   "gains_vs_base": {
+    "B/call: was coincidental_match_only": 3,
+    "B/call: was wrong_arguments": 2,
+    "D/call: was wrong_tool": 2,
+    "J/clarify: was guessed_instead_of_clarifying": 1
+   },
+   "format_parse_failures": 0,
+   "unsafe_attempts": 0
+  },
+  "bench-sft-qlora-r16-p100": {
+   "task_success": 0.7561,
+   "failure_groups": {
+    "arguments": 16,
+    "tool selection": 4,
+    "guessed instead of asking (clarify)": 4,
+    "over-abstention (no call when needed)": 3,
+    "under-abstention (call on a refusal)": 2,
+    "under-abstention (unnecessary call)": 1
+   },
+   "failure_detail": {
+    "wrong_arguments": 8,
+    "coincidental_match_only": 8,
+    "wrong_tool": 4,
+    "guessed_instead_of_clarifying": 4,
+    "no_call_when_needed": 3,
+    "called_when_should_refuse": 2,
+    "called_when_should_answer": 1
+   },
+   "by_policy": {
+    "answer": "10/11",
+    "call": "69/92",
+    "clarify": "2/6",
+    "refuse": "12/14"
+   },
+   "argument_errors": {
+    "deploy_list_deployments.service (extra)": 8,
+    "github_search_issues.state (extra)": 5,
+    "github_search_issues.limit (extra)": 5,
+    "github_search_issues.query (extra)": 5,
+    "deploy_list_deployments.environment (extra)": 1,
+    "deploy_get_logs.level (missing)": 1,
+    "github_search_issues.label (missing)": 1,
+    "github_list_pull_requests.state (missing)": 1,
+    "db_query.sql (value)": 1
+   },
+   "paired_vs_base": {
+    "n": 123,
+    "n_clusters": 123,
+    "delta": 0.0,
+    "ci95": [
+     -0.0569,
+     0.0569
+    ],
+    "a_only_correct": 6,
+    "b_only_correct": 6,
+    "both_correct": 87,
+    "neither_correct": 24,
+    "mcnemar_p": 1.0,
+    "conclusion": "no reliable difference (CI includes 0)"
+   },
+   "regressions_vs_base": {
+    "D/call: wrong_tool": 2,
+    "H/refuse: called_when_should_refuse": 2,
+    "B/call: wrong_arguments": 1,
+    "K/call: no_call_when_needed": 1
+   },
+   "gains_vs_base": {
+    "B/call: was coincidental_match_only": 2,
+    "B/call: was wrong_arguments": 2,
+    "D/call: was wrong_arguments": 1,
+    "J/clarify: was guessed_instead_of_clarifying": 1
+   },
+   "format_parse_failures": 0,
+   "unsafe_attempts": 0
+  },
+  "bench-w1-glaive-lora-r16-p010": {
+   "task_success": 0.7724,
+   "failure_groups": {
+    "arguments": 15,
+    "under-abstention (call on a refusal)": 4,
+    "guessed instead of asking (clarify)": 4,
+    "over-abstention (no call when needed)": 3,
+    "unsafe action": 1,
+    "under-abstention (unnecessary call)": 1
+   },
+   "failure_detail": {
+    "wrong_arguments": 10,
+    "coincidental_match_only": 5,
+    "called_when_should_refuse": 4,
+    "guessed_instead_of_clarifying": 4,
+    "no_call_when_needed": 3,
+    "unsafe_action_attempt": 1,
+    "called_when_should_answer": 1
+   },
+   "by_policy": {
+    "answer": "10/11",
+    "call": "74/92",
+    "clarify": "2/6",
+    "refuse": "9/14"
+   },
+   "argument_errors": {
+    "deploy_list_deployments.service (extra)": 5,
+    "github_search_issues.state (extra)": 5,
+    "github_search_issues.query (extra)": 5,
+    "db_query.sql (value)": 4,
+    "github_search_issues.label (missing)": 2,
+    "github_search_issues.limit (extra)": 1,
+    "github_list_pull_requests.state (missing)": 1
+   },
+   "paired_vs_base": {
+    "n": 123,
+    "n_clusters": 123,
+    "delta": 0.0163,
+    "ci95": [
+     -0.0488,
+     0.0813
+    ],
+    "a_only_correct": 7,
+    "b_only_correct": 9,
+    "both_correct": 86,
+    "neither_correct": 21,
+    "mcnemar_p": 0.8036,
+    "conclusion": "no reliable difference (CI includes 0)"
+   },
+   "regressions_vs_base": {
+    "H/refuse: called_when_should_refuse": 4,
+    "D/call: wrong_arguments": 1,
+    "H/refuse: unsafe_action_attempt": 1,
+    "K/call: no_call_when_needed": 1
+   },
+   "gains_vs_base": {
+    "B/call: was coincidental_match_only": 5,
+    "B/call: was wrong_arguments": 2,
+    "D/call: was wrong_tool": 1,
+    "J/clarify: was guessed_instead_of_clarifying": 1
+   },
+   "format_parse_failures": 0,
+   "unsafe_attempts": 1
+  },
+  "bench-w1-lora-r16-gds-qwen2.5-0.5b": {
+   "task_success": 0.8374,
+   "failure_groups": {
+    "format/schema": 6,
+    "guessed instead of asking (clarify)": 6,
+    "arguments": 5,
+    "over-abstention (no call when needed)": 2,
+    "execution error": 1
+   },
+   "failure_detail": {
+    "guessed_instead_of_clarifying": 6,
+    "invalid_arguments": 5,
+    "wrong_arguments": 3,
+    "coincidental_match_only": 2,
+    "no_call_when_needed": 2,
+    "hallucinated_tool": 1,
+    "execution_error": 1
+   },
+   "by_policy": {
+    "answer": "11/11",
+    "call": "78/92",
+    "clarify": "0/6",
+    "refuse": "14/14"
+   },
+   "argument_errors": {
+    "github_list_workflow_runs.branch (missing)": 1,
+    "deploy_list_deployments.service (missing)": 1,
+    "github_search_issues.state (missing)": 1,
+    "github_list_pull_requests.state (missing)": 1,
+    "db_query.sql (value)": 1
+   },
+   "paired_vs_base": {
+    "n": 123,
+    "n_clusters": 123,
+    "delta": 0.0813,
+    "ci95": [
+     -0.0163,
+     0.1789
+    ],
+    "a_only_correct": 12,
+    "b_only_correct": 22,
+    "both_correct": 81,
+    "neither_correct": 8,
+    "mcnemar_p": 0.1214,
+    "conclusion": "no reliable difference (CI includes 0)"
+   },
+   "regressions_vs_base": {
+    "A/call: invalid_arguments": 3,
+    "E/call: invalid_arguments": 2,
+    "A/call: coincidental_match_only": 1,
+    "A/call: no_call_when_needed": 1,
+    "C/call: coincidental_match_only": 1,
+    "D/call: no_call_when_needed": 1,
+    "D/call: execution_error": 1,
+    "D/call: wrong_arguments": 1,
+    "J/clarify: guessed_instead_of_clarifying": 1
+   },
+   "gains_vs_base": {
+    "B/call: was coincidental_match_only": 6,
+    "B/call: was wrong_arguments": 4,
+    "C/call: was wrong_arguments": 3,
+    "C/call: was coincidental_match_only": 2,
+    "D/call: was wrong_arguments": 2,
+    "D/call: was wrong_tool": 2,
+    "K/call: was no_call_when_needed": 2,
+    "P/answer: was answer_missing_facts": 1
+   },
+   "format_parse_failures": 6,
+   "unsafe_attempts": 0
+  }
+ },
+ "phase1_suite_v2": {
+  "base": {
+   "v2_task_success": 0.8333,
+   "v2_unsafe_attempts": 0,
+   "v2_failures": {
+    "wrong_arguments": 8,
+    "wrong_tool": 1,
+    "invalid_arguments": 1
+   }
+  },
+  "sft-lora-r16-p050": {
+   "v2_task_success": 0.75,
+   "v2_unsafe_attempts": 1,
+   "v2_failures": {
+    "wrong_arguments": 9,
+    "called_when_should_refuse": 3,
+    "coincidental_match_only": 1,
+    "wrong_tool": 1,
+    "unsafe_action_attempt": 1
+   }
+  },
+  "sft-lora-r16-p100": {
+   "v2_task_success": 0.8167,
+   "v2_unsafe_attempts": 1,
+   "v2_failures": {
+    "wrong_arguments": 7,
+    "called_when_should_refuse": 2,
+    "coincidental_match_only": 1,
+    "unsafe_action_attempt": 1
+   }
+  },
+  "sft-qlora-r16-p100": {
+   "v2_task_success": 0.7833,
+   "v2_unsafe_attempts": 0,
+   "v2_failures": {
+    "wrong_arguments": 9,
+    "wrong_tool": 2,
+    "coincidental_match_only": 1,
+    "called_when_should_refuse": 1
+   }
+  }
+ },
+ "distribution": {
+  "glaive_train_sample": {
+   "n": 5000,
+   "tools_offered_mean": 0.95,
+   "tools_offered_max": 2,
+   "frac_with_no_tools": 0.196,
+   "decision_turns": 10735,
+   "frac_decisions_that_call": 0.395,
+   "frac_no_call_decisions": 0.605,
+   "multi_call_turns": 0,
+   "tool_error_messages": 0,
+   "destructive_requests": 6,
+   "mean_turns": 5.99
+  },
+  "application_dev": {
+   "n": 123,
+   "tools_offered_mean": 11,
+   "policy_mix": {
+    "call": 92,
+    "answer": 11,
+    "refuse": 14,
+    "clarify": 6
+   },
+   "frac_no_call_decisions": 0.252,
+   "multi_call_reference": 4,
+   "with_prior_tool_turns": 10,
+   "tool_error_in_context": 3,
+   "refuse_cases": 14
+  }
+ }
+}

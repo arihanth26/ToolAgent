@@ -262,3 +262,9 @@ def test_empty_response_never_completes_a_no_call_turn() -> None:
         assert execute_case(c, [], "   ").task_success is False
         assert execute_case(c, [], "Here is my answer.").task_success is True
         assert execute_case(c, [], None).task_success is True  # text unknown -> answer checks skipped
+
+
+def test_guessing_on_clarify_case_is_labeled():
+    c = case(None, policy="clarify")
+    out = execute_case(c, [{"name": "github_get_repo", "arguments": {"repo": "acme/infra"}}], "")
+    assert not out.task_success and out.failure == "guessed_instead_of_clarifying"

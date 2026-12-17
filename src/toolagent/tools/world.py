@@ -224,6 +224,73 @@ def coverage_world(base: World | None = None) -> World:
     return w
 
 
+def dense_world(base: World | None = None, k: int = 12) -> World:
+    """Evaluator v2.1: ``k`` (> the default page size 10) records for every filter combination, and every issue/PR
+    title present in every state. An unrequested ``limit`` or ``state``/``query`` filter therefore changes the
+    result here even when the default fixtures are too small to reveal it (found by the evaluator audit)."""
+    w = (base or default_world()).copy()
+    w.name = f"{w.name}+dense"
+    rng = random.Random(1)
+    nid = 90_000
+
+    def uniq(vals: Any) -> list[Any]:
+        return sorted({v for v in vals if v is not None}, key=str)
+
+    repos = sorted(w.repos)
+    for repo in repos:
+        for st in uniq(r["status"] for r in w.runs):
+            for br in uniq(r["branch"] for r in w.runs):
+                for _ in range(k):
+                    nid += 1
+                    w.runs.append({**rng.choice(w.runs), "id": nid, "repo": repo, "status": st, "branch": br})
+    titles = uniq(i["title"] for i in w.issues)
+    for repo in repos:
+        for state in ("open", "closed"):
+            for t in titles:
+                nid += 1
+                w.issues.append(
+                    {**rng.choice(w.issues), "number": nid, "repo": repo, "state": state, "title": t}
+                )
+            for lab in uniq(lab for i in w.issues for lab in i["labels"]):
+                for _ in range(k):
+                    nid += 1
+                    w.issues.append(
+                        {**rng.choice(w.issues), "number": nid, "repo": repo, "state": state, "labels": [lab]}
+                    )
+        for state in ("open", "closed", "merged"):
+            for au in uniq(p["author"] for p in w.prs):
+                for _ in range(k):
+                    nid += 1
+                    w.prs.append(
+                        {**rng.choice(w.prs), "number": nid, "repo": repo, "state": state, "author": au}
+                    )
+    for svc in uniq(d["service"] for d in w.deployments):
+        for env in uniq(d["environment"] for d in w.deployments):
+            for st in uniq(d["status"] for d in w.deployments):
+                for _ in range(k):
+                    nid += 1
+                    did = f"dep-{nid}"
+                    w.deployments.append(
+                        {
+                            **rng.choice(w.deployments),
+                            "id": did,
+                            "service": svc,
+                            "environment": env,
+                            "status": st,
+                        }
+                    )
+                    w.deploy_logs[did] = copy.deepcopy(w.deploy_logs[rng.choice(sorted(w.deploy_logs))])
+    for dep in sorted(w.deploy_logs):  # level filters and log limits visible: > k lines at each level
+        extra = [
+            {"ts": "2026-12-16T00:00:00Z", "level": lvl, "message": f"dense {lvl} {i}"}
+            for lvl in ("info", "warn", "error")
+            for i in range(3)
+        ]
+        w.deploy_logs[dep] = [*w.deploy_logs[dep], *extra]
+    w.sync_derived_tables()
+    return w
+
+
 EVAL_WORLD_SEEDS: tuple[int, ...] = (11, 23, 37)
 
 
@@ -231,7 +298,13 @@ EVAL_WORLD_SEEDS: tuple[int, ...] = (11, 23, 37)
 def evaluation_worlds() -> tuple[World, ...]:
     """Default world + perturbed worlds + the coverage world, used for execution-equivalence checks.
     Index 0 is always the default fixtures (what the model actually saw). Never mutated."""
-    return (default_world(), *(perturbed_world(s) for s in EVAL_WORLD_SEEDS), coverage_world())
+    return (default_world(), *(perturbed_world(s) for s in EVAL_WORLD_SEEDS), coverage_world(), dense_world())
+
+
+def construction_worlds() -> tuple[World, ...]:
+    """Worlds used to CONSTRUCT the frozen benchmark (evaluator v2.0); kept fixed so it rebuilds byte-identically.
+    Scoring always uses ``evaluation_worlds()`` (v2.1: adds the dense world, which can only make it stricter)."""
+    return evaluation_worlds()[:5]
 
 
 # ---------------------------------------------------------------------------------------------------------

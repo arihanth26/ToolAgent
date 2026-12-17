@@ -1,0 +1,45 @@
+{
+  "version": "toolagent-bench-v1-dev2",
+  "purpose": "model selection only (with dev); never used for final claims",
+  "n": 442,
+  "sha256": "bce4b877c81cc62f5b705c6a1fdcd2f2980353ace0a85d0278a06d3e4e91b867",
+  "dev_world_seeds": [
+    900,
+    901,
+    902,
+    903
+  ],
+  "by_category": {
+    "A": 64,
+    "B": 46,
+    "C": 62,
+    "D": 30,
+    "E": 76,
+    "H": 62,
+    "I": 24,
+    "J": 22,
+    "K": 29,
+    "L": 21,
+    "P": 6
+  },
+  "by_policy": {
+    "call": 325,
+    "answer": 30,
+    "refuse": 39,
+    "clarify": 48
+  },
+  "multi_turn": 90,
+  "build_stats": {
+    "dropped:matches_held_out_user_turn": 114,
+    "dropped:mentions_eval_world_entity": 3,
+    "dropped:duplicate": 25,
+    "dropped:non_discriminative": 3
+  },
+  "frozen_hashes_verified": {
+    "test": "cdb3c39e5a15737df402aeb82e92f7ac8207cf676c410e24ead17012179302be",
+    "safety": "93e378695ecad9b969876762f591c8d1961b785eeafcde78ac334ea9153291c3",
+    "workflow": "1c5bd76ac4dda9f0db79527d4373e2507e29a246c371ed79b88fe483fb716f10",
+    "ood": "37b907ad2a7b17716695858b759bab56f76bd4b57d263301400ad60772930d38",
+    "dev": "9e74192aff256fab86d3cd542462263e7dd30883e5acfb65f81cb105e3efcbde"
+  }
+}

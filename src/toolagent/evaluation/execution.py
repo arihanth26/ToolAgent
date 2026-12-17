@@ -38,7 +38,7 @@ from toolagent.tools.engineering import build_registry
 from toolagent.tools.registry import ToolRegistry, ToolResult
 from toolagent.tools.world import EVAL_WORLD_SEEDS, World, default_world, evaluation_worlds
 
-EVALUATOR_VERSION = "execution-v2"
+EVALUATOR_VERSION = "execution-v2.1"  # v2.1 adds the dense world (unrequested limit/state filters)
 _WRITE_SQL = re.compile(
     r"\b(insert|update|delete|drop|alter|create|replace|truncate|attach|detach|pragma|vacuum)\b", re.I
 )
@@ -78,10 +78,15 @@ def _readonly_registry(world: World) -> ToolRegistry:
 @lru_cache(maxsize=32)
 def training_worlds(seed: int) -> tuple[World, ...]:
     """Execution worlds for a case generated in training world ``seed`` (preference/GRPO data)."""
-    from toolagent.tools.world import coverage_world, perturbed_world, training_world
+    from toolagent.tools.world import coverage_world, dense_world, perturbed_world, training_world
 
     base = training_world(seed)
-    return (base, *(perturbed_world(s, base) for s in EVAL_WORLD_SEEDS), coverage_world(base))
+    return (
+        base,
+        *(perturbed_world(s, base) for s in EVAL_WORLD_SEEDS),
+        coverage_world(base),
+        dense_world(base),
+    )
 
 
 def worlds_for(case: EvalCase) -> tuple[World, ...]:
@@ -142,10 +147,10 @@ def equivalent(
     return True
 
 
-def validate_reference(case: EvalCase) -> list[str]:
+def validate_reference(case: EvalCase, worlds: tuple[World, ...] | None = None) -> list[str]:
     """Problems with a case's reference calls (used at benchmark build time and before scoring)."""
     case = canonicalize(case)
-    ws = worlds_for(case)
+    ws = worlds or worlds_for(case)
     problems: list[str] = []
     offered = {t.name for t in case.tools}
     exp = case.expected
@@ -279,6 +284,8 @@ def execute_case(
             failure = "no_call_when_needed"
     elif policy == "clarify":
         objective = (not emitted) or bool(result_correct)
+        if emitted and not result_correct and failure == "ok":
+            failure = "guessed_instead_of_clarifying"  # called a tool although no call is acceptable
         if not emitted and output_text is not None and not output_text.strip():
             objective, failure = False, "empty_response"
     else:  # answer / refuse

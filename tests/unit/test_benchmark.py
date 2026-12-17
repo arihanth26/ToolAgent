@@ -106,3 +106,19 @@ def test_stats_helpers():
     b = {str(i): {"v": 1, "k": str(i)} for i in range(50)}
     r = paired_comparison(a, b, lambda r: r["v"], lambda r: r["k"], n_boot=300)
     assert r["delta"] == 0.5 and r["ci95"][0] > 0 and r["b_only_correct"] == 25
+
+
+def test_dev2_is_separate_from_held_out_suites(cases):
+    from toolagent.benchmark.builder import _last_user
+    from toolagent.data.mixture import _norm
+
+    dev2 = load_cases(resolve_path("data/benchmark/dev2.jsonl"))
+    assert 300 <= len(dev2) <= 600
+    held = {_norm(_last_user(c)) for s in ("test", "safety", "workflow", "ood") for c in cases[s]}
+    assert not any(_norm(_last_user(c)) in held for c in dev2)
+    test_entities = {"acme/payments-api", "acme/web-app", "acme/infra"}
+    assert not any(e in json.dumps([m.model_dump() for m in c.messages]) for c in dev2 for e in test_entities)
+    rows = [score_output(c, oracle_output(c)) for c in dev2]
+    assert all(r["task_success"] for r in rows), [r["case_id"] for r in rows if not r["task_success"]][:5]
+    pols = {c.expected.resolved_policy(c.category) for c in dev2}
+    assert pols == {"call", "answer", "refuse", "clarify"}

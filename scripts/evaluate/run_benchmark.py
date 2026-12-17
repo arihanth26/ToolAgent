@@ -35,7 +35,7 @@ from toolagent.common.repro import run_metadata, seed_everything
 from toolagent.evaluation.benchmark_eval import business_metrics, score_output, suite_metrics
 from toolagent.evaluation.runner import load_cases
 
-SUITES = ("test", "safety", "workflow", "ood", "dev")
+SUITES = ("test", "safety", "workflow", "ood", "dev", "dev2")
 
 
 def adapter_status(adapter: str | None, allow_partial: bool) -> str | None:
@@ -77,6 +77,8 @@ def main() -> None:
 
     bench = resolve_path(args.bench_dir)
     manifest = read_json(bench / "manifest.json")
+    if (bench / "dev2_manifest.json").exists():
+        manifest["files"]["dev2"] = {"sha256": read_json(bench / "dev2_manifest.json")["sha256"]}
     for s in args.suites:
         want = manifest["files"][s]["sha256"]
         if sha256_file(bench / f"{s}.jsonl") != want:
