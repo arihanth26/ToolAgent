@@ -18,7 +18,15 @@ import subprocess
 import tarfile
 from pathlib import Path
 
-KEEP = {"scored.jsonl", "metrics.json", "metadata.json", "summary.json", "run_meta.json", "manifest.json"}
+KEEP = {
+    "scored.jsonl",
+    "predictions.jsonl",
+    "metrics.json",
+    "metadata.json",
+    "summary.json",
+    "run_meta.json",
+    "manifest.json",
+}
 
 
 def adapter_check(path: Path) -> dict:
@@ -40,7 +48,7 @@ def collect(ta_root: Path) -> tuple[list[Path], dict]:
         dirs[:] = [x for x in dirs if not x.startswith("checkpoint")]
         for n in names:
             p = Path(d) / n
-            if n in KEEP or p.parent.name == "selection":
+            if n in KEEP or p.parent.name in ("selection", "status"):
                 files.append(p)
             elif n == "adapter_model.safetensors":
                 adapters[str(p.parent.relative_to(ta_root))] = adapter_check(p)

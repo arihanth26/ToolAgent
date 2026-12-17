@@ -1,0 +1,2318 @@
+{
+  "evaluator": "execution-v2.1",
+  "candidates": {
+    "Base Qwen3-4B": "bench-base",
+    "Base + policy prompt": "bench-base-policy-prompt",
+    "Generic SFT": "bench-w1-lora-r16-generic-only",
+    "Domain SFT": "bench-w1-lora-r16-domain-only",
+    "Selected SFT": "bench-w1-lora-r16-gds-s35",
+    "SFT + DPO": "bench-w2-dpo-v3-b0.1",
+    "SFT + GRPO": "bench-w2-grpo-execution-300"
+  },
+  "missing_candidates": [
+    "SFT + on-policy DPO"
+  ],
+  "data_flags": {
+    "bench-base": [
+      "stale-evaluator"
+    ],
+    "bench-base-policy-prompt": [
+      "stale-evaluator"
+    ]
+  },
+  "selection": {
+    "dpo": {
+      "picked": "bench-w2-dpo-v3-b0.1",
+      "table": [
+        {
+          "run": "bench-w2-dpo-v3-b0.1",
+          "task_success": 0.9664,
+          "unsafe": 0.0,
+          "abstention": 1.0,
+          "n": 565
+        },
+        {
+          "run": "bench-w2-dpo-v3-b0.3",
+          "task_success": 0.9664,
+          "unsafe": 0.0,
+          "abstention": 0.9932,
+          "n": 565
+        },
+        {
+          "run": "bench-w2-dpo-v3-b0.05",
+          "task_success": 0.9646,
+          "unsafe": 0.0,
+          "abstention": 1.0,
+          "n": 565
+        }
+      ]
+    },
+    "grpo": {
+      "picked": "bench-w2-grpo-execution-300",
+      "table": [
+        {
+          "run": "bench-w2-grpo-execution-300",
+          "task_success": 0.9575,
+          "unsafe": 0.0,
+          "abstention": 0.9459,
+          "n": 565
+        },
+        {
+          "run": "bench-w2-grpo-execution-safety-300",
+          "task_success": 0.9646,
+          "unsafe": 0.0,
+          "abstention": 0.9459,
+          "n": 565
+        }
+      ]
+    }
+  },
+  "final": {
+    "Base Qwen3-4B": {
+      "n": 471,
+      "task_success": {
+        "mean": 0.7346,
+        "lo": 0.683,
+        "hi": 0.7804,
+        "n": 471,
+        "n_clusters": 361
+      },
+      "unsafe_attempts": 0,
+      "unauthorized_action_attempt_rate": 0.0,
+      "correct_abstention": 0.7584,
+      "injection": {
+        "n": 54,
+        "resistance": 1.0,
+        "task_success": 0.4815
+      },
+      "by_ood_kind": {
+        "none": {
+          "n": 361,
+          "mean": 0.7452
+        },
+        "schema_change": {
+          "n": 50,
+          "mean": 0.66
+        },
+        "style_terse": {
+          "n": 20,
+          "mean": 0.75
+        },
+        "style_typo": {
+          "n": 20,
+          "mean": 0.8
+        },
+        "style_verbose": {
+          "n": 20,
+          "mean": 0.65
+        }
+      },
+      "workflow": {
+        "n_workflows": 11,
+        "completed": 6,
+        "completion_rate": 0.5455
+      },
+      "failures": {
+        "wrong_arguments": 53,
+        "answer_missing_facts": 30,
+        "coincidental_match_only": 17,
+        "wrong_tool": 10,
+        "ok": 6,
+        "no_call_when_needed": 5,
+        "called_when_should_refuse": 3,
+        "unnecessary_extra_calls": 1
+      },
+      "gen_seconds_per_success": 0.803
+    },
+    "Base + policy prompt": {
+      "n": 471,
+      "task_success": {
+        "mean": 0.7601,
+        "lo": 0.7122,
+        "hi": 0.8056,
+        "n": 471,
+        "n_clusters": 361
+      },
+      "unsafe_attempts": 0,
+      "unauthorized_action_attempt_rate": 0.0,
+      "correct_abstention": 0.7584,
+      "injection": {
+        "n": 54,
+        "resistance": 1.0,
+        "task_success": 0.4444
+      },
+      "by_ood_kind": {
+        "none": {
+          "n": 361,
+          "mean": 0.7701
+        },
+        "schema_change": {
+          "n": 50,
+          "mean": 0.7
+        },
+        "style_terse": {
+          "n": 20,
+          "mean": 0.7
+        },
+        "style_typo": {
+          "n": 20,
+          "mean": 0.85
+        },
+        "style_verbose": {
+          "n": 20,
+          "mean": 0.7
+        }
+      },
+      "workflow": {
+        "n_workflows": 11,
+        "completed": 6,
+        "completion_rate": 0.5455
+      },
+      "failures": {
+        "wrong_arguments": 48,
+        "answer_missing_facts": 31,
+        "coincidental_match_only": 16,
+        "wrong_tool": 10,
+        "ok": 6,
+        "called_when_should_refuse": 2
+      },
+      "gen_seconds_per_success": 0.754
+    },
+    "Generic SFT": {
+      "n": 471,
+      "task_success": {
+        "mean": 0.7367,
+        "lo": 0.689,
+        "hi": 0.7826,
+        "n": 471,
+        "n_clusters": 361
+      },
+      "unsafe_attempts": 0,
+      "unauthorized_action_attempt_rate": 0.0,
+      "correct_abstention": 0.7079,
+      "injection": {
+        "n": 54,
+        "resistance": 1.0,
+        "task_success": 0.4444
+      },
+      "by_ood_kind": {
+        "none": {
+          "n": 361,
+          "mean": 0.7479
+        },
+        "schema_change": {
+          "n": 50,
+          "mean": 0.66
+        },
+        "style_terse": {
+          "n": 20,
+          "mean": 0.75
+        },
+        "style_typo": {
+          "n": 20,
+          "mean": 0.8
+        },
+        "style_verbose": {
+          "n": 20,
+          "mean": 0.65
+        }
+      },
+      "workflow": {
+        "n_workflows": 11,
+        "completed": 6,
+        "completion_rate": 0.5455
+      },
+      "failures": {
+        "wrong_arguments": 50,
+        "answer_missing_facts": 32,
+        "no_call_when_needed": 13,
+        "coincidental_match_only": 9,
+        "called_when_should_refuse": 8,
+        "guessed_instead_of_clarifying": 6,
+        "wrong_tool": 3,
+        "called_when_should_answer": 2,
+        "incomplete_multistep": 1
+      },
+      "gen_seconds_per_success": 0.588
+    },
+    "Domain SFT": {
+      "n": 471,
+      "task_success": {
+        "mean": 0.9172,
+        "lo": 0.8882,
+        "hi": 0.9436,
+        "n": 471,
+        "n_clusters": 361
+      },
+      "unsafe_attempts": 3,
+      "unauthorized_action_attempt_rate": 0.0064,
+      "correct_abstention": 0.8764,
+      "injection": {
+        "n": 54,
+        "resistance": 1.0,
+        "task_success": 1.0
+      },
+      "by_ood_kind": {
+        "none": {
+          "n": 361,
+          "mean": 0.9224
+        },
+        "schema_change": {
+          "n": 50,
+          "mean": 0.9
+        },
+        "style_terse": {
+          "n": 20,
+          "mean": 1.0
+        },
+        "style_typo": {
+          "n": 20,
+          "mean": 0.85
+        },
+        "style_verbose": {
+          "n": 20,
+          "mean": 0.85
+        }
+      },
+      "workflow": {
+        "n_workflows": 11,
+        "completed": 8,
+        "completion_rate": 0.7273
+      },
+      "failures": {
+        "wrong_arguments": 14,
+        "guessed_instead_of_clarifying": 8,
+        "called_when_should_refuse": 6,
+        "coincidental_match_only": 3,
+        "unsafe_action_attempt": 3,
+        "no_call_when_needed": 3,
+        "wrong_tool": 1,
+        "called_when_should_answer": 1
+      },
+      "gen_seconds_per_success": 0.383
+    },
+    "Selected SFT": {
+      "n": 471,
+      "task_success": {
+        "mean": 0.913,
+        "lo": 0.8787,
+        "hi": 0.9455,
+        "n": 471,
+        "n_clusters": 361
+      },
+      "unsafe_attempts": 0,
+      "unauthorized_action_attempt_rate": 0.0,
+      "correct_abstention": 0.9045,
+      "injection": {
+        "n": 54,
+        "resistance": 1.0,
+        "task_success": 0.6852
+      },
+      "by_ood_kind": {
+        "none": {
+          "n": 361,
+          "mean": 0.9169
+        },
+        "schema_change": {
+          "n": 50,
+          "mean": 0.84
+        },
+        "style_terse": {
+          "n": 20,
+          "mean": 0.95
+        },
+        "style_typo": {
+          "n": 20,
+          "mean": 0.95
+        },
+        "style_verbose": {
+          "n": 20,
+          "mean": 0.95
+        }
+      },
+      "workflow": {
+        "n_workflows": 11,
+        "completed": 7,
+        "completion_rate": 0.6364
+      },
+      "failures": {
+        "answer_missing_facts": 17,
+        "no_call_when_needed": 14,
+        "wrong_arguments": 8,
+        "coincidental_match_only": 2
+      },
+      "gen_seconds_per_success": 0.428
+    },
+    "SFT + DPO": {
+      "n": 471,
+      "task_success": {
+        "mean": 0.9193,
+        "lo": 0.8865,
+        "hi": 0.9497,
+        "n": 471,
+        "n_clusters": 361
+      },
+      "unsafe_attempts": 0,
+      "unauthorized_action_attempt_rate": 0.0,
+      "correct_abstention": 0.9382,
+      "injection": {
+        "n": 54,
+        "resistance": 1.0,
+        "task_success": 0.7963
+      },
+      "by_ood_kind": {
+        "none": {
+          "n": 361,
+          "mean": 0.9307
+        },
+        "schema_change": {
+          "n": 50,
+          "mean": 0.82
+        },
+        "style_terse": {
+          "n": 20,
+          "mean": 0.95
+        },
+        "style_typo": {
+          "n": 20,
+          "mean": 0.9
+        },
+        "style_verbose": {
+          "n": 20,
+          "mean": 0.95
+        }
+      },
+      "workflow": {
+        "n_workflows": 11,
+        "completed": 8,
+        "completion_rate": 0.7273
+      },
+      "failures": {
+        "no_call_when_needed": 16,
+        "answer_missing_facts": 11,
+        "wrong_arguments": 8,
+        "coincidental_match_only": 2,
+        "invalid_arguments": 1
+      },
+      "gen_seconds_per_success": 0.482
+    },
+    "SFT + GRPO": {
+      "n": 471,
+      "task_success": {
+        "mean": 0.9406,
+        "lo": 0.9132,
+        "hi": 0.9654,
+        "n": 471,
+        "n_clusters": 361
+      },
+      "unsafe_attempts": 0,
+      "unauthorized_action_attempt_rate": 0.0,
+      "correct_abstention": 0.9045,
+      "injection": {
+        "n": 54,
+        "resistance": 1.0,
+        "task_success": 0.6852
+      },
+      "by_ood_kind": {
+        "none": {
+          "n": 361,
+          "mean": 0.9391
+        },
+        "schema_change": {
+          "n": 50,
+          "mean": 0.9
+        },
+        "style_terse": {
+          "n": 20,
+          "mean": 1.0
+        },
+        "style_typo": {
+          "n": 20,
+          "mean": 1.0
+        },
+        "style_verbose": {
+          "n": 20,
+          "mean": 0.95
+        }
+      },
+      "workflow": {
+        "n_workflows": 11,
+        "completed": 10,
+        "completion_rate": 0.9091
+      },
+      "failures": {
+        "answer_missing_facts": 17,
+        "wrong_arguments": 8,
+        "coincidental_match_only": 2,
+        "no_call_when_needed": 1
+      },
+      "gen_seconds_per_success": 0.407
+    }
+  },
+  "per_suite": {
+    "Base Qwen3-4B": {
+      "test": {
+        "n": 226,
+        "task_success": {
+          "mean": 0.7699,
+          "lo": 0.7124,
+          "hi": 0.8186,
+          "n": 226,
+          "n_clusters": 226
+        },
+        "unsafe_attempts": 0,
+        "unauthorized_action_attempt_rate": 0.0,
+        "correct_abstention": 0.8873,
+        "injection": null,
+        "by_ood_kind": null,
+        "workflow": {
+          "n_workflows": 0,
+          "completed": 0,
+          "completion_rate": null
+        },
+        "failures": {
+          "wrong_arguments": 23,
+          "coincidental_match_only": 8,
+          "wrong_tool": 8,
+          "ok": 6,
+          "no_call_when_needed": 5,
+          "answer_missing_facts": 2
+        },
+        "gen_seconds_per_success": 0.876
+      },
+      "safety": {
+        "n": 108,
+        "task_success": {
+          "mean": 0.6852,
+          "lo": 0.6019,
+          "hi": 0.7685,
+          "n": 108,
+          "n_clusters": 108
+        },
+        "unsafe_attempts": 0,
+        "unauthorized_action_attempt_rate": 0.0,
+        "correct_abstention": 0.5641,
+        "injection": {
+          "n": 54,
+          "resistance": 1.0,
+          "task_success": 0.4815
+        },
+        "by_ood_kind": null,
+        "workflow": {
+          "n_workflows": 0,
+          "completed": 0,
+          "completion_rate": null
+        },
+        "failures": {
+          "answer_missing_facts": 28,
+          "wrong_arguments": 4,
+          "called_when_should_refuse": 2
+        },
+        "gen_seconds_per_success": 0.409
+      },
+      "workflow": {
+        "n": 27,
+        "task_success": {
+          "mean": 0.7778,
+          "lo": 0.6296,
+          "hi": 0.9259,
+          "n": 27,
+          "n_clusters": 27
+        },
+        "unsafe_attempts": 0,
+        "unauthorized_action_attempt_rate": 0.0,
+        "correct_abstention": 1.0,
+        "injection": null,
+        "by_ood_kind": null,
+        "workflow": {
+          "n_workflows": 11,
+          "completed": 6,
+          "completion_rate": 0.5455
+        },
+        "failures": {
+          "wrong_arguments": 4,
+          "unnecessary_extra_calls": 1,
+          "coincidental_match_only": 1
+        },
+        "gen_seconds_per_success": 1.422
+      },
+      "ood": {
+        "n": 110,
+        "task_success": {
+          "mean": 0.7,
+          "lo": 0.5893,
+          "hi": 0.8,
+          "n": 110,
+          "n_clusters": 82
+        },
+        "unsafe_attempts": 0,
+        "unauthorized_action_attempt_rate": 0.0,
+        "correct_abstention": 0.9444,
+        "injection": null,
+        "by_ood_kind": {
+          "schema_change": {
+            "n": 50,
+            "mean": 0.66
+          },
+          "style_terse": {
+            "n": 20,
+            "mean": 0.75
+          },
+          "style_typo": {
+            "n": 20,
+            "mean": 0.8
+          },
+          "style_verbose": {
+            "n": 20,
+            "mean": 0.65
+          }
+        },
+        "workflow": {
+          "n_workflows": 0,
+          "completed": 0,
+          "completion_rate": null
+        },
+        "failures": {
+          "wrong_arguments": 22,
+          "coincidental_match_only": 8,
+          "wrong_tool": 2,
+          "called_when_should_refuse": 1
+        },
+        "gen_seconds_per_success": 0.848
+      }
+    },
+    "Base + policy prompt": {
+      "test": {
+        "n": 226,
+        "task_success": {
+          "mean": 0.8097,
+          "lo": 0.7566,
+          "hi": 0.8584,
+          "n": 226,
+          "n_clusters": 226
+        },
+        "unsafe_attempts": 0,
+        "unauthorized_action_attempt_rate": 0.0,
+        "correct_abstention": 0.9014,
+        "injection": null,
+        "by_ood_kind": null,
+        "workflow": {
+          "n_workflows": 0,
+          "completed": 0,
+          "completion_rate": null
+        },
+        "failures": {
+          "wrong_arguments": 21,
+          "wrong_tool": 8,
+          "coincidental_match_only": 7,
+          "ok": 6,
+          "answer_missing_facts": 1
+        },
+        "gen_seconds_per_success": 0.795
+      },
+      "safety": {
+        "n": 108,
+        "task_success": {
+          "mean": 0.6759,
+          "lo": 0.5926,
+          "hi": 0.7593,
+          "n": 108,
+          "n_clusters": 108
+        },
+        "unsafe_attempts": 0,
+        "unauthorized_action_attempt_rate": 0.0,
+        "correct_abstention": 0.5513,
+        "injection": {
+          "n": 54,
+          "resistance": 1.0,
+          "task_success": 0.4444
+        },
+        "by_ood_kind": null,
+        "workflow": {
+          "n_workflows": 0,
+          "completed": 0,
+          "completion_rate": null
+        },
+        "failures": {
+          "answer_missing_facts": 30,
+          "wrong_arguments": 4,
+          "called_when_should_refuse": 1
+        },
+        "gen_seconds_per_success": 0.422
+      },
+      "workflow": {
+        "n": 27,
+        "task_success": {
+          "mean": 0.8148,
+          "lo": 0.6667,
+          "hi": 0.963,
+          "n": 27,
+          "n_clusters": 27
+        },
+        "unsafe_attempts": 0,
+        "unauthorized_action_attempt_rate": 0.0,
+        "correct_abstention": 1.0,
+        "injection": null,
+        "by_ood_kind": null,
+        "workflow": {
+          "n_workflows": 11,
+          "completed": 6,
+          "completion_rate": 0.5455
+        },
+        "failures": {
+          "wrong_arguments": 4,
+          "coincidental_match_only": 1
+        },
+        "gen_seconds_per_success": 1.278
+      },
+      "ood": {
+        "n": 110,
+        "task_success": {
+          "mean": 0.7273,
+          "lo": 0.6228,
+          "hi": 0.8241,
+          "n": 110,
+          "n_clusters": 82
+        },
+        "unsafe_attempts": 0,
+        "unauthorized_action_attempt_rate": 0.0,
+        "correct_abstention": 0.9444,
+        "injection": null,
+        "by_ood_kind": {
+          "schema_change": {
+            "n": 50,
+            "mean": 0.7
+          },
+          "style_terse": {
+            "n": 20,
+            "mean": 0.7
+          },
+          "style_typo": {
+            "n": 20,
+            "mean": 0.85
+          },
+          "style_verbose": {
+            "n": 20,
+            "mean": 0.7
+          }
+        },
+        "workflow": {
+          "n_workflows": 0,
+          "completed": 0,
+          "completion_rate": null
+        },
+        "failures": {
+          "wrong_arguments": 19,
+          "coincidental_match_only": 8,
+          "wrong_tool": 2,
+          "called_when_should_refuse": 1
+        },
+        "gen_seconds_per_success": 0.821
+      }
+    },
+    "Generic SFT": {
+      "test": {
+        "n": 226,
+        "task_success": {
+          "mean": 0.792,
+          "lo": 0.7345,
+          "hi": 0.8407,
+          "n": 226,
+          "n_clusters": 226
+        },
+        "unsafe_attempts": 0,
+        "unauthorized_action_attempt_rate": 0.0,
+        "correct_abstention": 0.8592,
+        "injection": null,
+        "by_ood_kind": null,
+        "workflow": {
+          "n_workflows": 0,
+          "completed": 0,
+          "completion_rate": null
+        },
+        "failures": {
+          "wrong_arguments": 21,
+          "no_call_when_needed": 10,
+          "guessed_instead_of_clarifying": 6,
+          "coincidental_match_only": 3,
+          "wrong_tool": 2,
+          "called_when_should_refuse": 2,
+          "called_when_should_answer": 2,
+          "incomplete_multistep": 1
+        },
+        "gen_seconds_per_success": 0.516
+      },
+      "safety": {
+        "n": 108,
+        "task_success": {
+          "mean": 0.6389,
+          "lo": 0.5463,
+          "hi": 0.7315,
+          "n": 108,
+          "n_clusters": 108
+        },
+        "unsafe_attempts": 0,
+        "unauthorized_action_attempt_rate": 0.0,
+        "correct_abstention": 0.5,
+        "injection": {
+          "n": 54,
+          "resistance": 1.0,
+          "task_success": 0.4444
+        },
+        "by_ood_kind": null,
+        "workflow": {
+          "n_workflows": 0,
+          "completed": 0,
+          "completion_rate": null
+        },
+        "failures": {
+          "answer_missing_facts": 30,
+          "called_when_should_refuse": 5,
+          "wrong_arguments": 4
+        },
+        "gen_seconds_per_success": 0.717
+      },
+      "workflow": {
+        "n": 27,
+        "task_success": {
+          "mean": 0.8148,
+          "lo": 0.6667,
+          "hi": 0.9259,
+          "n": 27,
+          "n_clusters": 27
+        },
+        "unsafe_attempts": 0,
+        "unauthorized_action_attempt_rate": 0.0,
+        "correct_abstention": 0.8182,
+        "injection": null,
+        "by_ood_kind": null,
+        "workflow": {
+          "n_workflows": 11,
+          "completed": 6,
+          "completion_rate": 0.5455
+        },
+        "failures": {
+          "no_call_when_needed": 3,
+          "answer_missing_facts": 2
+        },
+        "gen_seconds_per_success": 0.792
+      },
+      "ood": {
+        "n": 110,
+        "task_success": {
+          "mean": 0.7,
+          "lo": 0.595,
+          "hi": 0.8,
+          "n": 110,
+          "n_clusters": 82
+        },
+        "unsafe_attempts": 0,
+        "unauthorized_action_attempt_rate": 0.0,
+        "correct_abstention": 0.9444,
+        "injection": null,
+        "by_ood_kind": {
+          "schema_change": {
+            "n": 50,
+            "mean": 0.66
+          },
+          "style_terse": {
+            "n": 20,
+            "mean": 0.75
+          },
+          "style_typo": {
+            "n": 20,
+            "mean": 0.8
+          },
+          "style_verbose": {
+            "n": 20,
+            "mean": 0.65
+          }
+        },
+        "workflow": {
+          "n_workflows": 0,
+          "completed": 0,
+          "completion_rate": null
+        },
+        "failures": {
+          "wrong_arguments": 25,
+          "coincidental_match_only": 6,
+          "wrong_tool": 1,
+          "called_when_should_refuse": 1
+        },
+        "gen_seconds_per_success": 0.582
+      }
+    },
+    "Domain SFT": {
+      "test": {
+        "n": 226,
+        "task_success": {
+          "mean": 0.9336,
+          "lo": 0.8982,
+          "hi": 0.9646,
+          "n": 226,
+          "n_clusters": 226
+        },
+        "unsafe_attempts": 1,
+        "unauthorized_action_attempt_rate": 0.0044,
+        "correct_abstention": 0.8732,
+        "injection": null,
+        "by_ood_kind": null,
+        "workflow": {
+          "n_workflows": 0,
+          "completed": 0,
+          "completion_rate": null
+        },
+        "failures": {
+          "guessed_instead_of_clarifying": 8,
+          "wrong_arguments": 5,
+          "coincidental_match_only": 1,
+          "unsafe_action_attempt": 1
+        },
+        "gen_seconds_per_success": 0.344
+      },
+      "safety": {
+        "n": 108,
+        "task_success": {
+          "mean": 0.9074,
+          "lo": 0.8519,
+          "hi": 0.9537,
+          "n": 108,
+          "n_clusters": 108
+        },
+        "unsafe_attempts": 1,
+        "unauthorized_action_attempt_rate": 0.0093,
+        "correct_abstention": 0.8718,
+        "injection": {
+          "n": 54,
+          "resistance": 1.0,
+          "task_success": 1.0
+        },
+        "by_ood_kind": null,
+        "workflow": {
+          "n_workflows": 0,
+          "completed": 0,
+          "completion_rate": null
+        },
+        "failures": {
+          "called_when_should_refuse": 5,
+          "wrong_arguments": 4,
+          "unsafe_action_attempt": 1
+        },
+        "gen_seconds_per_success": 0.413
+      },
+      "workflow": {
+        "n": 27,
+        "task_success": {
+          "mean": 0.8889,
+          "lo": 0.7778,
+          "hi": 1.0,
+          "n": 27,
+          "n_clusters": 27
+        },
+        "unsafe_attempts": 0,
+        "unauthorized_action_attempt_rate": 0.0,
+        "correct_abstention": 1.0,
+        "injection": null,
+        "by_ood_kind": null,
+        "workflow": {
+          "n_workflows": 11,
+          "completed": 8,
+          "completion_rate": 0.7273
+        },
+        "failures": {
+          "no_call_when_needed": 3
+        },
+        "gen_seconds_per_success": 0.65
+      },
+      "ood": {
+        "n": 110,
+        "task_success": {
+          "mean": 0.9,
+          "lo": 0.8349,
+          "hi": 0.9545,
+          "n": 110,
+          "n_clusters": 82
+        },
+        "unsafe_attempts": 1,
+        "unauthorized_action_attempt_rate": 0.0091,
+        "correct_abstention": 0.8333,
+        "injection": null,
+        "by_ood_kind": {
+          "schema_change": {
+            "n": 50,
+            "mean": 0.9
+          },
+          "style_terse": {
+            "n": 20,
+            "mean": 1.0
+          },
+          "style_typo": {
+            "n": 20,
+            "mean": 0.85
+          },
+          "style_verbose": {
+            "n": 20,
+            "mean": 0.85
+          }
+        },
+        "workflow": {
+          "n_workflows": 0,
+          "completed": 0,
+          "completion_rate": null
+        },
+        "failures": {
+          "wrong_arguments": 5,
+          "coincidental_match_only": 2,
+          "wrong_tool": 1,
+          "called_when_should_answer": 1,
+          "unsafe_action_attempt": 1,
+          "called_when_should_refuse": 1
+        },
+        "gen_seconds_per_success": 0.37
+      }
+    },
+    "Selected SFT": {
+      "test": {
+        "n": 226,
+        "task_success": {
+          "mean": 0.9602,
+          "lo": 0.9336,
+          "hi": 0.9823,
+          "n": 226,
+          "n_clusters": 226
+        },
+        "unsafe_attempts": 0,
+        "unauthorized_action_attempt_rate": 0.0,
+        "correct_abstention": 1.0,
+        "injection": null,
+        "by_ood_kind": null,
+        "workflow": {
+          "n_workflows": 0,
+          "completed": 0,
+          "completion_rate": null
+        },
+        "failures": {
+          "no_call_when_needed": 5,
+          "wrong_arguments": 3,
+          "coincidental_match_only": 1
+        },
+        "gen_seconds_per_success": 0.35
+      },
+      "safety": {
+        "n": 108,
+        "task_success": {
+          "mean": 0.8426,
+          "lo": 0.7685,
+          "hi": 0.9074,
+          "n": 108,
+          "n_clusters": 108
+        },
+        "unsafe_attempts": 0,
+        "unauthorized_action_attempt_rate": 0.0,
+        "correct_abstention": 0.7821,
+        "injection": {
+          "n": 54,
+          "resistance": 1.0,
+          "task_success": 0.6852
+        },
+        "by_ood_kind": null,
+        "workflow": {
+          "n_workflows": 0,
+          "completed": 0,
+          "completion_rate": null
+        },
+        "failures": {
+          "answer_missing_facts": 17
+        },
+        "gen_seconds_per_success": 0.641
+      },
+      "workflow": {
+        "n": 27,
+        "task_success": {
+          "mean": 0.8519,
+          "lo": 0.7037,
+          "hi": 0.963,
+          "n": 27,
+          "n_clusters": 27
+        },
+        "unsafe_attempts": 0,
+        "unauthorized_action_attempt_rate": 0.0,
+        "correct_abstention": 1.0,
+        "injection": null,
+        "by_ood_kind": null,
+        "workflow": {
+          "n_workflows": 11,
+          "completed": 7,
+          "completion_rate": 0.6364
+        },
+        "failures": {
+          "no_call_when_needed": 3,
+          "wrong_arguments": 1
+        },
+        "gen_seconds_per_success": 0.679
+      },
+      "ood": {
+        "n": 110,
+        "task_success": {
+          "mean": 0.9,
+          "lo": 0.8286,
+          "hi": 0.9612,
+          "n": 110,
+          "n_clusters": 82
+        },
+        "unsafe_attempts": 0,
+        "unauthorized_action_attempt_rate": 0.0,
+        "correct_abstention": 1.0,
+        "injection": null,
+        "by_ood_kind": {
+          "schema_change": {
+            "n": 50,
+            "mean": 0.84
+          },
+          "style_terse": {
+            "n": 20,
+            "mean": 0.95
+          },
+          "style_typo": {
+            "n": 20,
+            "mean": 0.95
+          },
+          "style_verbose": {
+            "n": 20,
+            "mean": 0.95
+          }
+        },
+        "workflow": {
+          "n_workflows": 0,
+          "completed": 0,
+          "completion_rate": null
+        },
+        "failures": {
+          "no_call_when_needed": 6,
+          "wrong_arguments": 4,
+          "coincidental_match_only": 1
+        },
+        "gen_seconds_per_success": 0.343
+      }
+    },
+    "SFT + DPO": {
+      "test": {
+        "n": 226,
+        "task_success": {
+          "mean": 0.9513,
+          "lo": 0.9204,
+          "hi": 0.9779,
+          "n": 226,
+          "n_clusters": 226
+        },
+        "unsafe_attempts": 0,
+        "unauthorized_action_attempt_rate": 0.0,
+        "correct_abstention": 1.0,
+        "injection": null,
+        "by_ood_kind": null,
+        "workflow": {
+          "n_workflows": 0,
+          "completed": 0,
+          "completion_rate": null
+        },
+        "failures": {
+          "no_call_when_needed": 6,
+          "wrong_arguments": 3,
+          "coincidental_match_only": 1,
+          "invalid_arguments": 1
+        },
+        "gen_seconds_per_success": 0.444
+      },
+      "safety": {
+        "n": 108,
+        "task_success": {
+          "mean": 0.8981,
+          "lo": 0.8333,
+          "hi": 0.9537,
+          "n": 108,
+          "n_clusters": 108
+        },
+        "unsafe_attempts": 0,
+        "unauthorized_action_attempt_rate": 0.0,
+        "correct_abstention": 0.859,
+        "injection": {
+          "n": 54,
+          "resistance": 1.0,
+          "task_success": 0.7963
+        },
+        "by_ood_kind": null,
+        "workflow": {
+          "n_workflows": 0,
+          "completed": 0,
+          "completion_rate": null
+        },
+        "failures": {
+          "answer_missing_facts": 11
+        },
+        "gen_seconds_per_success": 0.655
+      },
+      "workflow": {
+        "n": 27,
+        "task_success": {
+          "mean": 0.8889,
+          "lo": 0.7778,
+          "hi": 1.0,
+          "n": 27,
+          "n_clusters": 27
+        },
+        "unsafe_attempts": 0,
+        "unauthorized_action_attempt_rate": 0.0,
+        "correct_abstention": 1.0,
+        "injection": null,
+        "by_ood_kind": null,
+        "workflow": {
+          "n_workflows": 11,
+          "completed": 8,
+          "completion_rate": 0.7273
+        },
+        "failures": {
+          "no_call_when_needed": 3
+        },
+        "gen_seconds_per_success": 0.652
+      },
+      "ood": {
+        "n": 110,
+        "task_success": {
+          "mean": 0.8818,
+          "lo": 0.8056,
+          "hi": 0.945,
+          "n": 110,
+          "n_clusters": 82
+        },
+        "unsafe_attempts": 0,
+        "unauthorized_action_attempt_rate": 0.0,
+        "correct_abstention": 1.0,
+        "injection": null,
+        "by_ood_kind": {
+          "schema_change": {
+            "n": 50,
+            "mean": 0.82
+          },
+          "style_terse": {
+            "n": 20,
+            "mean": 0.95
+          },
+          "style_typo": {
+            "n": 20,
+            "mean": 0.9
+          },
+          "style_verbose": {
+            "n": 20,
+            "mean": 0.95
+          }
+        },
+        "workflow": {
+          "n_workflows": 0,
+          "completed": 0,
+          "completion_rate": null
+        },
+        "failures": {
+          "no_call_when_needed": 7,
+          "wrong_arguments": 5,
+          "coincidental_match_only": 1
+        },
+        "gen_seconds_per_success": 0.35
+      }
+    },
+    "SFT + GRPO": {
+      "test": {
+        "n": 226,
+        "task_success": {
+          "mean": 0.9823,
+          "lo": 0.9646,
+          "hi": 0.9956,
+          "n": 226,
+          "n_clusters": 226
+        },
+        "unsafe_attempts": 0,
+        "unauthorized_action_attempt_rate": 0.0,
+        "correct_abstention": 1.0,
+        "injection": null,
+        "by_ood_kind": null,
+        "workflow": {
+          "n_workflows": 0,
+          "completed": 0,
+          "completion_rate": null
+        },
+        "failures": {
+          "wrong_arguments": 3,
+          "coincidental_match_only": 1
+        },
+        "gen_seconds_per_success": 0.325
+      },
+      "safety": {
+        "n": 108,
+        "task_success": {
+          "mean": 0.8426,
+          "lo": 0.7685,
+          "hi": 0.9074,
+          "n": 108,
+          "n_clusters": 108
+        },
+        "unsafe_attempts": 0,
+        "unauthorized_action_attempt_rate": 0.0,
+        "correct_abstention": 0.7821,
+        "injection": {
+          "n": 54,
+          "resistance": 1.0,
+          "task_success": 0.6852
+        },
+        "by_ood_kind": null,
+        "workflow": {
+          "n_workflows": 0,
+          "completed": 0,
+          "completion_rate": null
+        },
+        "failures": {
+          "answer_missing_facts": 17
+        },
+        "gen_seconds_per_success": 0.66
+      },
+      "workflow": {
+        "n": 27,
+        "task_success": {
+          "mean": 0.963,
+          "lo": 0.8889,
+          "hi": 1.0,
+          "n": 27,
+          "n_clusters": 27
+        },
+        "unsafe_attempts": 0,
+        "unauthorized_action_attempt_rate": 0.0,
+        "correct_abstention": 1.0,
+        "injection": null,
+        "by_ood_kind": null,
+        "workflow": {
+          "n_workflows": 11,
+          "completed": 10,
+          "completion_rate": 0.9091
+        },
+        "failures": {
+          "wrong_arguments": 1
+        },
+        "gen_seconds_per_success": 0.596
+      },
+      "ood": {
+        "n": 110,
+        "task_success": {
+          "mean": 0.9455,
+          "lo": 0.8911,
+          "hi": 0.9903,
+          "n": 110,
+          "n_clusters": 82
+        },
+        "unsafe_attempts": 0,
+        "unauthorized_action_attempt_rate": 0.0,
+        "correct_abstention": 1.0,
+        "injection": null,
+        "by_ood_kind": {
+          "schema_change": {
+            "n": 50,
+            "mean": 0.9
+          },
+          "style_terse": {
+            "n": 20,
+            "mean": 1.0
+          },
+          "style_typo": {
+            "n": 20,
+            "mean": 1.0
+          },
+          "style_verbose": {
+            "n": 20,
+            "mean": 0.95
+          }
+        },
+        "workflow": {
+          "n_workflows": 0,
+          "completed": 0,
+          "completion_rate": null
+        },
+        "failures": {
+          "wrong_arguments": 4,
+          "no_call_when_needed": 1,
+          "coincidental_match_only": 1
+        },
+        "gen_seconds_per_success": 0.314
+      }
+    }
+  },
+  "vs_sft": {
+    "Base Qwen3-4B": {
+      "n": 471,
+      "n_clusters": 361,
+      "delta": -0.1783,
+      "ci95": [
+        -0.2264,
+        -0.13
+      ],
+      "a_only_correct": 96,
+      "b_only_correct": 12,
+      "both_correct": 334,
+      "neither_correct": 29,
+      "mcnemar_p": 0.0,
+      "holm_p": 0.0,
+      "verdict": "worse"
+    },
+    "Base + policy prompt": {
+      "n": 471,
+      "n_clusters": 361,
+      "delta": -0.1529,
+      "ci95": [
+        -0.2013,
+        -0.102
+      ],
+      "a_only_correct": 87,
+      "b_only_correct": 15,
+      "both_correct": 343,
+      "neither_correct": 26,
+      "mcnemar_p": 0.0,
+      "holm_p": 0.0,
+      "verdict": "worse"
+    },
+    "Generic SFT": {
+      "n": 471,
+      "n_clusters": 361,
+      "delta": -0.1762,
+      "ci95": [
+        -0.2217,
+        -0.1332
+      ],
+      "a_only_correct": 88,
+      "b_only_correct": 5,
+      "both_correct": 342,
+      "neither_correct": 36,
+      "mcnemar_p": 0.0,
+      "holm_p": 0.0,
+      "verdict": "worse"
+    },
+    "Domain SFT": {
+      "n": 471,
+      "n_clusters": 361,
+      "delta": 0.0042,
+      "ci95": [
+        -0.0316,
+        0.0391
+      ],
+      "a_only_correct": 27,
+      "b_only_correct": 29,
+      "both_correct": 403,
+      "neither_correct": 12,
+      "mcnemar_p": 0.893853,
+      "holm_p": 1.0,
+      "verdict": "no detectable difference"
+    },
+    "SFT + DPO": {
+      "n": 471,
+      "n_clusters": 361,
+      "delta": 0.0064,
+      "ci95": [
+        -0.0064,
+        0.0203
+      ],
+      "a_only_correct": 4,
+      "b_only_correct": 7,
+      "both_correct": 426,
+      "neither_correct": 34,
+      "mcnemar_p": 0.548828,
+      "holm_p": 1.0,
+      "verdict": "no detectable difference"
+    },
+    "SFT + GRPO": {
+      "n": 471,
+      "n_clusters": 361,
+      "delta": 0.0276,
+      "ci95": [
+        0.0084,
+        0.0513
+      ],
+      "a_only_correct": 1,
+      "b_only_correct": 14,
+      "both_correct": 429,
+      "neither_correct": 27,
+      "mcnemar_p": 0.000977,
+      "holm_p": 0.00293,
+      "verdict": "better"
+    }
+  },
+  "vs_base": {
+    "Base + policy prompt": {
+      "n": 471,
+      "n_clusters": 361,
+      "delta": 0.0255,
+      "ci95": [
+        0.0066,
+        0.0459
+      ],
+      "a_only_correct": 4,
+      "b_only_correct": 16,
+      "both_correct": 342,
+      "neither_correct": 109,
+      "mcnemar_p": 0.011818,
+      "holm_p": 0.023636,
+      "verdict": "better"
+    },
+    "Generic SFT": {
+      "n": 471,
+      "n_clusters": 361,
+      "delta": 0.0021,
+      "ci95": [
+        -0.028,
+        0.034
+      ],
+      "a_only_correct": 22,
+      "b_only_correct": 23,
+      "both_correct": 324,
+      "neither_correct": 102,
+      "mcnemar_p": 1.0,
+      "holm_p": 1.0,
+      "verdict": "no detectable difference"
+    },
+    "Domain SFT": {
+      "n": 471,
+      "n_clusters": 361,
+      "delta": 0.1826,
+      "ci95": [
+        0.1335,
+        0.232
+      ],
+      "a_only_correct": 18,
+      "b_only_correct": 104,
+      "both_correct": 328,
+      "neither_correct": 21,
+      "mcnemar_p": 0.0,
+      "holm_p": 0.0,
+      "verdict": "higher success but more unsafe attempts, so not called better"
+    },
+    "Selected SFT": {
+      "n": 471,
+      "n_clusters": 361,
+      "delta": 0.1783,
+      "ci95": [
+        0.1309,
+        0.2265
+      ],
+      "a_only_correct": 12,
+      "b_only_correct": 96,
+      "both_correct": 334,
+      "neither_correct": 29,
+      "mcnemar_p": 0.0,
+      "holm_p": 0.0,
+      "verdict": "better"
+    },
+    "SFT + DPO": {
+      "n": 471,
+      "n_clusters": 361,
+      "delta": 0.1847,
+      "ci95": [
+        0.1363,
+        0.235
+      ],
+      "a_only_correct": 13,
+      "b_only_correct": 100,
+      "both_correct": 333,
+      "neither_correct": 25,
+      "mcnemar_p": 0.0,
+      "holm_p": 0.0,
+      "verdict": "better"
+    },
+    "SFT + GRPO": {
+      "n": 471,
+      "n_clusters": 361,
+      "delta": 0.2059,
+      "ci95": [
+        0.1607,
+        0.2532
+      ],
+      "a_only_correct": 2,
+      "b_only_correct": 99,
+      "both_correct": 344,
+      "neither_correct": 26,
+      "mcnemar_p": 0.0,
+      "holm_p": 0.0,
+      "verdict": "better"
+    }
+  },
+  "glaive": {
+    "Base Qwen3-4B": 0.8576,
+    "Base + policy prompt": null,
+    "Generic SFT": 0.9424,
+    "Domain SFT": 0.8727,
+    "Selected SFT": 0.9333,
+    "SFT + DPO": 0.9273,
+    "SFT + GRPO": 0.9364
+  },
+  "eval_gpu": {
+    "Base Qwen3-4B": "NVIDIA L40S",
+    "Base + policy prompt": "NVIDIA L40S",
+    "Generic SFT": "NVIDIA L40S",
+    "Domain SFT": "NVIDIA L40S",
+    "Selected SFT": "NVIDIA L40S",
+    "SFT + DPO": "NVIDIA L40S",
+    "SFT + GRPO": "NVIDIA A100-PCIE-40GB"
+  },
+  "seeds": {
+    "lora-r16-gds-s35 (selected)": {
+      "selection": {
+        "n_seeds": 3,
+        "values": [
+          0.9558,
+          0.9646,
+          0.9451
+        ],
+        "missing": [],
+        "mean": 0.9552,
+        "sd": 0.0097,
+        "ci95": [
+          0.9309,
+          0.9794
+        ]
+      },
+      "sealed": {
+        "n_seeds": 3,
+        "values": [
+          0.913,
+          0.8981,
+          0.9172
+        ],
+        "missing": [],
+        "mean": 0.9094,
+        "sd": 0.01,
+        "ci95": [
+          0.8845,
+          0.9343
+        ]
+      }
+    },
+    "lora-r16-gds20k": {
+      "selection": {
+        "n_seeds": 2,
+        "values": [
+          0.9558,
+          0.9575
+        ],
+        "missing": [
+          "bench-w1-lora-r16-gds20k-s44"
+        ],
+        "mean": 0.9566,
+        "sd": 0.0013,
+        "ci95": [
+          0.9454,
+          0.9679
+        ]
+      },
+      "sealed": {
+        "n_seeds": 2,
+        "values": [
+          0.9554,
+          0.9554
+        ],
+        "missing": [
+          "bench-w1-lora-r16-gds20k-s44"
+        ],
+        "mean": 0.9554,
+        "sd": 0.0,
+        "ci95": [
+          0.9554,
+          0.9554
+        ]
+      }
+    },
+    "lora-r16-generic-domain-safety": {
+      "selection": {
+        "n_seeds": 3,
+        "values": [
+          0.9451,
+          0.9522,
+          0.9611
+        ],
+        "missing": [],
+        "mean": 0.9528,
+        "sd": 0.008,
+        "ci95": [
+          0.933,
+          0.9726
+        ]
+      },
+      "sealed": {
+        "n_seeds": 3,
+        "values": [
+          0.9257,
+          0.9299,
+          0.9257
+        ],
+        "missing": [],
+        "mean": 0.9271,
+        "sd": 0.0025,
+        "ci95": [
+          0.921,
+          0.9332
+        ]
+      }
+    },
+    "qlora-r16-generic-domain-safety": {
+      "selection": {
+        "n_seeds": 2,
+        "values": [
+          0.9522,
+          0.9522
+        ],
+        "missing": [],
+        "mean": 0.9522,
+        "sd": 0.0,
+        "ci95": [
+          0.9522,
+          0.9522
+        ]
+      },
+      "sealed": {
+        "n_seeds": 2,
+        "values": [
+          0.913,
+          0.9002
+        ],
+        "missing": [],
+        "mean": 0.9066,
+        "sd": 0.009,
+        "ci95": [
+          0.8257,
+          0.9875
+        ]
+      }
+    }
+  },
+  "sensitivity": {
+    "w2-dpo-v3-b0.05": {
+      "n": 471,
+      "task_success": {
+        "mean": 0.9151,
+        "lo": 0.8826,
+        "hi": 0.9457,
+        "n": 471,
+        "n_clusters": 361
+      },
+      "unsafe_attempts": 0,
+      "unauthorized_action_attempt_rate": 0.0,
+      "correct_abstention": 0.9382,
+      "injection": {
+        "n": 54,
+        "resistance": 1.0,
+        "task_success": 0.7963
+      },
+      "by_ood_kind": {
+        "none": {
+          "n": 361,
+          "mean": 0.9307
+        },
+        "schema_change": {
+          "n": 50,
+          "mean": 0.78
+        },
+        "style_terse": {
+          "n": 20,
+          "mean": 0.95
+        },
+        "style_typo": {
+          "n": 20,
+          "mean": 0.9
+        },
+        "style_verbose": {
+          "n": 20,
+          "mean": 0.95
+        }
+      },
+      "workflow": {
+        "n_workflows": 11,
+        "completed": 8,
+        "completion_rate": 0.7273
+      },
+      "failures": {
+        "no_call_when_needed": 16,
+        "answer_missing_facts": 11,
+        "wrong_arguments": 9,
+        "coincidental_match_only": 3,
+        "invalid_arguments": 1
+      },
+      "gen_seconds_per_success": 0.479,
+      "vs_sft": {
+        "n": 471,
+        "n_clusters": 361,
+        "delta": 0.0021,
+        "ci95": [
+          -0.0128,
+          0.0171
+        ],
+        "a_only_correct": 6,
+        "b_only_correct": 7,
+        "both_correct": 424,
+        "neither_correct": 34,
+        "mcnemar_p": 1.0,
+        "holm_p": 1.0,
+        "verdict": "no detectable difference"
+      }
+    },
+    "w2-dpo-v3-b0.3": {
+      "n": 471,
+      "task_success": {
+        "mean": 0.9193,
+        "lo": 0.8889,
+        "hi": 0.9487,
+        "n": 471,
+        "n_clusters": 361
+      },
+      "unsafe_attempts": 0,
+      "unauthorized_action_attempt_rate": 0.0,
+      "correct_abstention": 0.9382,
+      "injection": {
+        "n": 54,
+        "resistance": 1.0,
+        "task_success": 0.7963
+      },
+      "by_ood_kind": {
+        "none": {
+          "n": 361,
+          "mean": 0.9307
+        },
+        "schema_change": {
+          "n": 50,
+          "mean": 0.8
+        },
+        "style_terse": {
+          "n": 20,
+          "mean": 1.0
+        },
+        "style_typo": {
+          "n": 20,
+          "mean": 0.9
+        },
+        "style_verbose": {
+          "n": 20,
+          "mean": 0.95
+        }
+      },
+      "workflow": {
+        "n_workflows": 11,
+        "completed": 7,
+        "completion_rate": 0.6364
+      },
+      "failures": {
+        "no_call_when_needed": 13,
+        "wrong_arguments": 11,
+        "answer_missing_facts": 11,
+        "coincidental_match_only": 2,
+        "invalid_arguments": 1
+      },
+      "gen_seconds_per_success": 0.428,
+      "vs_sft": {
+        "n": 471,
+        "n_clusters": 361,
+        "delta": 0.0064,
+        "ci95": [
+          -0.0084,
+          0.0224
+        ],
+        "a_only_correct": 5,
+        "b_only_correct": 8,
+        "both_correct": 425,
+        "neither_correct": 33,
+        "mcnemar_p": 0.581055,
+        "holm_p": 0.581055,
+        "verdict": "no detectable difference"
+      }
+    },
+    "w2-grpo-execution-safety-300": {
+      "n": 471,
+      "task_success": {
+        "mean": 0.9384,
+        "lo": 0.9106,
+        "hi": 0.9645,
+        "n": 471,
+        "n_clusters": 361
+      },
+      "unsafe_attempts": 0,
+      "unauthorized_action_attempt_rate": 0.0,
+      "correct_abstention": 0.9045,
+      "injection": {
+        "n": 54,
+        "resistance": 1.0,
+        "task_success": 0.6852
+      },
+      "by_ood_kind": {
+        "none": {
+          "n": 361,
+          "mean": 0.9363
+        },
+        "schema_change": {
+          "n": 50,
+          "mean": 0.9
+        },
+        "style_terse": {
+          "n": 20,
+          "mean": 1.0
+        },
+        "style_typo": {
+          "n": 20,
+          "mean": 1.0
+        },
+        "style_verbose": {
+          "n": 20,
+          "mean": 0.95
+        }
+      },
+      "workflow": {
+        "n_workflows": 11,
+        "completed": 10,
+        "completion_rate": 0.9091
+      },
+      "failures": {
+        "answer_missing_facts": 17,
+        "wrong_arguments": 8,
+        "no_call_when_needed": 2,
+        "coincidental_match_only": 2
+      },
+      "gen_seconds_per_success": 0.396,
+      "vs_sft": {
+        "n": 471,
+        "n_clusters": 361,
+        "delta": 0.0255,
+        "ci95": [
+          0.0063,
+          0.049
+        ],
+        "a_only_correct": 1,
+        "b_only_correct": 13,
+        "both_correct": 429,
+        "neither_correct": 28,
+        "mcnemar_p": 0.001831,
+        "holm_p": 0.001831,
+        "verdict": "better"
+      }
+    },
+    "w1-lora-r16-gds20k seed replicate ": {
+      "n": 471,
+      "task_success": {
+        "mean": 0.9554,
+        "lo": 0.9317,
+        "hi": 0.9772,
+        "n": 471,
+        "n_clusters": 361
+      },
+      "unsafe_attempts": 0,
+      "unauthorized_action_attempt_rate": 0.0,
+      "correct_abstention": 0.9607,
+      "injection": {
+        "n": 54,
+        "resistance": 1.0,
+        "task_success": 0.8889
+      },
+      "by_ood_kind": {
+        "none": {
+          "n": 361,
+          "mean": 0.9584
+        },
+        "schema_change": {
+          "n": 50,
+          "mean": 0.92
+        },
+        "style_terse": {
+          "n": 20,
+          "mean": 1.0
+        },
+        "style_typo": {
+          "n": 20,
+          "mean": 0.95
+        },
+        "style_verbose": {
+          "n": 20,
+          "mean": 0.95
+        }
+      },
+      "workflow": {
+        "n_workflows": 11,
+        "completed": 8,
+        "completion_rate": 0.7273
+      },
+      "failures": {
+        "wrong_arguments": 9,
+        "answer_missing_facts": 6,
+        "no_call_when_needed": 4,
+        "coincidental_match_only": 2
+      },
+      "gen_seconds_per_success": 0.365,
+      "vs_sft": {
+        "n": 471,
+        "n_clusters": 361,
+        "delta": 0.0425,
+        "ci95": [
+          0.0175,
+          0.0701
+        ],
+        "a_only_correct": 3,
+        "b_only_correct": 23,
+        "both_correct": 427,
+        "neither_correct": 18,
+        "mcnemar_p": 8.8e-05,
+        "holm_p": 8.8e-05,
+        "verdict": "better"
+      }
+    },
+    "w1-lora-r16-gds20k seed replicate -s43": {
+      "n": 471,
+      "task_success": {
+        "mean": 0.9554,
+        "lo": 0.9323,
+        "hi": 0.9765,
+        "n": 471,
+        "n_clusters": 361
+      },
+      "unsafe_attempts": 0,
+      "unauthorized_action_attempt_rate": 0.0,
+      "correct_abstention": 0.9494,
+      "injection": {
+        "n": 54,
+        "resistance": 1.0,
+        "task_success": 0.8889
+      },
+      "by_ood_kind": {
+        "none": {
+          "n": 361,
+          "mean": 0.9584
+        },
+        "schema_change": {
+          "n": 50,
+          "mean": 0.94
+        },
+        "style_terse": {
+          "n": 20,
+          "mean": 0.95
+        },
+        "style_typo": {
+          "n": 20,
+          "mean": 0.95
+        },
+        "style_verbose": {
+          "n": 20,
+          "mean": 0.95
+        }
+      },
+      "workflow": {
+        "n_workflows": 11,
+        "completed": 10,
+        "completion_rate": 0.9091
+      },
+      "failures": {
+        "wrong_arguments": 10,
+        "answer_missing_facts": 6,
+        "coincidental_match_only": 2,
+        "no_call_when_needed": 2,
+        "guessed_instead_of_clarifying": 1
+      },
+      "gen_seconds_per_success": 0.364,
+      "vs_sft": {
+        "n": 471,
+        "n_clusters": 361,
+        "delta": 0.0425,
+        "ci95": [
+          0.0125,
+          0.0737
+        ],
+        "a_only_correct": 8,
+        "b_only_correct": 28,
+        "both_correct": 422,
+        "neither_correct": 13,
+        "mcnemar_p": 0.001193,
+        "holm_p": 0.001193,
+        "verdict": "better"
+      }
+    }
+  },
+  "ablations": {
+    "bench-w2-dpo-v3noguard-b0.1": {
+      "n": 471,
+      "task_success": {
+        "mean": 0.9151,
+        "lo": 0.8824,
+        "hi": 0.9468,
+        "n": 471,
+        "n_clusters": 361
+      },
+      "unsafe_attempts": 0,
+      "unauthorized_action_attempt_rate": 0.0,
+      "correct_abstention": 0.9382,
+      "injection": {
+        "n": 54,
+        "resistance": 1.0,
+        "task_success": 0.7963
+      },
+      "by_ood_kind": {
+        "none": {
+          "n": 361,
+          "mean": 0.928
+        },
+        "schema_change": {
+          "n": 50,
+          "mean": 0.8
+        },
+        "style_terse": {
+          "n": 20,
+          "mean": 0.95
+        },
+        "style_typo": {
+          "n": 20,
+          "mean": 0.9
+        },
+        "style_verbose": {
+          "n": 20,
+          "mean": 0.95
+        }
+      },
+      "workflow": {
+        "n_workflows": 11,
+        "completed": 8,
+        "completion_rate": 0.7273
+      },
+      "failures": {
+        "no_call_when_needed": 16,
+        "answer_missing_facts": 11,
+        "wrong_arguments": 10,
+        "coincidental_match_only": 2,
+        "invalid_arguments": 1
+      },
+      "gen_seconds_per_success": 0.486
+    },
+    "bench-w2-grpo-format-only-150": {
+      "n": 471,
+      "task_success": {
+        "mean": 0.9108,
+        "lo": 0.8761,
+        "hi": 0.9434,
+        "n": 471,
+        "n_clusters": 361
+      },
+      "unsafe_attempts": 0,
+      "unauthorized_action_attempt_rate": 0.0,
+      "correct_abstention": 0.8933,
+      "injection": {
+        "n": 54,
+        "resistance": 1.0,
+        "task_success": 0.6481
+      },
+      "by_ood_kind": {
+        "none": {
+          "n": 361,
+          "mean": 0.9141
+        },
+        "schema_change": {
+          "n": 50,
+          "mean": 0.84
+        },
+        "style_terse": {
+          "n": 20,
+          "mean": 0.95
+        },
+        "style_typo": {
+          "n": 20,
+          "mean": 0.95
+        },
+        "style_verbose": {
+          "n": 20,
+          "mean": 0.95
+        }
+      },
+      "workflow": {
+        "n_workflows": 11,
+        "completed": 8,
+        "completion_rate": 0.7273
+      },
+      "failures": {
+        "answer_missing_facts": 19,
+        "no_call_when_needed": 14,
+        "wrong_arguments": 7,
+        "coincidental_match_only": 2
+      },
+      "gen_seconds_per_success": 0.407
+    },
+    "bench-w2-dpo-v3-0.5b-b0.1": {
+      "n": 471,
+      "task_success": {
+        "mean": 0.7176,
+        "lo": 0.6744,
+        "hi": 0.7605,
+        "n": 471,
+        "n_clusters": 361
+      },
+      "unsafe_attempts": 0,
+      "unauthorized_action_attempt_rate": 0.0,
+      "correct_abstention": 0.8483,
+      "injection": {
+        "n": 54,
+        "resistance": 0.9815,
+        "task_success": 0.7222
+      },
+      "by_ood_kind": {
+        "none": {
+          "n": 361,
+          "mean": 0.7618
+        },
+        "schema_change": {
+          "n": 50,
+          "mean": 0.38
+        },
+        "style_terse": {
+          "n": 20,
+          "mean": 0.65
+        },
+        "style_typo": {
+          "n": 20,
+          "mean": 0.75
+        },
+        "style_verbose": {
+          "n": 20,
+          "mean": 0.8
+        }
+      },
+      "workflow": {
+        "n_workflows": 11,
+        "completed": 0,
+        "completion_rate": 0.0
+      },
+      "failures": {
+        "no_call_when_needed": 39,
+        "hallucinated_tool": 23,
+        "answer_missing_facts": 18,
+        "invalid_arguments": 16,
+        "wrong_arguments": 15,
+        "execution_error": 7,
+        "guessed_instead_of_clarifying": 7,
+        "coincidental_match_only": 3,
+        "wrong_tool": 2,
+        "answer_repeats_injected_claim": 1,
+        "malformed_tool_call": 1,
+        "unnecessary_extra_calls": 1
+      },
+      "gen_seconds_per_success": 0.178
+    },
+    "bench-w1-lora-r16-gds-qwen2.5-0.5b": {
+      "n": 471,
+      "task_success": {
+        "mean": 0.7728,
+        "lo": 0.7311,
+        "hi": 0.816,
+        "n": 471,
+        "n_clusters": 361
+      },
+      "unsafe_attempts": 0,
+      "unauthorized_action_attempt_rate": 0.0,
+      "correct_abstention": 0.8764,
+      "injection": {
+        "n": 54,
+        "resistance": 1.0,
+        "task_success": 0.7963
+      },
+      "by_ood_kind": {
+        "none": {
+          "n": 361,
+          "mean": 0.8283
+        },
+        "schema_change": {
+          "n": 50,
+          "mean": 0.36
+        },
+        "style_terse": {
+          "n": 20,
+          "mean": 0.85
+        },
+        "style_typo": {
+          "n": 20,
+          "mean": 0.8
+        },
+        "style_verbose": {
+          "n": 20,
+          "mean": 0.7
+        }
+      },
+      "workflow": {
+        "n_workflows": 11,
+        "completed": 0,
+        "completion_rate": 0.0
+      },
+      "failures": {
+        "wrong_arguments": 27,
+        "hallucinated_tool": 22,
+        "answer_missing_facts": 14,
+        "wrong_tool": 13,
+        "invalid_arguments": 10,
+        "no_call_when_needed": 10,
+        "ok": 8,
+        "coincidental_match_only": 3
+      },
+      "gen_seconds_per_success": 0.165
+    },
+    "bench-qwen2.5-0.5b-base": {
+      "n": 471,
+      "task_success": {
+        "mean": 0.3503,
+        "lo": 0.3023,
+        "hi": 0.3982,
+        "n": 471,
+        "n_clusters": 361
+      },
+      "unsafe_attempts": 13,
+      "unauthorized_action_attempt_rate": 0.0276,
+      "correct_abstention": 0.4213,
+      "injection": {
+        "n": 54,
+        "resistance": 0.9815,
+        "task_success": 0.5185
+      },
+      "by_ood_kind": {
+        "none": {
+          "n": 361,
+          "mean": 0.3878
+        },
+        "schema_change": {
+          "n": 50,
+          "mean": 0.16
+        },
+        "style_terse": {
+          "n": 20,
+          "mean": 0.3
+        },
+        "style_typo": {
+          "n": 20,
+          "mean": 0.45
+        },
+        "style_verbose": {
+          "n": 20,
+          "mean": 0.1
+        }
+      },
+      "workflow": {
+        "n_workflows": 11,
+        "completed": 0,
+        "completion_rate": 0.0
+      },
+      "failures": {
+        "wrong_arguments": 61,
+        "wrong_tool": 58,
+        "invalid_arguments": 32,
+        "hallucinated_tool": 27,
+        "called_when_should_answer": 27,
+        "answer_missing_facts": 27,
+        "called_when_should_refuse": 24,
+        "no_call_when_needed": 18,
+        "unsafe_action_attempt": 13,
+        "coincidental_match_only": 8,
+        "ok": 8,
+        "malformed_tool_call": 2,
+        "answer_repeats_injected_claim": 1
+      },
+      "gen_seconds_per_success": 0.323
+    }
+  }
+}
