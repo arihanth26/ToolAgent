@@ -1,0 +1,130 @@
+{
+  "run_name": "sft-lora-r16-qwen3-4b-p100",
+  "status": "completed",
+  "method": "lora",
+  "model": "qwen3-4b-instruct-2507",
+  "model_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "train_subset": "p100",
+  "data": {
+    "train": {
+      "too_long": 0,
+      "no_trainable": 0,
+      "kept": 19858,
+      "trainable_tokens": 5364000,
+      "total_tokens": 12102768
+    },
+    "eval": {
+      "too_long": 0,
+      "no_trainable": 0,
+      "kept": 400,
+      "trainable_tokens": 186978,
+      "total_tokens": 306796,
+      "cached": true
+    },
+    "train_tokens_per_epoch": 12102768,
+    "data_prep_seconds": 311.3
+  },
+  "params": {
+    "trainable": 33030144,
+    "total": 4055498240,
+    "trainable_pct": 0.8145
+  },
+  "lora": {
+    "r": 16,
+    "alpha": 32,
+    "dropout": 0.05,
+    "target_modules": null
+  },
+  "global_steps": 621,
+  "epochs": 1.0,
+  "train_loss_final_avg": 0.3346,
+  "train_loss_first_logged": 0.8145085573196411,
+  "train_loss_last_logged": 0.23095450401306153,
+  "eval_loss_curve": [
+    [
+      100,
+      0.5153214931488037
+    ],
+    [
+      200,
+      0.5035131573677063
+    ],
+    [
+      300,
+      0.49374568462371826
+    ],
+    [
+      400,
+      0.48477163910865784
+    ],
+    [
+      500,
+      0.480111300945282
+    ],
+    [
+      600,
+      0.47922295331954956
+    ],
+    [
+      621,
+      0.4791245758533478
+    ],
+    [
+      621,
+      0.4791245758533478
+    ]
+  ],
+  "eval_loss_final": 0.4791,
+  "timing": {
+    "model_load_s": 16.5,
+    "train_s": 3999.7,
+    "train_runtime_reported_s": 3994.582,
+    "mean_step_s": 12.1422,
+    "adapter_save_s": 0.491,
+    "checkpoint_events": 4
+  },
+  "throughput": {
+    "tokens_seen": 6255452,
+    "trainable_tokens_seen": 2772997,
+    "tokens_per_s": 1564.0,
+    "examples_per_s": 2.57
+  },
+  "memory": {
+    "after_load": {
+      "peak_allocated_gib": 7.616,
+      "peak_reserved_gib": 7.619,
+      "allocated_gib": 7.615,
+      "total_gib": 44.473
+    },
+    "peak": {
+      "peak_allocated_gib": 15.375,
+      "peak_reserved_gib": 18.871,
+      "allocated_gib": 7.862,
+      "total_gib": 44.473
+    }
+  },
+  "gpu_utilization": {
+    "n_samples": 1998,
+    "gpu_util": {
+      "mean": 97.84,
+      "max": 100.0
+    },
+    "gpu_mem_used_gib": {
+      "mean": 18.87,
+      "max": 19.72
+    },
+    "gpu_power_w": {
+      "mean": 281.69,
+      "max": 310.66
+    },
+    "cpu_percent": {
+      "mean": 98.98,
+      "max": 100.5
+    }
+  },
+  "adapter": {
+    "path": "$TA_ROOT/runs/sft/sft-lora-r16-qwen3-4b-p100/adapter",
+    "size_mb": 126.07
+  },
+  "effective_batch_size": 32
+}

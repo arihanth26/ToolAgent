@@ -21,6 +21,8 @@ from toolagent.evaluation.metrics import score_case
 RUNS = {
     "base": "reports/baseline/baseline-qwen3-4b-2507/toolagent_internal",
     "sft-lora-r16-p050": "reports/sft/sft-lora-r16-qwen3-4b-p050-a100/eval/toolagent_internal",
+    "sft-lora-r16-p100": "reports/sft/sft-lora-r16-qwen3-4b-p100/eval/toolagent_internal",
+    "sft-qlora-r16-p100": "reports/sft/sft-qlora-r16-qwen3-4b-p100/eval/toolagent_internal",
 }
 
 

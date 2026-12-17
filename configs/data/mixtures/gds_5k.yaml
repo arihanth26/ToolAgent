@@ -1,0 +1,10 @@
+# Wave-1 mixture ablation. Same generators, seed, training worlds and validation sets as the Experiment-8 mixtures.
+name: gds_5k
+description: "Data-size ablation of generic_domain_safety: 5k examples"
+total_train: 5000
+seed: 42
+sources: {glaive: 0.4, domain: 0.4, safety: 0.2}
+validation: {glaive: 200, domain: 150, safety: 50}
+domain_worlds: {train: [0, 64], validation: [64, 68]}
+glaive_subset: p100
+per_family_cap: 30

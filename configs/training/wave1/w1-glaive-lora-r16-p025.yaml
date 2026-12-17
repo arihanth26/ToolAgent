@@ -1,0 +1,32 @@
+# Wave 1 screen. Factor: Exp4 data scaling (Glaive). Anchor: LoRA r16 a32, lr 2e-4, 1 epoch, generic_domain_safety (10k), seq 3072, seed 42.
+data:
+  train_subset: p025
+  max_eval_examples: 400
+  max_seq_len: 3072
+description: 'Wave 1 (Exp4 data scaling (Glaive)): Glaive p025'
+experiment: wave1_sft_screen
+lora:
+  r: 16
+  alpha: 32
+  dropout: 0.05
+method: lora
+model: configs/models/qwen3_4b_instruct_2507.yaml
+output_root: runs/sft
+run_name: w1-glaive-lora-r16-p025
+train:
+  bf16: true
+  eval_steps: 100
+  gradient_accumulation_steps: 4
+  gradient_checkpointing: true
+  group_by_length: true
+  learning_rate: 0.0002
+  logging_steps: 10
+  lr_scheduler_type: cosine
+  num_train_epochs: 1
+  optim: adamw_torch_fused
+  per_device_eval_batch_size: 8
+  per_device_train_batch_size: 8
+  save_steps: 100
+  save_total_limit: 1
+  seed: 42
+  warmup_ratio: 0.03

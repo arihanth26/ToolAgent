@@ -1,0 +1,90 @@
+{
+  "created_utc": "2026-12-16T22:02:09Z",
+  "git": {
+    "commit": "5ac5a759500aeda4ccf0520765f920b447429752",
+    "branch": "feature/phase1-sft-baseline",
+    "dirty": true
+  },
+  "packages": {
+    "toolagent": "0.1.0",
+    "torch": "2.15.0",
+    "transformers": "5.27.1",
+    "trl": "1.20.0",
+    "peft": "0.22.0",
+    "accelerate": "1.16.0",
+    "bitsandbytes": "0.51.0",
+    "datasets": "5.2.0",
+    "vllm": null,
+    "pydantic": "2.14.4",
+    "numpy": "2.4.6"
+  },
+  "hardware": {
+    "hostname": "atl1-1-01-005-11-0.pace.gatech.edu",
+    "platform": "Linux-5.14.0-687.75.1.el9_8.x86_64-x86_64-with-glibc2.34",
+    "python": "3.11.16",
+    "cpu_count": 64,
+    "slurm_job_id": "7790579",
+    "slurm_cpus": "8",
+    "cuda": "13.2",
+    "gpus": [
+      {
+        "name": "NVIDIA A40",
+        "total_mem_gib": 44.47
+      }
+    ]
+  },
+  "run_id": "sft-lora-r16-qwen3-4b-p100",
+  "suite": "toolagent_internal",
+  "model": {
+    "name": "qwen3-4b-instruct-2507",
+    "hf_id": "Qwen/Qwen3-4B-Instruct-2507",
+    "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+    "license": "apache-2.0",
+    "params_b": 4.0,
+    "dtype": "bfloat16",
+    "attn_implementation": "sdpa",
+    "tool_call_format": "hermes",
+    "chat_template_kwargs": {},
+    "lora_target_modules": [
+      "q_proj",
+      "k_proj",
+      "v_proj",
+      "o_proj",
+      "gate_proj",
+      "up_proj",
+      "down_proj"
+    ]
+  },
+  "adapter": "$TA_ROOT/runs/sft/sft-lora-r16-qwen3-4b-p100/adapter",
+  "adapter_training_status": "completed",
+  "load_in_4bit": false,
+  "eval_config": {
+    "name": "heldout_v1",
+    "max_new_tokens": 384,
+    "batch_size": 32,
+    "execute_with_mock_tools": true,
+    "suites": [
+      {
+        "name": "glaive_test",
+        "cases": "data/manifests/glaive_v2/eval_cases_test.jsonl",
+        "execute": false
+      },
+      {
+        "name": "toolagent_internal",
+        "cases": "data/eval/toolagent_internal.jsonl",
+        "execute": true
+      }
+    ],
+    "latency_benchmark": {
+      "n": 40
+    }
+  },
+  "decoding": {
+    "strategy": "greedy",
+    "max_new_tokens": 384
+  },
+  "model_load_seconds": 43.18,
+  "n_cases": 60,
+  "cases_path": "data/eval/toolagent_internal.jsonl",
+  "cases_sha256": "0345e235ccc11fd0af9bb4f7ff82b9e916b992fc43a9985eb0438f831b4d74bf"
+}

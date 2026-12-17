@@ -1,0 +1,110 @@
+{
+  "created_utc": "2026-12-16T18:02:00Z",
+  "git": {
+    "commit": "5ac5a759500aeda4ccf0520765f920b447429752",
+    "branch": "feature/phase1-sft-baseline",
+    "dirty": true
+  },
+  "packages": {
+    "toolagent": "0.1.0",
+    "torch": "2.15.0",
+    "transformers": "5.27.1",
+    "trl": "1.20.0",
+    "peft": "0.22.0",
+    "accelerate": "1.16.0",
+    "bitsandbytes": "0.51.0",
+    "datasets": "5.2.0",
+    "vllm": null,
+    "pydantic": "2.14.4",
+    "numpy": "2.4.6"
+  },
+  "hardware": {
+    "hostname": "atl1-1-01-005-11-0.pace.gatech.edu",
+    "platform": "Linux-5.14.0-687.75.1.el9_8.x86_64-x86_64-with-glibc2.34",
+    "python": "3.11.16",
+    "cpu_count": 64,
+    "slurm_job_id": "7790577",
+    "slurm_cpus": "8",
+    "cuda": "13.2",
+    "gpus": [
+      {
+        "name": "NVIDIA A40",
+        "total_mem_gib": 44.47
+      }
+    ]
+  },
+  "run_name": "sft-lora-r16-qwen3-4b-p100",
+  "config": {
+    "run_name": "sft-lora-r16-qwen3-4b-p100",
+    "description": "Main LORA SFT of Qwen3-4B-Instruct-2507 (r=16, all linear layers), 1 epoch over the full deduplicated Glaive v2 train split",
+    "experiment": "exp1_post_training",
+    "model": "configs/models/qwen3_4b_instruct_2507.yaml",
+    "method": "lora",
+    "data": {
+      "processed_dir": "data/processed/glaive_v2",
+      "manifest_dir": "data/manifests/glaive_v2",
+      "train_subset": "p100",
+      "max_train_examples": null,
+      "max_eval_examples": 400,
+      "max_seq_len": 2048
+    },
+    "lora": {
+      "r": 16,
+      "alpha": 32,
+      "dropout": 0.05,
+      "target_modules": null
+    },
+    "train": {
+      "seed": 42,
+      "num_train_epochs": 1.0,
+      "max_steps": -1,
+      "per_device_train_batch_size": 8,
+      "per_device_eval_batch_size": 8,
+      "gradient_accumulation_steps": 4,
+      "learning_rate": 0.0002,
+      "lr_scheduler_type": "cosine",
+      "warmup_ratio": 0.03,
+      "weight_decay": 0.0,
+      "max_grad_norm": 1.0,
+      "optim": "adamw_torch_fused",
+      "bf16": true,
+      "gradient_checkpointing": true,
+      "group_by_length": true,
+      "logging_steps": 10,
+      "eval_steps": 100,
+      "save_steps": 100,
+      "save_total_limit": 2,
+      "dataloader_num_workers": 0,
+      "dataloader_pin_memory": true
+    },
+    "profile": {
+      "enabled": false,
+      "wait": 2,
+      "warmup": 2,
+      "active": 4
+    },
+    "output_root": "$TA_ROOT/runs/sft"
+  },
+  "model": {
+    "name": "qwen3-4b-instruct-2507",
+    "hf_id": "Qwen/Qwen3-4B-Instruct-2507",
+    "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+    "license": "apache-2.0",
+    "params_b": 4.0,
+    "dtype": "bfloat16",
+    "attn_implementation": "sdpa",
+    "tool_call_format": "hermes",
+    "chat_template_kwargs": {},
+    "lora_target_modules": [
+      "q_proj",
+      "k_proj",
+      "v_proj",
+      "o_proj",
+      "gate_proj",
+      "up_proj",
+      "down_proj"
+    ]
+  },
+  "status": "completed",
+  "summary": "summary.json"
+}

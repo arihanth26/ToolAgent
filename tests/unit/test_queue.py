@@ -133,3 +133,19 @@ def test_validation_catches_bad_resources_cycles_and_scripts(tmp_path: Path):
         _mini([{**base, "id": "aaa", "script": "/bin/rm"}])
     errs = validate(_mini([{**base, "id": "aaa", "kind": "train"}]), ALLOC, REPO_ROOT)
     assert any("need a GPU" in e for e in errs)
+
+
+def test_wave1_manifest_valid_and_configs_load():
+    from toolagent.training.config import load_sft_config
+
+    q = Queue(**yaml.safe_load((REPO_ROOT / "cluster/waves/wave1.yaml").read_text()))
+    assert validate(q, ALLOC, REPO_ROOT) == []
+    assert len(q.jobs) <= 45 and sum(j.gpu.count for j in q.jobs if j.gpu) <= 45
+    names = set()
+    for j in q.jobs:
+        if j.config:
+            c = load_sft_config(REPO_ROOT / j.config)
+            assert c.run_name not in names
+            names.add(c.run_name)
+            if c.data.mixture:
+                assert c.data.max_seq_len >= 3072, "domain/safety examples reach ~2.45k tokens"

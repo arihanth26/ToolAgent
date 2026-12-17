@@ -66,6 +66,18 @@ def main() -> None:
     ap.add_argument("--max-new-tokens", type=int, default=384)
     ap.add_argument("--limit", type=int, default=None)
     ap.add_argument("--n-boot", type=int, default=2000)
+    ap.add_argument(
+        "--system-prompt",
+        choices=["default", "policy"],
+        default="default",
+        help="policy = prompting baseline",
+    )
+    ap.add_argument(
+        "--system-prompt",
+        choices=["default", "policy"],
+        default="default",
+        help="policy = prompting baseline",
+    )
     ap.add_argument("--gpu-hourly-usd", type=float, default=None, help="explicit cost assumption (optional)")
     args = ap.parse_args()
 
@@ -175,8 +187,15 @@ def build_backend(args: argparse.Namespace) -> tuple[Any, dict[str, Any]]:
     from toolagent.models.hf_generate import HFGenerator
 
     mcfg = load_model_config(args.model)
+    from toolagent.data.formatting import DEFAULT_SYSTEM_PROMPT, POLICY_SYSTEM_PROMPT
+
+    sp = POLICY_SYSTEM_PROMPT if args.system_prompt == "policy" else DEFAULT_SYSTEM_PROMPT
     g = HFGenerator(
-        mcfg, adapter_path=args.adapter, load_in_4bit=args.load_in_4bit, max_new_tokens=args.max_new_tokens
+        mcfg,
+        adapter_path=args.adapter,
+        load_in_4bit=args.load_in_4bit,
+        max_new_tokens=args.max_new_tokens,
+        system_prompt=sp,
     )
 
     def gen(cases, suite):
@@ -191,6 +210,7 @@ def build_backend(args: argparse.Namespace) -> tuple[Any, dict[str, Any]]:
         "revision": mcfg.revision,
         "load_in_4bit": args.load_in_4bit,
         "is_model_output": True,
+        "system_prompt": args.system_prompt,
     }
 
 
