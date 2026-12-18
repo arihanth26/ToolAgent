@@ -23,30 +23,52 @@ from typing import Any
 
 import httpx
 
+from toolagent.agents.workflow_audit import both, classify
 from toolagent.agents.workflows import WORKFLOWS, check
 from toolagent.profiling.timers import percentiles
 
 
 async def run_level(
-    client: httpx.AsyncClient, concurrency: int, repeats: int, timeout: float
+    client: httpx.AsyncClient,
+    concurrency: int,
+    repeats: int,
+    timeout: float,
+    model: str = "",
+    traces: list[dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
     # state-changing workflows are excluded: they need a server with sandbox writes and a human decision
-    todo = [w for w in WORKFLOWS if not w.allow_write] * repeats
+    todo = [(w, r) for r in range(repeats) for w in WORKFLOWS if not w.allow_write]
     queue: asyncio.Queue = asyncio.Queue()
-    for w in todo:
-        queue.put_nowait(w)
+    for item in todo:
+        queue.put_nowait(item)
     rows: list[dict[str, Any]] = []
 
     async def worker() -> None:
         while not queue.empty():
-            w = queue.get_nowait()
+            w, rep = queue.get_nowait()
             t0 = time.perf_counter()
+            attempt = f"api|{model}|c{concurrency}|{w.id}|r{rep}"  # deterministic id, one per attempt
             try:
                 resp = await client.post("/agent/run", json={"query": w.query}, timeout=timeout)
+                status = resp.status_code
                 resp.raise_for_status()
                 run = resp.json()
             except (httpx.HTTPError, json.JSONDecodeError) as e:
                 rows.append({"workflow": w.id, "ok": False, "error": type(e).__name__})
+                if traces is not None:
+                    traces.append(
+                        {
+                            "attempt_id": attempt,
+                            "path": "api",
+                            "model": model,
+                            "workflow": w.id,
+                            "repeat": rep,
+                            "concurrency": concurrency,
+                            "query": w.query,
+                            "http_error": f"{type(e).__name__}: {str(e)[:300]}",
+                            "elapsed_s": round(time.perf_counter() - t0, 4),
+                        }
+                    )
                 continue
             rows.append(
                 {
@@ -59,6 +81,23 @@ async def run_level(
                     "tool_calls": run["metrics"]["n_tool_calls"],
                 }
             )
+            if traces is not None:
+                traces.append(
+                    {
+                        "attempt_id": attempt,
+                        "path": "api",
+                        "model": model,
+                        "workflow": w.id,
+                        "repeat": rep,
+                        "concurrency": concurrency,
+                        "query": w.query,
+                        "http_status": status,
+                        "elapsed_s": round(time.perf_counter() - t0, 4),
+                        "run": run,
+                        "grading": both(run, w),
+                        "findings": classify(run, w),
+                    }
+                )
 
     t0 = time.perf_counter()
     await asyncio.gather(*(worker() for _ in range(concurrency)))
@@ -85,13 +124,15 @@ async def run(
     repeats: int,
     timeout: float = 600.0,
     transport: httpx.AsyncBaseTransport | None = None,
+    traces: list[dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
     async with httpx.AsyncClient(base_url=api, transport=transport) as client:
         health = (await client.get("/health")).json()
+        model = health["policy"]["name"]
         return {
             "policy": health["policy"],
             "is_model_measurement": health["policy"]["kind"] != "rule_fixture",
-            "levels": [await run_level(client, c, repeats, timeout) for c in levels],
+            "levels": [await run_level(client, c, repeats, timeout, model, traces) for c in levels],
         }
 
 
@@ -101,8 +142,19 @@ def main() -> None:
     ap.add_argument("--concurrency", default="1,4,16")
     ap.add_argument("--repeats", type=int, default=5, help="times each workflow runs per concurrency level")
     ap.add_argument("--out", required=True)
+    ap.add_argument(
+        "--traces", default=None, help="write one full JSONL trace per attempt (never overwrites)"
+    )
     a = ap.parse_args()
-    report = asyncio.run(run(a.api, [int(x) for x in a.concurrency.split(",")], a.repeats))
+    traces: list[dict[str, Any]] | None = [] if a.traces else None
+    report = asyncio.run(run(a.api, [int(x) for x in a.concurrency.split(",")], a.repeats, traces=traces))
+    if a.traces and traces is not None:
+        tp = Path(a.traces)
+        tp.parent.mkdir(parents=True, exist_ok=True)
+        traces.sort(key=lambda r: r["attempt_id"])
+        with tp.open("x") as f:
+            for r in traces:
+                f.write(json.dumps(r, ensure_ascii=False, default=str) + "\n")
     out = Path(a.out)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(report, indent=1) + "\n")

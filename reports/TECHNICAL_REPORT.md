@@ -241,7 +241,7 @@ HF `generate` on an A40, decode tokens per second per sequence:
 | 4 | 22.0 | 11.8 | 21.5 |
 | 16 | 21.3 | 11.6 | 21.4 |
 
-An unmerged adapter halves decode speed, and merging restores base speed. vLLM results are in section 12a.
+An unmerged adapter halves decode speed, and merging restores base speed. vLLM results are in [`experiments/final/SERVING_RESULTS.md`](experiments/final/SERVING_RESULTS.md).
 
 ## 15. Limitations
 

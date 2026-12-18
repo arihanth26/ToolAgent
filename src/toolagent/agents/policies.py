@@ -11,6 +11,7 @@ from __future__ import annotations
 import copy
 import json
 import re
+import time
 from dataclasses import dataclass, field
 from typing import Any, Protocol
 
@@ -104,6 +105,7 @@ class OpenAICompatiblePolicy:
         self.base_url = base_url
         self.retries = retries
         self.max_tokens = max_tokens
+        self.recorder: Any = None  # optional callable(dict) receiving every request/response pair
 
     def info(self) -> dict[str, Any]:
         return {"served_model": self.name, "base_url": self.base_url, "decoding": "greedy"}
@@ -142,7 +144,12 @@ class OpenAICompatiblePolicy:
             "temperature": 0,
             "max_tokens": self.max_tokens,
         }
+        t0 = time.perf_counter()
         data = self._post(body)
+        if self.recorder is not None:  # forensic tracing: the exact request and the raw response
+            self.recorder(
+                {"request": body, "response": data, "latency_s": round(time.perf_counter() - t0, 4)}
+            )
         msg = data["choices"][0]["message"]
         return self.parse_message(msg, data.get("usage", {}).get("completion_tokens", 0))
 
