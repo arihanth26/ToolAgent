@@ -8,6 +8,7 @@
 
 from __future__ import annotations
 
+import copy
 import json
 import re
 from dataclasses import dataclass, field
@@ -59,6 +60,32 @@ class ModelPolicy:
         return PolicyOutput(r.text, p.content, p.calls, p.errors, True, r.latency_s, r.new_tokens)
 
 
+def to_wire_messages(chat: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Internal chat format -> OpenAI wire format, without touching the input.
+
+    The wire format needs JSON-string ``arguments``, an ``id`` on every assistant tool call and a matching
+    ``tool_call_id`` on each tool message. vLLM answers 400 to a tool message without one. Tool messages
+    are paired with the earliest still-unanswered call of the same name (any open call if the name does
+    not match), which is how our recorded conversations are ordered."""
+    out = copy.deepcopy(chat)
+    open_calls: list[tuple[str, str]] = []  # (call id, function name), oldest first
+    n = 0
+    for m in out:
+        for c in m.get("tool_calls") or []:
+            n += 1
+            c.setdefault("id", f"call_{n}")
+            c.setdefault("type", "function")
+            if not isinstance(c["function"].get("arguments"), str):
+                c["function"]["arguments"] = json.dumps(c["function"].get("arguments") or {})
+            open_calls.append((c["id"], c["function"]["name"]))
+        if m.get("role") == "tool" and "tool_call_id" not in m:
+            pick = next(
+                (i for i, (_, nm) in enumerate(open_calls) if nm == m.get("name")), 0 if open_calls else None
+            )
+            m["tool_call_id"] = open_calls.pop(pick)[0] if pick is not None else f"call_{n + 1}"
+    return out
+
+
 class OpenAICompatiblePolicy:
     """A model served behind an OpenAI-compatible endpoint (vLLM, the ToolAgent gateway, ...).
 
@@ -108,13 +135,9 @@ class OpenAICompatiblePolicy:
     def decide(self, messages: list[Message], tools: list[ToolSpec]) -> PolicyOutput:
         from toolagent.data.formatting import DEFAULT_SYSTEM_PROMPT, with_system
 
-        chat = with_system(messages, DEFAULT_SYSTEM_PROMPT)
-        for m in chat:  # OpenAI wire format wants JSON-string arguments
-            for c in m.get("tool_calls") or []:
-                c["function"]["arguments"] = json.dumps(c["function"]["arguments"])
         body = {
             "model": self.name,
-            "messages": chat,
+            "messages": to_wire_messages(with_system(messages, DEFAULT_SYSTEM_PROMPT)),
             "tools": [t.to_openai() for t in tools],
             "temperature": 0,
             "max_tokens": self.max_tokens,

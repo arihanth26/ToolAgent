@@ -64,6 +64,12 @@ def main() -> None:
     )
     ap.add_argument("--openai-base-url", default="http://localhost:8001")
     ap.add_argument("--openai-model", default=None)
+    ap.add_argument(
+        "--concurrency",
+        type=int,
+        default=1,
+        help="parallel requests to the served model (the server batches them); 1 = sequential",
+    )
     ap.add_argument("--recorded", default=None, help="run dir with <suite>/predictions.jsonl to re-score")
     ap.add_argument("--run-id", required=True)
     ap.add_argument("--out", default="runs/benchmark")
@@ -194,14 +200,18 @@ def build_backend(args: argparse.Namespace) -> tuple[Any, dict[str, Any]]:
 
         pol = OpenAICompatiblePolicy(args.openai_base_url, args.openai_model)
 
+        def one(c):
+            t0 = time.perf_counter()
+            o = pol.decide(c.messages, c.tools)
+            return {"text": o.raw_text, "latency_s": round(time.perf_counter() - t0, 4)}
+
         def gen(cases, suite):
-            out = []
-            for c in cases:
-                t0 = time.perf_counter()
-                o = pol.decide(c.messages, c.tools)
-                text = o.raw_text
-                out.append({"text": text, "latency_s": round(time.perf_counter() - t0, 4)})
-            return out
+            if args.concurrency <= 1:
+                return [one(c) for c in cases]
+            from concurrent.futures import ThreadPoolExecutor
+
+            with ThreadPoolExecutor(args.concurrency) as ex:  # map keeps case order
+                return list(ex.map(one, cases))
 
         return gen, {
             "kind": "served_model",

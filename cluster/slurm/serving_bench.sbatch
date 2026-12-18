@@ -5,10 +5,11 @@
 #SBATCH -t 03:00:00
 # Experiment 6 on one GPU node: start vLLM (base + all *completed* adapters) from the dedicated vLLM venv,
 # wait for health, run the concurrency sweep and the quality check, then stop the server. Repeats for fp8.
-# Args: <out_dir>
+# Args: <out_dir> [<earlier_out_dir>]  (an earlier run whose finished throughput sweeps are reused, not repeated)
 source cluster/slurm/env.sh
 export PYTHONPATH="$REPO_DIR/src"   # the venv may hold an editable install of another checkout
 OUT=${1:?out dir}
+PRIOR=${2:-}
 VENV_VLLM="$TA_ROOT/venv-vllm"
 [[ -x "$VENV_VLLM/bin/vllm" ]] || { echo "vLLM venv missing: see cluster/README_RUNBOOK.md (setup_vllm_env.sh)"; exit 3; }
 run_config () {
@@ -21,10 +22,15 @@ run_config () {
   curl -sf localhost:8001/v1/models > "$OUT/models-$LABEL.json" || { kill $SPID; return 1; }
   MODELS=$(python -c "import json;print(' '.join('--models '+m['id'] for m in json.load(open('$OUT/models-$LABEL.json'))['data']))")
   MIXED=$(python -c "import json;ids=[m['id'] for m in json.load(open('$OUT/models-$LABEL.json'))['data'] if m['id']!='base'];print('--models '+','.join(ids) if len(ids)>1 else '')")
-  python scripts/benchmark/serving_benchmark.py --url http://localhost:8001 --label "$LABEL" $MODELS $MIXED --out "$OUT/$LABEL"
+  if [[ -n $PRIOR && -s $PRIOR/$LABEL/summary.json ]]; then
+    echo "[serving] $LABEL: reusing the finished sweep from $PRIOR"; cp -rn "$PRIOR/$LABEL" "$OUT/"
+  else
+    python scripts/benchmark/serving_benchmark.py --url http://localhost:8001 --label "$LABEL" $MODELS $MIXED --out "$OUT/$LABEL"
+  fi
   for m in $(python -c "import json;print(' '.join(m['id'] for m in json.load(open('$OUT/models-$LABEL.json'))['data']))"); do
     python scripts/evaluate/run_benchmark.py --policy openai --openai-base-url http://localhost:8001 --openai-model "$m" \
-      --suites test --run-id "serving-$LABEL-$m" --out "$OUT/quality"
+      --concurrency 16 --suites test --run-id "serving-$LABEL-$m" --out "$OUT/quality" \
+      || echo "[serving] quality check failed for $LABEL/$m"
   done
   if [[ $LABEL == bf16 ]]; then
     for m in $(python -c "import json;print(' '.join(m['id'] for m in json.load(open('$OUT/models-$LABEL.json'))['data']))"); do
