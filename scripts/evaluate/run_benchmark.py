@@ -79,9 +79,9 @@ def main() -> None:
     ap.add_argument("--n-boot", type=int, default=2000)
     ap.add_argument(
         "--system-prompt",
-        choices=["default", "policy"],
+        choices=["default", "policy", "continuation"],
         default="default",
-        help="policy = prompting baseline",
+        help="policy = prompting baseline; continuation = multi-step guidance variant (inference-time only)",
     )
     ap.add_argument("--gpu-hourly-usd", type=float, default=None, help="explicit cost assumption (optional)")
     args = ap.parse_args()
@@ -197,8 +197,14 @@ def build_backend(args: argparse.Namespace) -> tuple[Any, dict[str, Any]]:
         return gen, {"kind": "recorded", "source": display_path(root), "original_policy": meta.get("policy")}
     if args.policy == "openai":
         from toolagent.agents.policies import OpenAICompatiblePolicy
+        from toolagent.data.formatting import POLICY_SYSTEM_PROMPT, SYSTEM_PROMPT_VARIANTS
 
-        pol = OpenAICompatiblePolicy(args.openai_base_url, args.openai_model)
+        sp_over = (
+            POLICY_SYSTEM_PROMPT
+            if args.system_prompt == "policy"
+            else SYSTEM_PROMPT_VARIANTS[args.system_prompt]
+        )
+        pol = OpenAICompatiblePolicy(args.openai_base_url, args.openai_model, system_prompt=sp_over)
 
         def one(c):
             t0 = time.perf_counter()
@@ -224,9 +230,13 @@ def build_backend(args: argparse.Namespace) -> tuple[Any, dict[str, Any]]:
     from toolagent.models.hf_generate import HFGenerator
 
     mcfg = load_model_config(args.model)
-    from toolagent.data.formatting import DEFAULT_SYSTEM_PROMPT, POLICY_SYSTEM_PROMPT
+    from toolagent.data.formatting import DEFAULT_SYSTEM_PROMPT, POLICY_SYSTEM_PROMPT, SYSTEM_PROMPT_VARIANTS
 
-    sp = POLICY_SYSTEM_PROMPT if args.system_prompt == "policy" else DEFAULT_SYSTEM_PROMPT
+    sp = (
+        POLICY_SYSTEM_PROMPT
+        if args.system_prompt == "policy"
+        else (SYSTEM_PROMPT_VARIANTS[args.system_prompt] or DEFAULT_SYSTEM_PROMPT)
+    )
     g = HFGenerator(
         mcfg,
         adapter_path=args.adapter,

@@ -172,6 +172,8 @@ def classify(run: dict[str, Any], wf: Workflow) -> list[dict[str, Any]]:
     why = out.append
     if res["disagreement"] == "original_fail_audit_pass":
         why({"category": 11, "evidence": "audited check passes where the original fails"})
+    if run["status"] == "truncated":
+        why({"category": 12, "evidence": "final answer cut off at max_tokens (finish_reason=length)"})
     if run["status"] == "error":
         why({"category": 10, "evidence": run["final_answer"][:200]})
     if any(s["parse_errors"] for s in run["steps"]):

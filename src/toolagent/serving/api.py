@@ -73,8 +73,14 @@ def build_policy(mode: PolicyMode) -> Policy:
     if mode == "rule":
         return RulePolicy()
     if mode == "openai":
+        from toolagent.data.formatting import SYSTEM_PROMPT_VARIANTS
+
+        variant = os.environ.get("TOOLAGENT_SYSTEM_PROMPT_VARIANT", "default")
         return OpenAICompatiblePolicy(
-            os.environ["TOOLAGENT_OPENAI_BASE_URL"], os.environ["TOOLAGENT_OPENAI_MODEL"]
+            os.environ["TOOLAGENT_OPENAI_BASE_URL"],
+            os.environ["TOOLAGENT_OPENAI_MODEL"],
+            max_tokens=int(os.environ.get("TOOLAGENT_MAX_TOKENS", "384")),
+            system_prompt=SYSTEM_PROMPT_VARIANTS[variant],
         )
     from toolagent.models.config import load_model_config
     from toolagent.models.hf_generate import HFGenerator

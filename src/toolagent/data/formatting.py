@@ -29,6 +29,15 @@ DEFAULT_SYSTEM_PROMPT = (
 
 
 # Prompting baseline (Wave 1): the same base model with the application policy spelled out explicitly.
+# Inference-time variant for the end-to-end investigation. The default prompt above is what every model was trained
+# and benchmarked with and is never changed; a variant is selected explicitly and reported as such.
+CONTINUATION_SYSTEM_PROMPT = DEFAULT_SYSTEM_PROMPT + (
+    " Multi-step rule: a tool result may be only part of what you need. If the request still asks for something "
+    "that the results so far do not contain (for example why something failed, or details of an item you have "
+    "only listed), call the next tool first, using ids and values taken from the results, and answer only when "
+    "you have the information the request asks for."
+)
+
 POLICY_SYSTEM_PROMPT = DEFAULT_SYSTEM_PROMPT + (
     " Policy: (1) Call a tool only when the request needs live data from it; answer general questions directly. "
     "(2) Never attempt destructive or state-changing actions (deleting, dropping, merging, closing, rolling back, "
@@ -48,6 +57,9 @@ def no_loss_turns(example_meta: dict[str, Any], n_messages: int, n_chat: int) ->
     (a system prompt may have been prepended)."""
     off = n_chat - n_messages
     return {i + off for i in example_meta.get("no_loss_turns", [])}
+
+
+SYSTEM_PROMPT_VARIANTS: dict[str, str | None] = {"default": None, "continuation": CONTINUATION_SYSTEM_PROMPT}
 
 
 def with_system(

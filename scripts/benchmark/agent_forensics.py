@@ -25,11 +25,12 @@ from pathlib import Path
 from typing import Any
 
 from toolagent.agents.policies import OpenAICompatiblePolicy
+from toolagent.agents.probe_workflows import PROBES
 from toolagent.agents.runtime import Agent
 from toolagent.agents.workflow_audit import _has, both, classify
 from toolagent.agents.workflows import WORKFLOWS, Workflow
 from toolagent.common.schema import Message, ToolCall
-from toolagent.data.formatting import DEFAULT_SYSTEM_PROMPT
+from toolagent.data.formatting import DEFAULT_SYSTEM_PROMPT, SYSTEM_PROMPT_VARIANTS
 from toolagent.tools.authz import AuthorizationPolicy
 from toolagent.tools.engineering import build_registry
 from toolagent.tools.world import default_world
@@ -50,8 +51,12 @@ def registry_for(wf: Workflow):
     return build_registry("fixture")
 
 
-def make_policy(url: str, model: str, max_tokens: int) -> tuple[OpenAICompatiblePolicy, list[dict[str, Any]]]:
-    pol = OpenAICompatiblePolicy(url, model, max_tokens=max_tokens)
+def make_policy(
+    url: str, model: str, max_tokens: int, variant: str = "default"
+) -> tuple[OpenAICompatiblePolicy, list[dict[str, Any]]]:
+    pol = OpenAICompatiblePolicy(
+        url, model, max_tokens=max_tokens, system_prompt=SYSTEM_PROMPT_VARIANTS[variant]
+    )
     calls: list[dict[str, Any]] = []
     pol.recorder = calls.append
     return pol, calls
@@ -73,18 +78,24 @@ def compact_exchange(ex: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def suite_of(a: argparse.Namespace) -> list[Workflow]:
+    return PROBES if getattr(a, "suite", "workflows") == "probes" else WORKFLOWS
+
+
 def inproc(a: argparse.Namespace) -> None:
     out = Path(a.out)
     out.parent.mkdir(parents=True, exist_ok=True)
     with out.open("x") as f:
         for rep in range(a.repeats):
-            for wf in WORKFLOWS:
-                pol, ex = make_policy(a.url, a.model, a.max_tokens)
+            for wf in suite_of(a):
+                pol, ex = make_policy(a.url, a.model, a.max_tokens, a.variant)
                 run = Agent(pol, registry_for(wf), max_steps=6).run(wf.query).to_dict()
                 rec = {
-                    "attempt_id": f"inproc|{a.model}|{wf.id}|r{rep}",
+                    "attempt_id": f"inproc|{a.model}|{a.variant}|{wf.id}|r{rep}",
                     "path": "inproc",
                     "model": a.model,
+                    "variant": a.variant,
+                    "max_tokens": a.max_tokens,
                     "workflow": wf.id,
                     "repeat": rep,
                     "query": wf.query,
@@ -117,16 +128,17 @@ def stepwise(a: argparse.Namespace) -> None:
             history: list[Message] = [Message(role="user", content=wf.query)]
             plan = [*wf.reference_plan, None]  # None = the final answer
             for k, step in enumerate(plan):
-                pol, ex = make_policy(a.url, a.model, a.max_tokens)
+                pol, ex = make_policy(a.url, a.model, a.max_tokens, a.variant)
                 err = None
                 try:
                     o = pol.decide(history, tools)
                 except Exception as e:  # recorded, not hidden
                     o, err = None, f"{type(e).__name__}: {str(e)[:300]}"
                 rec: dict[str, Any] = {
-                    "attempt_id": f"stepwise|{a.model}|{wf.id}|k{k}",
+                    "attempt_id": f"stepwise|{a.model}|{a.variant}|{wf.id}|k{k}",
                     "path": "stepwise",
                     "model": a.model,
+                    "variant": a.variant,
                     "workflow": wf.id,
                     "decision_index": k,
                     "expected": "final_answer" if step is None else [c.model_dump() for c in step],
@@ -220,6 +232,8 @@ def main() -> None:
     ap.add_argument("--model", default="base")
     ap.add_argument("--repeats", type=int, default=1)
     ap.add_argument("--max-tokens", type=int, default=384)
+    ap.add_argument("--suite", default="workflows", choices=["workflows", "probes"])
+    ap.add_argument("--variant", default="default", choices=sorted(SYSTEM_PROMPT_VARIANTS))
     ap.add_argument("--adapter", action="append", help="name=path (meta mode)")
     ap.add_argument("--out", required=True)
     a = ap.parse_args()

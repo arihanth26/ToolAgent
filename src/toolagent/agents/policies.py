@@ -28,6 +28,7 @@ class PolicyOutput:
     is_model_output: bool = True
     latency_s: float = 0.0
     new_tokens: int = 0
+    finish_reason: str | None = None  # "length" means the output was cut off at max_tokens
 
 
 class Policy(Protocol):
@@ -96,7 +97,13 @@ class OpenAICompatiblePolicy:
     kind = "served_model"
 
     def __init__(
-        self, base_url: str, model: str, timeout: float = 60.0, retries: int = 2, max_tokens: int = 384
+        self,
+        base_url: str,
+        model: str,
+        timeout: float = 60.0,
+        retries: int = 2,
+        max_tokens: int = 384,
+        system_prompt: str | None = None,
     ) -> None:
         import httpx
 
@@ -105,10 +112,17 @@ class OpenAICompatiblePolicy:
         self.base_url = base_url
         self.retries = retries
         self.max_tokens = max_tokens
+        self.system_prompt = system_prompt
         self.recorder: Any = None  # optional callable(dict) receiving every request/response pair
 
     def info(self) -> dict[str, Any]:
-        return {"served_model": self.name, "base_url": self.base_url, "decoding": "greedy"}
+        return {
+            "served_model": self.name,
+            "base_url": self.base_url,
+            "decoding": "greedy",
+            "max_tokens": self.max_tokens,
+            "system_prompt_overridden": self.system_prompt is not None,
+        }
 
     def _post(self, body: dict[str, Any]) -> dict[str, Any]:
         import time as _t
@@ -139,7 +153,7 @@ class OpenAICompatiblePolicy:
 
         body = {
             "model": self.name,
-            "messages": to_wire_messages(with_system(messages, DEFAULT_SYSTEM_PROMPT)),
+            "messages": to_wire_messages(with_system(messages, self.system_prompt or DEFAULT_SYSTEM_PROMPT)),
             "tools": [t.to_openai() for t in tools],
             "temperature": 0,
             "max_tokens": self.max_tokens,
@@ -151,7 +165,9 @@ class OpenAICompatiblePolicy:
                 {"request": body, "response": data, "latency_s": round(time.perf_counter() - t0, 4)}
             )
         msg = data["choices"][0]["message"]
-        return self.parse_message(msg, data.get("usage", {}).get("completion_tokens", 0))
+        out = self.parse_message(msg, data.get("usage", {}).get("completion_tokens", 0))
+        out.finish_reason = data["choices"][0].get("finish_reason")
+        return out
 
     @staticmethod
     def parse_message(msg: dict[str, Any], new_tokens: int = 0) -> PolicyOutput:

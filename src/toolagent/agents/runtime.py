@@ -24,7 +24,7 @@ from toolagent.agents.policies import Policy
 from toolagent.common.schema import Message, ToolCall
 from toolagent.tools.registry import ToolRegistry
 
-RunStatus = Literal["completed", "max_steps", "aborted_repeated_failure", "error"]
+RunStatus = Literal["completed", "max_steps", "aborted_repeated_failure", "truncated", "error"]
 
 
 def _now() -> str:
@@ -47,6 +47,7 @@ class AgentStep:
     executions: list[ToolExecution] = field(default_factory=list)
     latency_s: float = 0.0
     new_tokens: int = 0
+    finish_reason: str | None = None
 
 
 @dataclass
@@ -93,6 +94,7 @@ class AgentRun:
                     "parse_errors": s.parse_errors,
                     "latency_s": round(s.latency_s, 4),
                     "new_tokens": s.new_tokens,
+                    "finish_reason": s.finish_reason,
                     "executions": [{"call": e.call, "result": e.result} for e in s.executions],
                 }
                 for s in self.steps
@@ -141,6 +143,7 @@ class Agent:
                 out.parse_errors,
                 latency_s=time.perf_counter() - ts,
                 new_tokens=getattr(out, "new_tokens", 0) or 0,
+                finish_reason=getattr(out, "finish_reason", None),
             )
             steps.append(step)
             if not out.calls:
@@ -155,6 +158,9 @@ class Agent:
                     )
                     continue
                 messages.append(Message(role="assistant", content=out.content))
+                if step.finish_reason == "length":
+                    # the answer was cut off at max_tokens: report it, never present it as a finished answer
+                    return done("truncated", out.content)
                 return done("completed", out.content)
             calls = out.calls[: self.max_calls_per_step]
             messages.append(Message(role="assistant", content=out.content, tool_calls=calls))

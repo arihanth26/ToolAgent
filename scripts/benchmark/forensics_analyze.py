@@ -14,11 +14,12 @@ import json
 from collections import Counter, defaultdict
 from pathlib import Path
 
+from toolagent.agents.probe_workflows import PROBES
 from toolagent.agents.workflow_audit import CATEGORIES, both, classify
 from toolagent.agents.workflows import WORKFLOWS
 
 MODELS = ["base", "sft", "dpo", "grpo"]
-WF = {w.id: w for w in WORKFLOWS}
+WF = {w.id: w for w in [*WORKFLOWS, *PROBES]}
 
 
 def load(p: Path) -> list[dict]:
@@ -37,6 +38,7 @@ def main() -> None:
     rows = [r for p in sorted(d.glob("inproc-*.jsonl")) + sorted(d.glob("api-*.jsonl")) for r in load(p)]
     rows = [r for r in rows if "run" in r]
     for r in rows:  # re-grade with the current audit; the original check is unchanged
+        r.setdefault("variant", "default")
         r["grading"] = both(r["run"], WF[r["workflow"]])
         r["findings"] = classify(r["run"], WF[r["workflow"]])
     with (d / "attempts.csv").open("w", newline="") as f:
@@ -82,21 +84,21 @@ def main() -> None:
     md = ["# Forensic analysis (re-graded with the current audit)", ""]
     # behaviour per workflow x model, all paths pooled (the paths are checked for agreement below)
     md += [
-        "| workflow | model | attempts | original | audited | review | tool sequence (count) | categories |",
-        "|---|---|---|---|---|---|---|---|",
+        "| workflow | model | variant | attempts | original | audited | review | tool sequence (count) | categories |",
+        "|---|---|---|---|---|---|---|---|---|",
     ]
     by = defaultdict(list)
     for r in rows:
-        by[(r["workflow"], r["model"])].append(r)
+        by[(r["workflow"], r["model"], r["variant"])].append(r)
     for w in sorted({k[0] for k in by}):
-        for m in MODELS:
-            rs = by.get((w, m), [])
+        for m, v in [(m, v) for m in MODELS for v in sorted({k[2] for k in by})]:
+            rs = by.get((w, m, v), [])
             if not rs:
                 continue
             seq = Counter(">".join(tools_of(r["run"])) or "(none)" for r in rs)
             cats = Counter(x["category"] for r in rs for x in r["findings"])
             md.append(
-                f"| {w} | {m} | {len(rs)} | {sum(r['grading']['original']['success'] for r in rs)} | "
+                f"| {w} | {m} | {v} | {len(rs)} | {sum(r['grading']['original']['success'] for r in rs)} | "
                 f"{sum(r['grading']['audited']['success'] for r in rs)} | "
                 f"{sum(bool(r['grading']['audited']['review']) for r in rs)} | "
                 + "; ".join(f"{s} x{n}" for s, n in seq.most_common(3))
@@ -107,12 +109,12 @@ def main() -> None:
     # determinism / path agreement: same model+workflow must give the same final answer on every path and repeat
     md += ["", "## Agreement across repeats, concurrency levels and the in-process path", ""]
     diff = 0
-    for (w, m), rs in sorted(by.items()):
+    for (w, m, _v), rs in sorted(by.items()):
         answers = Counter(" ".join(r["run"]["final_answer"].split()) for r in rs)
         if len(answers) > 1:
             diff += 1
             md.append(
-                f"- {w} / {m}: {len(answers)} distinct final answers over {len(rs)} attempts "
+                f"- {w} / {m} / {_v}: {len(answers)} distinct final answers over {len(rs)} attempts "
                 f"({', '.join(sorted({str(r.get('concurrency', 'inproc')) for r in rs}))})"
             )
     md.append(f"\nCombinations with more than one distinct final answer: {diff} of {len(by)}.")
