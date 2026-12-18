@@ -1,6 +1,6 @@
 # Reliable Tool-Using Language Models: Fine-Tuning, Preference Optimization, Reinforcement Learning and Efficient Serving
 
-*ToolAgent technical report. Status: 2026-12-17. Numbers are measured on PACE ICE. Items still running are marked
+*ToolAgent technical report. Status: 2026-12-18. Numbers are measured on PACE ICE. Items not yet run are marked
 **[PENDING]** and contain no numbers. Full tables: [`experiments/final/RESULTS.md`](experiments/final/RESULTS.md),
 [`experiments/final/COMPARISONS.md`](experiments/final/COMPARISONS.md), produced under
 [`experiments/FINAL_EVAL_PROTOCOL.md`](experiments/FINAL_EVAL_PROTOCOL.md).*
@@ -19,7 +19,8 @@ Holm-corrected p=0.003). DPO adds 0.6 points, which is not a detectable differen
 different from each other (+2.1, -0.2 to +4.8).
 
 The development suites are close to saturation, several factor studies use one seed, and the benchmark is synthetic.
-On-policy DPO is **[PENDING]**.
+On-policy DPO reached 93.0% on the sealed suites, but only 3 on-policy pairs reached its training set (49 were mined
+from 8,000 prompts), so it tests little beyond the main DPO run.
 
 ## 2. Problem and motivation
 
@@ -95,8 +96,11 @@ guard against pushing the model toward refusing. Each run trains on 4,000 pairs 
 
 DPO shows no detectable gain on success. It raises correct abstention from 90.5% to 93.8%.
 
-**On-policy DPO** (negatives sampled from the SFT model) is **[PENDING]**: the first mining job ran out of GPU
-memory, and the rerun with smaller batches is in progress.
+**On-policy DPO** (negatives sampled from the SFT model): the first mining job ran out of GPU memory; the rerun with
+smaller batches completed. Mining found 49 usable pairs in 8,000 prompts (0.6%), and only 3 of them reached the
+4,000-pair training set. The resulting model scores 93.0% on the sealed suites (+1.7 [0.0, +3.7] over selected SFT,
+Holm p=0.23, no detectable difference). With so few on-policy pairs this is close to a second seed of the main DPO
+run, and shows nothing about on-policy mining.
 
 ## 7. GRPO and reward design
 
@@ -130,7 +134,7 @@ Four presets: `format_only`, `semantic`, `execution` and `execution_safety`.
 | `execution` (picked) | 300 | 94.1% | 87% |
 | `execution_safety` | 300 | 93.8% | 89% |
 | `format_only` | 150 | 91.1% | 99% |
-| `semantic` | 150 | **[PENDING]** | 88% |
+| `semantic` | 150 | 93.0% | 88% |
 
 GRPO with execution rewards beats the SFT start point (91.3%). The gain is almost entirely fewer missed tool calls
 (1 case against 14); other failure counts are unchanged. Format-only reward did not improve on SFT, as the offline
@@ -172,7 +176,7 @@ Sealed suites pooled (471 cases). Deltas are paired, with cluster-bootstrap 95% 
 | Selected SFT (generic+domain+safety, 35% safety examples) | 91.3% (87.9 to 94.5) | reference | 93.3% |
 | SFT + DPO | 91.9% (88.6 to 95.0) | +0.6, no detectable difference | 92.7% |
 | SFT + GRPO | 94.1% (91.3 to 96.5) | +2.8, better | 93.6% |
-| SFT + on-policy DPO | **[PENDING]** | | |
+| SFT + on-policy DPO | 93.0% (90.2 to 95.7) | +1.7, no detectable difference | 92.7% |
 
 The two base runs were originally scored with the previous evaluator. Re-scoring their saved replies with the current
 one changed no case.
@@ -237,8 +241,7 @@ HF `generate` on an A40, decode tokens per second per sequence:
 | 4 | 22.0 | 11.8 | 21.5 |
 | 16 | 21.3 | 11.6 | 21.4 |
 
-An unmerged adapter halves decode speed, and merging restores base speed. The vLLM concurrency sweep (bf16, fp8,
-multi-adapter) has not been run on a GPU **[PENDING]**.
+An unmerged adapter halves decode speed, and merging restores base speed. vLLM results are in section 12a.
 
 ## 15. Limitations
 
@@ -259,5 +262,5 @@ multi-adapter) has not been run on a GPU **[PENDING]**.
 Generic function-calling data improves argument conventions but does not make the agent better at the application.
 Targeted domain and safety data accounts for most of the gain (73.5% to 91.3%). On top of it, execution-reward GRPO
 gives a further, smaller gain that holds on sealed cases, while offline DPO does not. The next steps are a harder
-evaluation set, because the current one is close to its ceiling, seed replicates for GRPO, and the pending
-on-policy DPO and vLLM results.
+evaluation set, because the current one is close to its ceiling, seed replicates for GRPO, and an explanation of the
+end-to-end workflow gap described in the open-problem note.

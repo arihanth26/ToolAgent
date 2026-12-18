@@ -8,11 +8,12 @@ to software-engineering automation: triaging failing CI runs, debugging deployme
 questions over engineering data. Everything runs in a sandbox, so the agent executes real (read-only) tool
 calls rather than imitating them.
 
-> **Status (2026-12-17): main experiments measured.** Engineering readiness is **≈92%** and verified scientific
+> **Status (2026-12-18): main experiments measured.** Engineering readiness is **≈92%** and verified scientific
 > completion is **≈92%** of the planned experimental program (two separate measures; see
 > [`docs/progress/PROGRESS.md`](docs/progress/PROGRESS.md)).
 > - Base, SFT, SFT+DPO and SFT+GRPO are compared on 471 sealed cases under a protocol committed beforehand.
-> - Still pending: on-policy DPO, the semantic-reward GRPO ablation and the vLLM sweep.
+> - On-policy DPO, the semantic-reward GRPO ablation and the vLLM sweep are now measured. On-policy DPO reached 93.0% on the 471 sealed cases, but only 3 on-policy pairs reached training, so it is not evidence that on-policy mining helps.
+> - **Open problem:** in an end-to-end agent load test (7 workflows x 5 repeats) the fine-tuned models completed fewer workflows than the base model (base 25/35, GRPO 21/35, SFT 15/35, DPO 15/35), although they score far higher on single decisions. The cause is under investigation and has not been established; see [`reports/reliability/`](reports/reliability/) when it is added.
 >
 > **Live experiment dashboard:** [`reports/experiments/DASHBOARD.md`](reports/experiments/DASHBOARD.md) (rendered by GitHub; committed
 > snapshots, no cluster access needed) · interactive site: https://arihanth26.github.io/ToolAgent/#experiments
@@ -222,8 +223,8 @@ needed to regenerate it.
 | 3 | LoRA rank 8/16/32/64 | measured |
 | 4 | Data scaling 10/25/50/100% | measured |
 | 5 | 1 vs 2 GPUs (DDP) | measured and rerun after the crash fix |
-| 6 | Inference: HF, vLLM, quantization | HF measured; vLLM not run |
-| 7 | GRPO reward ablation | 3 of 4 presets evaluated; semantic pending |
+| 6 | Inference: HF, vLLM, quantization | measured (HF; vLLM bf16 and fp8 on an A40) |
+| 7 | GRPO reward ablation | measured (4 presets; ablations ran half as many steps) |
 | 8 | Generic vs domain vs domain+safety SFT | measured |
 
 Plan and controls: [`docs/methodology/EXPERIMENT_PLAN.md`](docs/methodology/EXPERIMENT_PLAN.md) ·

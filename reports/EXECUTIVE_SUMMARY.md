@@ -44,5 +44,7 @@ whether the task was actually completed, safely, as checked by running the agent
 are graded on keywords that the domain training targets also use; without them the scores are base 77.2%, generic
 78.4%, domain + safety 94.2% and + GRPO 97.4% ([audit](evaluation/AUDIT.md)).
 
-**Status.** About 92% of the planned experimental program is verified. Pending: on-policy DPO, the semantic-reward
-ablation, the vLLM serving sweep and an independent human review of the benchmark.
+**Status.** About 92% of the planned experimental program is verified. On-policy DPO (93.0%), the semantic-reward GRPO
+ablation (93.0%) and the vLLM serving sweep are measured. Still open: an independent human review of the benchmark and
+**an unexplained gap between single-decision and end-to-end results**: in a 7-workflow load test the base model
+completed 25/35 runs, GRPO 21/35, and SFT and DPO 15/35. This is under investigation and the cause is not yet known.

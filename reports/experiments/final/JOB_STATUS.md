@@ -1,17 +1,16 @@
 # Job status
 
-All ToolAgent Slurm jobs known to accounting, as of 2026-12-17 12:16 EST. Raw accounting export: [`jobs.csv`](jobs.csv).
-Jobs that finished or started after that export are updated from `squeue`/`sacct` checks.
+All ToolAgent Slurm jobs known to accounting, as of 2026-12-18 08:06 EST (13:06 UTC). Raw accounting export: [`jobs.csv`](jobs.csv).
+State, exit code and elapsed time come from the export, except for these rows updated from a later `sacct` check: 7821307; rows added from `squeue`: 7799422.
 
 | State | Jobs |
 |---|---:|
-| CANCELLED | 3 |
-| COMPLETED | 69 |
-| FAILED | 8 |
-| PENDING | 2 |
-| RUNNING | 3 |
+| CANCELLED by 3487497 | 3 |
+| COMPLETED | 74 |
+| FAILED | 9 |
+| PENDING | 1 |
 
-FAILED and CANCELLED rows from 2026-12-16 (early setup errors, a maintenance window, a replaced submission) are kept for the record. The Wave-1/2 failures are explained in [`RECOVERY_REPORT.md`](RECOVERY_REPORT.md).
+FAILED and CANCELLED rows from 2026-12-16 (early setup errors, a maintenance window, a replaced submission) and 2026-12-17 (the first serving run, 7813892) are kept for the record. The failures are explained in [`RECOVERY_REPORT.md`](RECOVERY_REPORT.md). 7799422 is still PENDING with `DependencyNeverSatisfied`; it can never run and is superseded by 7812438.
 
 | Job | Name | State | Exit | Elapsed (h:m) |
 |---|---|---|---|---:|
@@ -26,12 +25,12 @@ FAILED and CANCELLED rows from 2026-12-16 (early setup errors, a maintenance win
 | 7788758 | ta-sft | FAILED | 143:0 | 01:39 |
 | 7788759 | ta-verify | COMPLETED | 0:0 | 00:00 |
 | 7788760 | ta-verify | COMPLETED | 0:0 | 00:00 |
-| 7789588 | ta-sft | CANCELLED | 0:0 | 00:00 |
+| 7789588 | ta-sft | CANCELLED by 3487497 | 0:0 | 00:00 |
 | 7789605 | ta-sft | COMPLETED | 0:0 | 00:31 |
 | 7789759 | ta-eval | COMPLETED | 0:0 | 00:10 |
 | 7789773 | ta-agent | COMPLETED | 0:0 | 00:01 |
-| 7790389 | ta-sft | CANCELLED | 0:0 | 00:00 |
-| 7790390 | ta-sft | CANCELLED | 0:0 | 00:00 |
+| 7790389 | ta-sft | CANCELLED by 3487497 | 0:0 | 00:00 |
+| 7790390 | ta-sft | CANCELLED by 3487497 | 0:0 | 00:00 |
 | 7790577 | ta-sft | COMPLETED | 0:0 | 01:14 |
 | 7790578 | ta-sft | COMPLETED | 0:0 | 01:55 |
 | 7790579 | ta-eval | COMPLETED | 0:0 | 00:12 |
@@ -90,13 +89,15 @@ FAILED and CANCELLED rows from 2026-12-16 (early setup errors, a maintenance win
 | 7799419 | ta-w2-dpo-main | COMPLETED | 0:0 | 02:50 |
 | 7799420 | ta-w2-dpo-beta-sweep | COMPLETED | 0:0 | 05:43 |
 | 7799421 | ta-w2-dpo-noguard | COMPLETED | 0:0 | 02:50 |
-| 7799422 | ta-w2-dpo-onpolicy | PENDING |  | 00:00 |
+| 7799422 | ta-w2-dpo-onpolicy | PENDING | - | 00:00 |
 | 7799423 | ta-w2-dpo-0.5b | COMPLETED | 0:0 | 00:34 |
 | 7799424 | ta-w2-grpo-exec-safety | COMPLETED | 0:0 | 02:51 |
 | 7799425 | ta-w2-grpo-exec | COMPLETED | 0:0 | 02:51 |
-| 7799426 | ta-w2-grpo-ablations | RUNNING | 0:0 | 03:03 |
-| 7812437 | ta-w2r-mine-onpolicy | RUNNING | 0:0 | 00:16 |
-| 7812438 | ta-w2r-dpo-onpolicy | PENDING |  | 00:00 |
+| 7799426 | ta-w2-grpo-ablations | COMPLETED | 0:0 | 03:03 |
+| 7812437 | ta-w2r-mine-onpolicy | COMPLETED | 0:0 | 01:24 |
+| 7812438 | ta-w2r-dpo-onpolicy | COMPLETED | 0:0 | 02:56 |
 | 7812439 | ta-w2r-seeds-s44-eval | COMPLETED | 0:0 | 00:15 |
 | 7812440 | ta-w2r-ddp2-smoke | COMPLETED | 0:0 | 00:03 |
-| 7812441 | ta-w2r-ddp2gpu-gds | RUNNING | 0:0 | 00:13 |
+| 7812441 | ta-w2r-ddp2gpu-gds | COMPLETED | 0:0 | 00:33 |
+| 7813892 | ta-serving | FAILED | 1:0 | 01:07 |
+| 7821307 | ta-serving | COMPLETED | 0:0 | 01:14 |

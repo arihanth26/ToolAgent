@@ -105,5 +105,13 @@ shared model weakness or a questionable label.
 from an undefined object" is correct and fails. Alternative rule: the reply names both `promoCode` and
 `undefined`; every other check is unchanged. The frozen suite itself is not modified.
 
-Pending: this results archive does not contain the model replies.
+| Model | Passed, frozen rule | Passed, alternative | Sealed, frozen | Sealed, alternative |
+|---|---:|---:|---:|---:|
+| Base Qwen3-4B | 0.0/6 | 6/6 | 73.5% | 74.7% |
+| Base + policy prompt | 0.0/6 | 6/6 | 76.0% | 77.3% |
+| Generic SFT | 0.0/6 | 5/6 | 73.7% | 74.7% |
+| Domain SFT | 6.0/6 | 6/6 | 91.7% | 91.7% |
+| Selected SFT | 0.0/6 | 0/6 | 91.3% | 91.3% |
+| SFT + DPO | 0.0/6 | 0/6 | 91.9% | 91.9% |
+| SFT + GRPO | 0.0/6 | 0/6 | 94.1% | 94.1% |
 

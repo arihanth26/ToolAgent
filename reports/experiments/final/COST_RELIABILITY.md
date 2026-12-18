@@ -11,9 +11,9 @@ From the Slurm accounting export; jobs still running are counted only up to the 
 
 | Outcome | GPU-hours | Cost at the assumed rate |
 |---|---:|---:|
-| completed or running | 87.5 | $87.46 |
-| failed or cancelled | 11.8 | $11.76 |
-| **All** | 99.2 | $99.22 |
+| completed or running | 93.4 | $93.41 |
+| failed or cancelled | 12.9 | $12.88 |
+| **All** | 106.3 | $106.29 |
 
 ## Training cost per model
 
@@ -24,6 +24,7 @@ From the Slurm accounting export; jobs still running are counted only up to the 
 | Selected SFT | `w1-lora-r16-gds-s35` | 1.72 | $1.72 | 2432.1 | 17.815 |
 | SFT + DPO | `w2-dpo-v3-b0.1` | 2.44 | $2.44 | not logged | 16.109 |
 | SFT + GRPO | `w2-grpo-execution-300` | 2.52 | $2.52 | not logged | 28.013 |
+| SFT + on-policy DPO | `w2-dpo-v3onpolicy-b0.1` | 2.47 | $2.47 | not logged | 16.397 |
 
 DPO and GRPO rows are on top of the selected SFT run they start from.
 
@@ -41,6 +42,7 @@ latency one user would see. Compare rows only within one GPU type.
 | Selected SFT | NVIDIA L40S | 0.428 | $0.12 |
 | SFT + DPO | NVIDIA L40S | 0.482 | $0.13 |
 | SFT + GRPO | NVIDIA A100-PCIE-40GB | 0.407 | $0.11 |
+| SFT + on-policy DPO | NVIDIA L40S | 0.481 | $0.13 |
 
 Request latency percentiles (time to first token, end to end) need the vLLM benchmark and the agent load
 test, which have not run.
@@ -56,14 +58,15 @@ test, which have not run.
 | Selected SFT | 87 | 0 / 471 | 90.5% | 7 / 11 |
 | SFT + DPO | 81 | 0 / 471 | 93.8% | 8 / 11 |
 | SFT + GRPO | 59 | 0 / 471 | 90.5% | 10 / 11 |
+| SFT + on-policy DPO | 70 | 0 / 471 | 93.8% | 8 / 11 |
 
 ## Job reliability
 
 | State in the accounting export | Jobs |
 |---|---:|
 | CANCELLED | 3 |
-| COMPLETED | 67 |
-| FAILED | 8 |
-| RUNNING | 4 |
+| COMPLETED | 73 |
+| FAILED | 9 |
+| PENDING | 1 |
 
 Causes and fixes are in [`RECOVERY_REPORT.md`](RECOVERY_REPORT.md).

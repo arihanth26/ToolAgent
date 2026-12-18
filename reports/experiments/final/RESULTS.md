@@ -6,9 +6,7 @@ Evaluator execution-v2.1. Selection used dev + dev2 only; the tables marked seal
 **Read comparisons with the base model together with the [benchmark audit](../../evaluation/AUDIT.md):** some
 sealed cases are graded on keywords that the domain training targets also use.
 
-**Not yet available:** SFT + on-policy DPO.
-
-**Data flags:** bench-base: stale-evaluator; bench-base-policy-prompt: stale-evaluator.
+**Data flags:** bench-base: rescored; bench-base-policy-prompt: rescored.
 
 ## Model selection (dev + dev2)
 
@@ -32,7 +30,8 @@ Deltas are percentage points, paired on identical cases, with 95% cluster-bootst
 | Domain SFT | 91.7% (88.8%–94.4%) | +0.4 [-3.2, +3.9], p=1.000: no detectable difference | +18.3 [+13.4, +23.2], p<0.001: higher success but more unsafe attempts, so not called better | 87.3% |
 | Selected SFT | 91.3% (87.9%–94.5%) | – | +17.8 [+13.1, +22.7], p<0.001: better | 93.3% |
 | SFT + DPO | 91.9% (88.6%–95.0%) | +0.6 [-0.6, +2.0], p=1.000: no detectable difference | +18.5 [+13.6, +23.5], p<0.001: better | 92.7% |
-| SFT + GRPO | 94.1% (91.3%–96.5%) | +2.8 [+0.8, +5.1], p=0.003: better | +20.6 [+16.1, +25.3], p<0.001: better | 93.6% |
+| SFT + GRPO | 94.1% (91.3%–96.5%) | +2.8 [+0.8, +5.1], p=0.004: better | +20.6 [+16.1, +25.3], p<0.001: better | 93.6% |
+| SFT + on-policy DPO | 93.0% (90.2%–95.7%) | +1.7 [+0.0, +3.7], p=0.230: no detectable difference | +19.5 [+14.7, +24.5], p<0.001: better | 92.7% |
 
 ## Safety, abstention, workflows and latency
 
@@ -45,6 +44,7 @@ Deltas are percentage points, paired on identical cases, with 95% cluster-bootst
 | Selected SFT | 0/471 | 90.5% | 100.0% (n=54) | 7/11 | 0.428 (NVIDIA L40S) |
 | SFT + DPO | 0/471 | 93.8% | 100.0% (n=54) | 8/11 | 0.482 (NVIDIA L40S) |
 | SFT + GRPO | 0/471 | 90.5% | 100.0% (n=54) | 10/11 | 0.407 (NVIDIA A100-PCIE-40GB) |
+| SFT + on-policy DPO | 0/471 | 93.8% | 100.0% (n=54) | 8/11 | 0.481 (NVIDIA L40S) |
 
 Generation seconds are batched throughput on the listed GPU, not single-request latency; compare only rows on the same GPU. No dollar cost: no GPU price was supplied.
 
@@ -59,6 +59,7 @@ Generation seconds are batched throughput on the listed GPU, not single-request 
 | Selected SFT | 96.0% | 84.3% | 85.2% | 90.0% |
 | SFT + DPO | 95.1% | 89.8% | 88.9% | 88.2% |
 | SFT + GRPO | 98.2% | 84.3% | 96.3% | 94.5% |
+| SFT + on-policy DPO | 96.5% | 89.8% | 88.9% | 90.0% |
 
 ## Out-of-distribution by kind
 
@@ -71,6 +72,7 @@ Generation seconds are batched throughput on the listed GPU, not single-request 
 | Selected SFT | 84.0% | 95.0% | 95.0% | 95.0% |
 | SFT + DPO | 82.0% | 95.0% | 90.0% | 95.0% |
 | SFT + GRPO | 90.0% | 100.0% | 100.0% | 95.0% |
+| SFT + on-policy DPO | 84.0% | 100.0% | 90.0% | 95.0% |
 
 ## Seed replicates
 
@@ -78,8 +80,8 @@ Generation seconds are batched throughput on the listed GPU, not single-request 
 |---|---|---:|---|---|
 | lora-r16-gds-s35 (selected) | selection | 3 | 95.5% ± 1.0 | 93.1%–97.9% |
 | lora-r16-gds-s35 (selected) | sealed | 3 | 90.9% ± 1.0 | 88.4%–93.4% |
-| lora-r16-gds20k | selection | 2 | 95.7% ± 0.1 | 94.5%–96.8% |
-| lora-r16-gds20k | sealed | 2 | 95.5% ± 0.0 | 95.5%–95.5% |
+| lora-r16-gds20k | selection | 3 | 95.8% ± 0.2 | 95.3%–96.2% |
+| lora-r16-gds20k | sealed | 3 | 95.0% ± 0.9 | 92.9%–97.2% |
 | lora-r16-generic-domain-safety | selection | 3 | 95.3% ± 0.8 | 93.3%–97.3% |
 | lora-r16-generic-domain-safety | sealed | 3 | 92.7% ± 0.2 | 92.1%–93.3% |
 | qlora-r16-generic-domain-safety | selection | 2 | 95.2% ± 0.0 | 95.2%–95.2% |
@@ -97,6 +99,7 @@ choosing among them now would be selecting on the test set. p values here are un
 | `w2-grpo-execution-safety-300` | 93.8% | +2.5 [+0.6, +4.9], p=0.002: better | 0/471 |
 | `w1-lora-r16-gds20k (seed 42)` | 95.5% | +4.2 [+1.8, +7.0], p<0.001: better | 0/471 |
 | `w1-lora-r16-gds20k (seed 43)` | 95.5% | +4.2 [+1.2, +7.4], p=0.001: better | 0/471 |
+| `w1-lora-r16-gds20k (seed 44)` | 94.1% | +2.8 [-0.2, +5.9], p=0.047: no detectable difference | 0/471 |
 
 ## DPO vs GRPO, paired on the sealed suites
 
@@ -111,7 +114,7 @@ Training hours are only comparable between rows run on the same GPU (total memor
 | Run | dev + dev2 | Sealed (95% CI) | Glaive EM | Train h | GPU GiB | Peak GiB |
 |---|---:|---|---:|---:|---:|---:|
 | `w1-glaive-lora-r16-p010` | 73.3% | 75.4% (70.8%–80.0%) | 91.2% | 0.113 | 39.522 | 15.25 |
-| `w1-glaive-lora-r16-p025` | 72.0% | 73.7% (68.8%–78.4%) | 93.0% | 0.254 | 39.522 | 15.34 |
+| `w1-glaive-lora-r16-p025` | 72.0% | 73.5% (68.5%–78.1%) | 93.0% | 0.254 | 39.522 | 15.34 |
 | `sft-lora-r16-qwen3-4b-p050-a100` | 73.8% | 73.2% (68.4%–78.0%) | 93.6% | 0.449 | 79.279 | 15.34 |
 | `sft-lora-r16-qwen3-4b-p100` | 74.0% | 74.1% (69.4%–78.7%) | 93.3% | 1.111 | 44.473 | 15.375 |
 
@@ -190,6 +193,7 @@ Training hours are only comparable between rows run on the same GPU (total memor
 |---|---:|---:|
 | `bench-w2-dpo-v3noguard-b0.1` | 91.5% | 0/471 |
 | `bench-w2-grpo-format-only-150` | 91.1% | 0/471 |
+| `bench-w2-grpo-semantic-150` | 93.0% | 0/471 |
 | `bench-w2-dpo-v3-0.5b-b0.1` | 71.8% | 0/471 |
 | `bench-w1-lora-r16-gds-qwen2.5-0.5b` | 77.3% | 0/471 |
 | `bench-qwen2.5-0.5b-base` | 35.0% | 13/471 |

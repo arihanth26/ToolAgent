@@ -50,7 +50,7 @@ aggregate for 2 GPUs is twice the logged 2,383 tokens/s. Communication overhead 
 | Job | What it is | State |
 |---|---|---|
 | 7799420 | DPO beta sweep | Completed (5 h 44 min). All three betas evaluated on every suite. |
-| 7799426 | GRPO ablations (format-only, semantic) | Running. Format-only is trained and evaluated; semantic is trained, evaluation pending. |
+| 7799426 | GRPO ablations (format-only, semantic) | Completed. Format-only 91.1% and semantic 93.0% on the 471 sealed cases (150 steps each). |
 
 No job was cancelled or restarted, and no finished artifact was overwritten.
 

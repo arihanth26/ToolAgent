@@ -46,7 +46,7 @@ so the GRPO conclusion does not depend on that choice.
 
 Speed-up 1.94x, about 97% efficiency. Communication overhead was not measured directly; the 2.3% drop in per-GPU
 throughput is only an indirect indication. These numbers come from 7797748, whose training completed before the
-cleanup crash. The corrected rerun (7812441) is still running and shares its node with our other jobs.
+cleanup crash. The corrected rerun (7812441) completed; see the check below.
 
 ### LoRA vs QLoRA
 
@@ -73,4 +73,4 @@ Decode tokens per second per sequence, from job 7797785.
 | 16 | 21.3 | 11.6 | 21.4 |
 
 The Phase-1 hypothesis holds: the unmerged adapter halves decode speed and merging restores it. Peak allocated
-memory is 13.4 GiB (base), 15.3 GiB (unmerged) and 15.1 GiB (merged). vLLM has still not been run on a GPU.
+memory is 13.4 GiB (base), 15.3 GiB (unmerged) and 15.1 GiB (merged). The vLLM results follow.
