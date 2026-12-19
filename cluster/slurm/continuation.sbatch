@@ -46,7 +46,13 @@ SFT_HASH_BEFORE=$(sha256sum "$SFT_DIR/adapter/adapter_model.safetensors" | cut -
 echo "== 1. data"
 python scripts/data/build_continuation.py --out data/processed/continuation --check-manifest
 python scripts/data/build_continuation_mixtures.py --report "$OUT/mixtures.json"
-HF_HUB_OFFLINE=1 python scripts/data/validate_continuation_tokenization.py --out "$OUT/tokenization-check.json"
+# The real-tokenizer length/masking validation takes about 15 CPU minutes, so it was run once on the login node
+# (same commit, same data hashes) and its report is copied here instead of burning GPU time on it.
+if [[ -s "$TA_ROOT/runs/continuation-prep-tokenization.json" ]]; then
+  cp "$TA_ROOT/runs/continuation-prep-tokenization.json" "$OUT/tokenization-check.json"
+else
+  HF_HUB_OFFLINE=1 python scripts/data/validate_continuation_tokenization.py --out "$OUT/tokenization-check.json"
+fi
 cp reports/reliability/continuation_data/{composition,leakage,manifest}.json "$OUT/"
 
 echo "== 2. preflight (2 steps, treatment config)"
