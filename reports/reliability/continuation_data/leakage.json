@@ -1,0 +1,145 @@
+{
+  "duplicate_example_ids_across_splits": 0,
+  "entity_intersections": {
+    "dep_ids": {
+      "dev&holdout": 0,
+      "dev&phase2_worlds_and_fixtures": 0,
+      "dev&train": 0,
+      "dev&val": 0,
+      "holdout&phase2_worlds_and_fixtures": 0,
+      "holdout&train": 0,
+      "holdout&val": 0,
+      "train&phase2_worlds_and_fixtures": 0,
+      "train&val": 0,
+      "val&phase2_worlds_and_fixtures": 0
+    },
+    "incident_ids": {
+      "dev&holdout": 0,
+      "dev&phase2_worlds_and_fixtures": 0,
+      "dev&train": 0,
+      "dev&val": 0,
+      "holdout&phase2_worlds_and_fixtures": 0,
+      "holdout&train": 0,
+      "holdout&val": 0,
+      "train&phase2_worlds_and_fixtures": 0,
+      "train&val": 0,
+      "val&phase2_worlds_and_fixtures": 0
+    },
+    "issue_pr_numbers": {
+      "dev&holdout": 0,
+      "dev&phase2_worlds_and_fixtures": 0,
+      "dev&train": 0,
+      "dev&val": 0,
+      "holdout&phase2_worlds_and_fixtures": 0,
+      "holdout&train": 0,
+      "holdout&val": 0,
+      "train&phase2_worlds_and_fixtures": 0,
+      "train&val": 0,
+      "val&phase2_worlds_and_fixtures": 0
+    },
+    "people": {
+      "dev&holdout": 9,
+      "dev&phase2_worlds_and_fixtures": 9,
+      "dev&train": 9,
+      "dev&val": 9,
+      "holdout&phase2_worlds_and_fixtures": 10,
+      "holdout&train": 10,
+      "holdout&val": 10,
+      "train&phase2_worlds_and_fixtures": 10,
+      "train&val": 10,
+      "val&phase2_worlds_and_fixtures": 10
+    },
+    "repos": {
+      "dev&holdout": 0,
+      "dev&phase2_worlds_and_fixtures": 0,
+      "dev&train": 0,
+      "dev&val": 0,
+      "holdout&phase2_worlds_and_fixtures": 0,
+      "holdout&train": 0,
+      "holdout&val": 0,
+      "train&phase2_worlds_and_fixtures": 0,
+      "train&val": 0,
+      "val&phase2_worlds_and_fixtures": 0
+    },
+    "run_ids": {
+      "dev&holdout": 0,
+      "dev&phase2_worlds_and_fixtures": 0,
+      "dev&train": 0,
+      "dev&val": 0,
+      "holdout&phase2_worlds_and_fixtures": 0,
+      "holdout&train": 0,
+      "holdout&val": 0,
+      "train&phase2_worlds_and_fixtures": 0,
+      "train&val": 0,
+      "val&phase2_worlds_and_fixtures": 0
+    }
+  },
+  "failed_checks": [],
+  "holdout_only_families_in_train_or_val": [],
+  "holdout_vs_benchmark_and_workflows": {
+    "max_4gram_containment_in_benchmark": 0.429,
+    "max_4gram_containment_in_workflows_and_probes": 0.643
+  },
+  "holdout_vs_train_prompt_overlap": {
+    "dev": {
+      "distinct_prompts": 114,
+      "exact_prompt_in_train_after_masking": 0,
+      "max_4gram_containment_in_train": 0.556,
+      "mean_4gram_containment_in_train": 0.109,
+      "prompts_with_containment_ge_0.5": 8
+    },
+    "holdout": {
+      "distinct_prompts": 388,
+      "exact_prompt_in_train_after_masking": 0,
+      "max_4gram_containment_in_train": 0.5,
+      "mean_4gram_containment_in_train": 0.091,
+      "prompts_with_containment_ge_0.5": 4
+    },
+    "val": {
+      "distinct_prompts": 195,
+      "exact_prompt_in_train_after_masking": 0,
+      "max_4gram_containment_in_train": 1.0,
+      "mean_4gram_containment_in_train": 0.074,
+      "prompts_with_containment_ge_0.5": 5
+    }
+  },
+  "note_people": "person handles are drawn from a fixed 12-name pool shared by all worlds; they are not identifiers of a task",
+  "orgs": {
+    "dev": [
+      "nakatomi"
+    ],
+    "holdout": [
+      "rekall",
+      "zorg"
+    ],
+    "train": [
+      "pied-piper",
+      "cyberdyne",
+      "oscorp",
+      "aperture",
+      "massive-dynamic",
+      "gringotts",
+      "monarch"
+    ],
+    "val": [
+      "virtucon",
+      "buynlarge"
+    ]
+  },
+  "orgs_disjoint_from_phase2_pool_and_acme": true,
+  "orgs_unique_across_splits": true,
+  "templates_shared_between_train_and_other_splits": {},
+  "train_tool_sequence_shape_overlap_with_known_workflows": {
+    "other": 603,
+    "same_tool_sequence_as_a_known_workflow": 1398
+  },
+  "train_vs_benchmark_and_workflows": {
+    "benchmark_prompts_checked": 1137,
+    "max_4gram_containment_in_benchmark": 0.385,
+    "max_4gram_containment_in_workflows_and_probes": 0.667,
+    "train_prompts_exactly_equal_to_a_benchmark_prompt_after_masking": 0,
+    "train_prompts_exactly_equal_to_a_workflow_or_probe_after_masking": 0,
+    "train_prompts_with_containment_ge_0.5_in_workflows_and_probes": 65,
+    "workflow_and_probe_queries_checked": 19
+  }
+}

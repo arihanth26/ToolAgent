@@ -366,10 +366,13 @@ _ISSUE_TITLES = [
 ]
 
 
-def training_world(seed: int) -> World:
-    """A synthetic organisation disjoint from the evaluation fixtures (org name, repos, ids, people)."""
+def training_world(seed: int, orgs: list[str] | None = None) -> World:
+    """A synthetic organisation disjoint from the evaluation fixtures (org name, repos, ids, people).
+
+    ``orgs`` selects the organisation pool (default: the pool every Phase-2 world was drawn from, so existing worlds
+    are unchanged). The continuation experiment passes its own pool of unseen organisation names."""
     rng = random.Random(10_000 + seed)
-    org = _ORGS[seed % len(_ORGS)]
+    org = (orgs or _ORGS)[seed % len(orgs or _ORGS)]
     svcs = rng.sample(_SERVICES, 4)
     people = rng.sample(_PEOPLE, 6)
     repos = {

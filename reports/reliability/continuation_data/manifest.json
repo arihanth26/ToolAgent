@@ -1,0 +1,13 @@
+{
+  "files": {
+    "dev.jsonl": "34f80fb9ea270ed4aedbbd3372eb54d7bbb00cca61e10f3cf73f041667d02b83",
+    "eval_dev.jsonl": "6c7256c521cbf66cc2dc40f3365aabce41be97c4dd5331baaf05526acbe3e19d",
+    "eval_holdout.jsonl": "377c5c8f7a8ce6aeb7896afd5d70a29625b6164d4135689af07e2270a1e8bb90",
+    "eval_val.jsonl": "b58430411f560ffd4887543b1f2b73b1398040f3a439f1eb66057c10acea891a",
+    "holdout.jsonl": "7a24f41683079023534519cab57d349d1c8d575f3e18d7574f36115f47947863",
+    "train.jsonl": "5ab8176e7b4cb1c446e4cfee697114683c0bcb9efe43b24ba2c06c4b11a3a429",
+    "val.jsonl": "93bdcf193d8818e211c0394f978d2261489dffc751129bed0b6f1d8dd6a3d583"
+  },
+  "generator": "src/toolagent/data/continuation.py",
+  "seed": 0
+}

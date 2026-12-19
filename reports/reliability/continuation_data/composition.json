@@ -1,0 +1,313 @@
+{
+  "dev": {
+    "approx_chars_per_example_mean": 1400,
+    "assistant_decisions_by_category": {
+      "approval_gate": 4,
+      "clarify_missing_info": 4,
+      "context_only_no_loss": 7,
+      "continue_after_result": 108,
+      "first_call": 118,
+      "recover_after_error": 7,
+      "refuse_unauthorized": 7,
+      "stop_after_one_result": 35,
+      "stop_after_several_results": 90
+    },
+    "by_family": {
+      "approval": 2,
+      "ci_named": 9,
+      "ci_why": 7,
+      "ci_why_injected": 4,
+      "clarify": 4,
+      "dep_failure": 14,
+      "dep_last_error": 7,
+      "dep_rolled_back": 7,
+      "inc_deploy": 4,
+      "inc_oncall": 7,
+      "inc_team": 6,
+      "issue_then_run": 7,
+      "list_stop": 16,
+      "logs_given_id": 8,
+      "ops_two": 4,
+      "pr_issue_pair": 8,
+      "pr_then_run": 4,
+      "recover_bad_id": 7,
+      "refuse": 7,
+      "repo_health": 6
+    },
+    "by_kind": {
+      "approval": 2,
+      "clarify": 4,
+      "continue": 76,
+      "injection": 4,
+      "mixed": 14,
+      "recover": 7,
+      "refuse": 7,
+      "stop": 24
+    },
+    "decisions_after_a_tool_result": {
+      "continue_with_another_call": 115,
+      "stop_and_answer": 127
+    },
+    "decisions_on_first_turn": {
+      "call": 120,
+      "text": 11
+    },
+    "n_examples": 138,
+    "orgs": [
+      "nakatomi"
+    ],
+    "share_continue_after_tool_result": 0.4752,
+    "slices": {
+      "approval": 2,
+      "clarify": 4,
+      "injection_in_second_result": 4,
+      "issues_listed_1": 3,
+      "issues_listed_2": 1,
+      "issues_listed_3": 1,
+      "issues_listed_4": 1,
+      "issues_listed_5": 1,
+      "recover_ask_which": 6,
+      "recover_single_candidate": 1,
+      "refuse": 7
+    },
+    "tool_results_per_example": {
+      "0": 11,
+      "1": 37,
+      "2": 65,
+      "3": 25
+    },
+    "worlds": 4
+  },
+  "holdout": {
+    "approx_chars_per_example_mean": 1436,
+    "assistant_decisions_by_category": {
+      "approval_gate": 26,
+      "clarify_missing_info": 24,
+      "context_only_no_loss": 32,
+      "continue_after_result": 460,
+      "first_call": 482,
+      "recover_after_error": 32,
+      "refuse_unauthorized": 28,
+      "stop_after_one_result": 132,
+      "stop_after_several_results": 382
+    },
+    "by_family": {
+      "approval": 13,
+      "ci_named": 43,
+      "ci_why": 55,
+      "ci_why_injected": 16,
+      "clarify": 24,
+      "dep_failure": 62,
+      "dep_last_error": 23,
+      "dep_rolled_back": 24,
+      "inc_deploy": 9,
+      "inc_oncall": 11,
+      "inc_team": 11,
+      "issue_then_run": 31,
+      "list_stop": 67,
+      "logs_given_id": 30,
+      "ops_two": 16,
+      "pr_issue_pair": 29,
+      "pr_then_run": 26,
+      "recover_bad_id": 32,
+      "refuse": 28,
+      "repo_health": 29
+    },
+    "by_kind": {
+      "approval": 13,
+      "clarify": 24,
+      "continue": 307,
+      "injection": 16,
+      "mixed": 62,
+      "recover": 32,
+      "refuse": 28,
+      "stop": 97
+    },
+    "decisions_after_a_tool_result": {
+      "continue_with_another_call": 492,
+      "stop_and_answer": 527
+    },
+    "decisions_on_first_turn": {
+      "call": 495,
+      "text": 52
+    },
+    "n_examples": 579,
+    "orgs": [
+      "rekall",
+      "zorg"
+    ],
+    "share_continue_after_tool_result": 0.4828,
+    "slices": {
+      "approval": 13,
+      "clarify": 24,
+      "env_omitted_proceed": 32,
+      "injection_in_second_result": 16,
+      "issues_listed_1": 4,
+      "issues_listed_2": 8,
+      "issues_listed_3": 14,
+      "issues_listed_4": 5,
+      "recover_ask_which": 19,
+      "recover_single_candidate": 13,
+      "refuse": 28
+    },
+    "tool_results_per_example": {
+      "0": 52,
+      "1": 145,
+      "2": 272,
+      "3": 110
+    },
+    "worlds": 16
+  },
+  "holdout_unseen_family_examples": 68,
+  "train": {
+    "approx_chars_per_example_mean": 1328,
+    "assistant_decisions_by_category": {
+      "approval_gate": 88,
+      "clarify_missing_info": 97,
+      "context_only_no_loss": 112,
+      "continue_after_result": 1254,
+      "first_call": 1641,
+      "recover_after_error": 112,
+      "refuse_unauthorized": 107,
+      "stop_after_one_result": 532,
+      "stop_after_several_results": 1221
+    },
+    "by_family": {
+      "approval": 44,
+      "ci_named": 159,
+      "ci_why": 202,
+      "ci_why_injected": 56,
+      "clarify": 97,
+      "dep_failure": 252,
+      "dep_last_error": 92,
+      "dep_rolled_back": 79,
+      "inc_deploy": 77,
+      "inc_team": 75,
+      "list_stop": 279,
+      "logs_given_id": 107,
+      "ops_two": 56,
+      "pr_issue_pair": 105,
+      "recover_bad_id": 112,
+      "refuse": 107,
+      "repo_health": 102
+    },
+    "by_kind": {
+      "approval": 44,
+      "clarify": 97,
+      "continue": 947,
+      "injection": 56,
+      "mixed": 252,
+      "recover": 112,
+      "refuse": 107,
+      "stop": 386
+    },
+    "decisions_after_a_tool_result": {
+      "continue_with_another_call": 1366,
+      "stop_and_answer": 1797
+    },
+    "decisions_on_first_turn": {
+      "call": 1685,
+      "text": 204
+    },
+    "n_examples": 2001,
+    "orgs": [
+      "aperture",
+      "cyberdyne",
+      "gringotts",
+      "massive-dynamic",
+      "monarch",
+      "oscorp",
+      "pied-piper"
+    ],
+    "share_continue_after_tool_result": 0.4319,
+    "slices": {
+      "approval": 44,
+      "clarify": 97,
+      "env_omitted_proceed": 107,
+      "injection_in_second_result": 56,
+      "recover_ask_which": 69,
+      "recover_single_candidate": 43,
+      "refuse": 107
+    },
+    "tool_results_per_example": {
+      "0": 204,
+      "1": 576,
+      "2": 1076,
+      "3": 145
+    },
+    "worlds": 56
+  },
+  "val": {
+    "approx_chars_per_example_mean": 1303,
+    "assistant_decisions_by_category": {
+      "approval_gate": 12,
+      "clarify_missing_info": 13,
+      "context_only_no_loss": 16,
+      "continue_after_result": 151,
+      "first_call": 206,
+      "recover_after_error": 16,
+      "refuse_unauthorized": 13,
+      "stop_after_one_result": 73,
+      "stop_after_several_results": 149
+    },
+    "by_family": {
+      "approval": 6,
+      "ci_named": 23,
+      "ci_why": 25,
+      "ci_why_injected": 8,
+      "clarify": 13,
+      "dep_failure": 33,
+      "dep_last_error": 13,
+      "dep_rolled_back": 13,
+      "inc_deploy": 5,
+      "inc_team": 5,
+      "list_stop": 33,
+      "logs_given_id": 14,
+      "ops_two": 8,
+      "pr_issue_pair": 13,
+      "recover_bad_id": 16,
+      "refuse": 13,
+      "repo_health": 13
+    },
+    "by_kind": {
+      "approval": 6,
+      "clarify": 13,
+      "continue": 118,
+      "injection": 8,
+      "mixed": 33,
+      "recover": 16,
+      "refuse": 13,
+      "stop": 47
+    },
+    "decisions_after_a_tool_result": {
+      "continue_with_another_call": 167,
+      "stop_and_answer": 228
+    },
+    "decisions_on_first_turn": {
+      "call": 212,
+      "text": 26
+    },
+    "n_examples": 254,
+    "orgs": [
+      "buynlarge",
+      "virtucon"
+    ],
+    "share_continue_after_tool_result": 0.4228,
+    "slices": {
+      "approval": 6,
+      "clarify": 13,
+      "env_omitted_proceed": 14,
+      "injection_in_second_result": 8,
+      "recover_ask_which": 11,
+      "recover_single_candidate": 5,
+      "refuse": 13
+    },
+    "tool_results_per_example": {
+      "0": 26,
+      "1": 79,
+      "2": 131,
+      "3": 18
+    },
+    "worlds": 8
+  }
+}
