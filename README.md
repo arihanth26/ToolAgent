@@ -164,6 +164,22 @@ Full tables: [final results](reports/experiments/final/RESULTS.md) ·
 correct call/abstain decisions). The remaining errors are argument values and application-specific conventions
 (filters, labels, SQL).
 
+## End-to-end reliability (Phase 3 investigation)
+
+High single-decision scores did not give reliable multi-step workflows: on the vLLM load test, base completed 25 of 35
+workflow runs, SFT 15, DPO 15 and GRPO 20 to 21, while the same models score 77 to 98% on the single-decision test suite.
+The traced investigation found that the fine-tuned models often answer from the first tool result instead of calling the
+next tool (the benchmark has 15 such decisions in 471 cases), that two of the seven workflows are decided by checker rules
+the task text does not state, and that a system-prompt instruction to continue changes no workflow outcome. No weights
+were changed. Nothing here is independently validated.
+
+[Root cause](reports/reliability/WORKFLOW_ROOT_CAUSE.md) ·
+[per-workflow results](reports/reliability/PER_WORKFLOW_RESULTS.md) ·
+[before and after](reports/reliability/BEFORE_AFTER.md) ·
+[evaluator audit](reports/reliability/EVALUATOR_AUDIT.md) ·
+[reproducibility](reports/reliability/REPRODUCIBILITY.md) ·
+[paper outline (draft)](reports/research/PAPER_OUTLINE.md)
+
 ## Reproduce
 
 ```bash
@@ -238,7 +254,7 @@ registry: [`configs/experiments/registry.yaml`](configs/experiments/registry.yam
 - DPO, GRPO and most ablations have one seed.
 - Tools run against deterministic fixtures. The live GitHub backend is read-only and optional.
 - No official BFCL numbers are reported; the custom evaluator is not BFCL.
-- vLLM has not run on a GPU; it is tested only against a mock backend.
+- vLLM single-decision and load-test results exist (job 7821307, [serving results](reports/experiments/final/SERVING_RESULTS.md)), but they are one run on one A40 and the end-to-end results are poor for the fine-tuned models (see the reliability section above).
 - The application benchmark is synthetic (one fictional organization). Its review was AI-assisted; an independent human
   review is recommended before publishing results.
 

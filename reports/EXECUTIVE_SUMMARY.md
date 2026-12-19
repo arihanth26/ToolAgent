@@ -48,3 +48,19 @@ are graded on keywords that the domain training targets also use; without them t
 ablation (93.0%) and the vLLM serving sweep are measured. Still open: an independent human review of the benchmark and
 **an unexplained gap between single-decision and end-to-end results**: in a 7-workflow load test the base model
 completed 25/35 runs, GRPO 21/35, and SFT and DPO 15/35. This is under investigation and the cause is not yet known.
+
+## Phase 3: why single-decision accuracy did not give reliable workflows
+
+On the vLLM load test the fine-tuned models completed fewer of the seven read-only workflows than base (SFT 15 and DPO 15 of 35,
+GRPO 20 to 21, base 25) despite 95 to 98% on the single-decision test suite. A traced investigation found:
+
+- **Main cause (model behaviour).** After the first tool result, SFT, DPO and, on one workflow, GRPO often emit a one-line
+  summary and stop instead of calling the next tool. The benchmark has 15 such decisions in 471 cases, so the headline hardly
+  measures it.
+- **Evaluator.** Two of the seven workflows are decided by checker rules the question does not state; one of them
+  cannot be passed by any model. Original scores are kept; a semantic audit sits beside them and no human has reviewed it.
+- **Not the cause.** Wire format, tool-call ids, concurrency, per-model prompts and schemas (0 mismatches in 583 recorded calls).
+- **Prompt fix tested, did not work.** An instruction to keep going changed no workflow outcome and caused no safety
+  regression on the sealed suites. Whether retraining on multi-step data would fix it is untested.
+
+Details: [root cause](reliability/WORKFLOW_ROOT_CAUSE.md). No claim of independent validation is made.

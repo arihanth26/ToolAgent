@@ -25,7 +25,8 @@ directory. Attempt ids are deterministic: `inproc|<model>|<variant>|<workflow>|r
   template is the one shipped with the pinned base-model revision and applied by vLLM; it is not separately hashed.
 * Greedy decoding under vLLM batching is not bit-identical across concurrency levels: 12 of 32 (workflow, model)
   combinations produced more than one distinct final answer across repeats, concurrency levels and the in-process
-  path. No outcome changed.
+  path. No outcome changed within that run. Across runs one did: GRPO scored 21/35 in job 7821307 and 20/35 at every
+  concurrency level in job 7827897; the differing attempt was not identified.
 
 ## Commands
 
@@ -43,5 +44,5 @@ filesystem root (this happened once, job 7827893, and cost no GPU time).
 
 ## CPU tests
 
-`pytest -q -o addopts=""` runs 240 tests. One needs a Hugging Face download and fails behind a proxy
+`pytest -q -o addopts=""` runs 262 tests (253 passed, 8 skipped, 1 failed at commit 588e18f plus this report set). One needs a Hugging Face download and fails behind a proxy
 (`test_formatting.py::test_no_loss_turns_are_masked_with_real_template`); it is unrelated to this work.

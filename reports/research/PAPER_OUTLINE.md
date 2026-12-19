@@ -21,7 +21,7 @@
 * A trace-level failure taxonomy (12 categories) applied to 4 models x 7 workflows, with first-divergence analysis. (Measured.)
 * An evaluator audit showing that two of the seven workflows are decided by checker rules the task text does not state. (Measured.)
 * A teacher-forced vs free-running comparison that separates "cannot make the decision" from "went wrong earlier". (Measured.)
-* The result of an inference-time intervention on developer-authored probes. (Pending: see `BEFORE_AFTER.md`.)
+* A negative result for an inference-time intervention: a system-prompt instruction to continue changed no workflow outcome for any of four models and caused no safety regression on the sealed suites; on developer-authored probes (six of ten multi-step probes failed by every model) it helped base only. (Measured; see `BEFORE_AFTER.md`. Whether retraining fixes it is untested.)
 
 ## Systems and baselines
 

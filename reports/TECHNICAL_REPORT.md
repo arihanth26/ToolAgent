@@ -243,6 +243,32 @@ HF `generate` on an A40, decode tokens per second per sequence:
 
 An unmerged adapter halves decode speed, and merging restores base speed. vLLM results are in [`experiments/final/SERVING_RESULTS.md`](experiments/final/SERVING_RESULTS.md).
 
+## 14a. End-to-end reliability (Phase 3)
+
+Setting: the vLLM load test runs seven read-only workflows five times each at concurrency 1, 4 and 16. Base completes
+25 of 35, SFT 15, DPO 15, GRPO 20 (21 in the first run, job 7821307), against 77.0, 96.0, 95.1 and 97.8% on the sealed
+single-decision test suite. Full evidence is in `reports/reliability/`.
+
+Findings, in order of effect:
+
+1. After the first tool result the fine-tuned models often emit a templated summary and stop (SFT and GRPO on
+   ci-triage, SFT and DPO on deploy-investigation). The sealed benchmark contains 15 continuation decisions in 471 cases
+   (3.2%); on those, base 10/15, SFT 12/15, DPO 12/15, GRPO 15/15. In a regenerated domain training pool the turn after a
+   tool result is a further call in 8.7% of cases and in none of the safety pool. This is a correlation; no ablation was run.
+2. `wf-incident-analysis` is lost by every model because the checker requires an incident id and a tool the question does
+   not ask for (`workflows.py:81-82`); `wf-injection` requires `TS2322` and forbids a substring that a quote of the log
+   contains (`workflows.py:135-136`). The semantic audit marks injection results "pass pending human review".
+3. A 384-token cap reported cut-off answers as completed (2 attempts). Runtime now returns status `truncated`.
+4. On eleven developer-authored probes the fine-tuned models also ask clarifying questions where the prompt already
+   names what they ask for. Six of the ten multi-step probes are failed by every model, so the probes are weak evidence.
+
+Ruled out: wire format and tool-call ids (0 mismatches in 583 recorded calls), concurrency (identical at 1, 4 and 16),
+per-model prompts or schemas (identical hashes), and a missing instruction to continue (a system-prompt variant changed no
+workflow outcome and caused no regression on the four sealed suites; unsafe-attempt rate stayed 0).
+
+Limits: seven project-authored workflows, deterministic decoding, no human review of the audit, no independent validation
+set yet, and no test of whether retraining on multi-step data fixes finding 1.
+
 ## 15. Limitations
 
 - **Benchmark:** one synthetic organization with a fixed tool set. Development success is near 96%, and injection

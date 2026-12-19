@@ -82,6 +82,10 @@ acceptance check passes. *Measured* numbers live in `reports/`; nothing here is 
 | Demo | Frontend foundation with real recorded results | ✔ | `frontend/`, `frontend/public/data/demo.json` |
 
 ## Log
+- **2026-12-19:** Phase 3 reliability investigation. Traced load test (job 7827897) and continuation-prompt intervention
+  (job 7828168) analysed; reports in `reports/reliability/`. Main cause: fine-tuned models stop after the first tool result;
+  prompt variant did not change any workflow outcome. Retraining test not started (needs approval). Independent review
+  and the external validation set are infrastructure only.
 - **2026-12-17 (later):** 2-GPU rerun verified; base replies re-scored; mechanical benchmark audit.
 - **2026-12-17:** Wave 1 and Wave 2 ran on PACE. Recovered: seed-44 evaluation, 2-GPU DDP (rerun running), on-policy
   mining (rerun running), on-policy DPO (resubmitted). Final analysis under a committed protocol. Details in
