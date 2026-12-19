@@ -279,3 +279,43 @@ def test_manifest_matches_committed_hashes_if_present():
         pytest.skip("manifest not generated yet")
     m = json.loads(mpath.read_text())
     assert m["files"]["train.jsonl"]
+
+
+def test_mixtures_are_matched_and_disjoint(tmp_path):
+    """Treatment and control share the replay rows and have the same size; the validation file is identical."""
+    import sys
+    from pathlib import Path
+
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts" / "data"))
+    import build_continuation_mixtures as M
+
+    def write(path, rows):
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("".join(r.model_dump_json(exclude_none=True) + "\n" for r in rows))
+
+    # stand-in for the existing mixture: continuation-shaped rows re-labelled so they do not start with "cont-"
+    def relabel(split, prefix, n):
+        out = []
+        for i, s in enumerate(gen(split)[:n]):
+            ex = s.example()
+            ex.id = f"{prefix}-{i}"
+            out.append(ex)
+        return out
+
+    base, cont = tmp_path / "base", tmp_path / "cont"
+    write(base / "train.jsonl", relabel("train", "dom", 900))
+    write(base / "validation.jsonl", relabel("val", "dom-val", 60))
+    write(cont / "train.jsonl", [s.example() for s in gen("train")[:300]])
+    write(cont / "val.jsonl", [s.example() for s in gen("val")[:40]])
+    m = M.build(base, cont, tmp_path / "out", n_replay=200, n_val_replay=20, names=("t", "c"))
+    t = [json.loads(line)["id"] for line in (tmp_path / "out/t/train.jsonl").read_text().splitlines()]
+    c = [json.loads(line)["id"] for line in (tmp_path / "out/c/train.jsonl").read_text().splitlines()]
+    assert len(t) == len(c) == 500
+    assert set(t[:200]) == set(c[:200]) and not set(t[200:]) & set(c[200:])
+    assert sum(i.startswith("cont-") for i in t) == 300 and sum(i.startswith("cont-") for i in c) == 0
+    assert (tmp_path / "out/t/validation.jsonl").read_text() == (
+        tmp_path / "out/c/validation.jsonl"
+    ).read_text()
+    assert m["validation_composition"] == {"continuation": 40, "replay_from_gds_s35_validation": 20}
+    again = M.build(base, cont, tmp_path / "out2", n_replay=200, n_val_replay=20, names=("t", "c"))
+    assert again["arms"]["t"]["sha256"] == m["arms"]["t"]["sha256"]  # deterministic

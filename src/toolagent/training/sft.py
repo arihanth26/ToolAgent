@@ -48,13 +48,44 @@ def _on_sigterm(signum: int, frame: Any) -> None:
     log.warning("received signal %s: will checkpoint and stop after the current step", signum)
 
 
+def file_sha256(path: Path) -> str:
+    import hashlib
+
+    h = hashlib.sha256()
+    with path.open("rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def adapter_fingerprint(adapter_dir: Path) -> dict[str, Any]:
+    """Hashes of the adapter's weights and config, for provenance and for proving an init adapter is untouched."""
+    w = adapter_dir / "adapter_model.safetensors"
+    c = adapter_dir / "adapter_config.json"
+    return {
+        "path": str(adapter_dir),
+        "weights_sha256": file_sha256(w) if w.exists() else None,
+        "config_sha256": file_sha256(c) if c.exists() else None,
+    }
+
+
+def split_eval_groups(examples: list[Any], groups: dict[str, str]) -> dict[str, list[Any]]:
+    out: dict[str, list[Any]] = {k: [] for k in groups}
+    for ex in examples:
+        for name, prefix in groups.items():
+            if ex.id.startswith(prefix):  # "" matches everything not claimed earlier
+                out[name].append(ex)
+                break
+    return out
+
+
 def dir_size_mb(path: Path) -> float:
     return round(sum(f.stat().st_size for f in path.rglob("*") if f.is_file()) / 2**20, 2)
 
 
 def run_sft(cfg: SFTRunConfig, run_dir: Path | None = None) -> dict[str, Any]:
     from datasets import Dataset
-    from peft import LoraConfig, get_peft_model, prepare_model_for_kbit_training
+    from peft import LoraConfig, PeftModel, get_peft_model, prepare_model_for_kbit_training
     from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig, TrainerCallback
     from transformers.trainer_utils import get_last_checkpoint
     from trl import SFTConfig, SFTTrainer
@@ -78,12 +109,28 @@ def run_sft(cfg: SFTRunConfig, run_dir: Path | None = None) -> dict[str, Any]:
     train_rows, train_stats = tokenize_examples(
         load_split(cfg.data, "train"), tok, cfg.data.max_seq_len, mcfg.chat_template_kwargs, cache_dir
     )
+    val_examples = load_split(cfg.data, "validation")
     eval_rows, eval_stats = tokenize_examples(
-        load_split(cfg.data, "validation"), tok, cfg.data.max_seq_len, mcfg.chat_template_kwargs, cache_dir
+        val_examples, tok, cfg.data.max_seq_len, mcfg.chat_template_kwargs, cache_dir
     )
+    group_names: list[str] = []
+    eval_ds: Any
+    if cfg.data.eval_groups:
+        grouped = split_eval_groups(val_examples, cfg.data.eval_groups)
+        eval_ds = {}
+        group_stats: dict[str, Any] = {}
+        for name, exs in grouped.items():
+            rows_g, st_g = tokenize_examples(
+                exs, tok, cfg.data.max_seq_len, mcfg.chat_template_kwargs, cache_dir
+            )
+            eval_ds[name] = Dataset.from_list(rows_g)
+            group_stats[name] = {"n": len(exs), **st_g}
+        group_names = list(eval_ds)
+        eval_stats = {**eval_stats, "groups": group_stats}
     data_seconds = time.perf_counter() - t_data
     train_ds = Dataset.from_list(train_rows)
-    eval_ds = Dataset.from_list(eval_rows)
+    if not cfg.data.eval_groups:
+        eval_ds = Dataset.from_list(eval_rows)
     train_ds = train_ds.add_column("length", [len(r["input_ids"]) for r in train_rows])
     total_train_tokens = int(sum(train_ds["length"]))
 
@@ -115,7 +162,18 @@ def run_sft(cfg: SFTRunConfig, run_dir: Path | None = None) -> dict[str, Any]:
         bias="none",
         task_type="CAUSAL_LM",
     )
-    model = get_peft_model(model, lora)
+    init_fp: dict[str, Any] | None = None
+    if cfg.init_adapter:
+        if cfg.method != "lora":
+            raise ValueError("init_adapter is only supported with method=lora")
+        init_dir = resolve_path(os.path.expandvars(cfg.init_adapter))
+        init_fp = adapter_fingerprint(init_dir)
+        if init_fp["weights_sha256"] is None:
+            raise FileNotFoundError(f"no adapter_model.safetensors in {init_dir}")
+        log.info("initialising from adapter %s (sha256 %s)", init_dir, init_fp["weights_sha256"])
+        model = PeftModel.from_pretrained(model, str(init_dir), is_trainable=True)
+    else:
+        model = get_peft_model(model, lora)
     load_seconds = time.perf_counter() - t_load
     trainable = sum(p.numel() for p in model.parameters() if p.requires_grad)
     total = sum(p.numel() for p in model.parameters())
@@ -276,6 +334,13 @@ def run_sft(cfg: SFTRunConfig, run_dir: Path | None = None) -> dict[str, Any]:
 
     eval_metrics = trainer.evaluate()
     stopped_early = _STOP_REQUESTED
+    init_unchanged: bool | None = None
+    if init_fp:
+        init_unchanged = (
+            adapter_fingerprint(Path(init_fp["path"]))["weights_sha256"] == init_fp["weights_sha256"]
+        )
+        if not init_unchanged:
+            raise RuntimeError("the init adapter's weights changed during training; refusing to continue")
     if not is_main:  # only rank 0 writes artifacts
         return {"status": "worker_done", "rank": os.environ.get("RANK")}
 
@@ -294,6 +359,13 @@ def run_sft(cfg: SFTRunConfig, run_dir: Path | None = None) -> dict[str, Any]:
     history = trainer.state.log_history
     train_losses = [h["loss"] for h in history if "loss" in h]
     eval_losses = [(h["step"], h["eval_loss"]) for h in history if "eval_loss" in h]
+    group_losses: dict[str, Any] = {}
+    for g in group_names:
+        key = f"eval_{g}_loss"
+        group_losses[g] = {
+            "curve": [(h["step"], h[key]) for h in history if key in h],
+            "final": round(eval_metrics.get(key, float("nan")), 4),
+        }
     step_times = cb.step_times[1:] or cb.step_times  # drop first (warmup/compile) step
     summary = {
         "run_name": cfg.run_name,
@@ -320,7 +392,11 @@ def run_sft(cfg: SFTRunConfig, run_dir: Path | None = None) -> dict[str, Any]:
         "train_loss_first_logged": train_losses[0] if train_losses else None,
         "train_loss_last_logged": train_losses[-1] if train_losses else None,
         "eval_loss_curve": eval_losses,
-        "eval_loss_final": round(eval_metrics.get("eval_loss", float("nan")), 4),
+        # with grouped validation there is no single honest number: read eval_loss_by_group
+        "eval_loss_final": None if group_names else round(eval_metrics.get("eval_loss", float("nan")), 4),
+        "eval_loss_by_group": group_losses,
+        "init_adapter": ({**init_fp, "unchanged_after_training": init_unchanged} if init_fp else None),
+        "adapter_fingerprint": adapter_fingerprint(adapter_dir),
         "timing": {
             "model_load_s": round(load_seconds, 1),
             "train_s": round(train_seconds, 1),

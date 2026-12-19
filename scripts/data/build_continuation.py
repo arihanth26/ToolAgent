@@ -225,7 +225,26 @@ def leakage(by_split: dict[str, list[C.Scenario]]) -> dict[str, Any]:
         shape_counts["same_tool_sequence_as_a_known_workflow" if shape in wf_shapes else "other"] += 1
     rep["train_tool_sequence_shape_overlap_with_known_workflows"] = dict(shape_counts)
 
-    # 6. trajectory duplicates across splits
+    # 6. the repository's own audit: evaluation-world identifiers, exact and near-duplicate (3-shingle Jaccard >= 0.8)
+    #    user turns, against every benchmark suite
+    from toolagent.data.mixture import leakage_audit
+    from toolagent.evaluation.runner import load_cases
+
+    bench_cases = {
+        sname: load_cases(ROOT / f"data/benchmark/{sname}.jsonl")
+        for sname in ("dev", "test", "safety", "workflow", "ood")
+    }
+    rep["repo_leakage_audit"] = {}
+    for sp in SPLITS:
+        a = leakage_audit([s.example() for s in by_split[sp]], bench_cases)
+        rep["repo_leakage_audit"][sp] = {
+            "eval_entity_hits": a["eval_entity_hits"],
+            "suites": {
+                k: {kk: vv for kk, vv in v.items() if kk != "examples"} for k, v in a["suites"].items()
+            },
+        }
+
+    # 7. trajectory duplicates across splits
     ids = {sp: {s.id for s in by_split[sp]} for sp in SPLITS}
     rep["duplicate_example_ids_across_splits"] = sum(
         len(ids[a] & ids[b]) for a in SPLITS for b in SPLITS if a < b
@@ -255,6 +274,14 @@ def failures(rep: dict[str, Any]) -> list[str]:
         bad.append("train prompt equals a benchmark, workflow or probe prompt")
     if rep["duplicate_example_ids_across_splits"]:
         bad.append("duplicate examples across splits")
+    for sp, a in rep["repo_leakage_audit"].items():
+        if a["eval_entity_hits"]:
+            bad.append(f"{sp}: evaluation-world identifiers in generated data: {a['eval_entity_hits']}")
+        for sname, v in a["suites"].items():
+            if v.get("exact_user_turn_matches") or v.get("near_duplicates"):
+                bad.append(
+                    f"{sp} vs {sname}: exact={v.get('exact_user_turn_matches')} near={v.get('near_duplicate_user_turns')}"
+                )
     return bad
 
 

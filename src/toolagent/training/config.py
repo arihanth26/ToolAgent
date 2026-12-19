@@ -24,6 +24,8 @@ class DataCfg(_Cfg):
     max_train_examples: int | None = None  # hard cap (smoke tests)
     max_eval_examples: int = 400
     max_seq_len: int = 2048
+    # Report validation loss per group as well as overall. name -> example-id prefix, first match wins, "" matches the rest.
+    eval_groups: dict[str, str] | None = None
 
 
 class LoraCfg(_Cfg):
@@ -75,6 +77,9 @@ class SFTRunConfig(_Cfg):
     train: TrainArgs = Field(default_factory=TrainArgs)
     profile: ProfileCfg = Field(default_factory=ProfileCfg)
     output_root: str = "runs/sft"
+    # Continue training an existing LoRA adapter (directory with adapter_config.json). The adapter's own rank/alpha/targets
+    # are used; ``lora`` is ignored then. Its weights file is hashed before and after to prove it was not modified.
+    init_adapter: str | None = None
 
 
 def load_sft_config(path: str | Path) -> SFTRunConfig:

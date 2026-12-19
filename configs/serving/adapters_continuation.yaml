@@ -1,0 +1,16 @@
+# Phase 3B serving: the selected SFT adapter and the two continuation arms, served together with the base model so every
+# model is evaluated by the same server with the same decoding settings.
+base_model: configs/models/qwen3_4b_instruct_2507.yaml
+served_base_name: base
+adapters:
+  - {name: sft, path: "${TA_ROOT}/runs/sft/w1-lora-r16-gds-s35/adapter", description: "Selected SFT (starting point)"}
+  - {name: treat, path: "${TA_ROOT}/runs/continuation/cont-treat-s42/adapter", description: "SFT + continuation trajectories"}
+  - {name: ctrl, path: "${TA_ROOT}/runs/continuation/cont-ctrl-s42/adapter", description: "SFT + matched generic replay (control)"}
+vllm:
+  max_model_len: 8192
+  gpu_memory_utilization: 0.85
+  max_lora_rank: 32
+  max_loras: 3
+  enable_prefix_caching: true
+  tool_call_parser: hermes
+  port: 8001
